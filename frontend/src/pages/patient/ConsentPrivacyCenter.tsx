@@ -32,7 +32,7 @@ export const ConsentPrivacyCenter: React.FC = () => {
   const historyList = consents.filter(c => c.status === 'revoked');
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 w-full">
       <PageHeader
         title="Consent & Privacy Center"
         subtitle="Sovereign patient consent manager. Control who can access your records and revoke permissions on demand"

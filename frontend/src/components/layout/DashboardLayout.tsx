@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Outlet, Navigate } from 'react-router-dom';
 import { Navbar } from './Navbar';
 import { Sidebar } from './Sidebar';
+import { Footer } from './Footer';
 import { MobileBottomNav } from './MobileBottomNav';
 import { MobileDrawer } from './MobileDrawer';
 import { useAuth } from '../../context/AuthContext';
@@ -16,31 +17,38 @@ export const DashboardLayout: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col antialiased">
-      {/* Top Navbar */}
+    <div className="h-screen h-[100dvh] bg-background flex flex-col antialiased overflow-hidden select-none-not-text">
+      {/* 1. Universal Theme-Aware Fixed Header (Stationary at Top, Never Moves) */}
       <Navbar onToggleSidebar={() => setIsMobileDrawerOpen(true)} />
 
-      <div className="flex flex-1 overflow-hidden">
-        {/* Desktop / Laptop Persistent Sidebar */}
-        <div className="hidden lg:block h-[calc(100vh-4rem)] sticky top-16 flex-shrink-0">
+      {/* 2. Middle Body Container (Fills exact viewport space between Header and Footer) */}
+      <div className="flex flex-1 min-h-0 overflow-hidden w-full relative">
+        {/* Desktop Sidebar: Stationary between Header and Footer, with Independent Scrolling */}
+        <div className="hidden lg:flex flex-col h-full flex-shrink-0 z-30">
           <Sidebar />
         </div>
 
-        {/* Mobile / Tablet Drawer */}
+        {/* Mobile / Tablet Responsive Drawer */}
         <MobileDrawer
           isOpen={isMobileDrawerOpen}
           onClose={() => setIsMobileDrawerOpen(false)}
         />
 
-        {/* Main Content Viewport */}
-        <main className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-10 max-w-7xl mx-auto w-full">
+        {/* 3. Main Content Container (Independently Vertically Scrollable) */}
+        <main
+          id="main-content"
+          className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 sm:px-6 lg:px-8 py-6 pb-20 lg:pb-8 w-full max-w-[1600px] mx-auto focus:outline-none scroll-smooth"
+          tabIndex={-1}
+        >
           <Outlet />
         </main>
       </div>
 
-      {/* Mobile Sticky Bottom Navigation */}
+      {/* 4. Universal Theme-Aware Fixed Footer (Stationary at Bottom, Never Moves) */}
+      <Footer />
+
+      {/* 5. Mobile Sticky Bottom Navigation (Mobile Only) */}
       <MobileBottomNav onOpenMore={() => setIsMobileDrawerOpen(true)} />
     </div>
   );
 };
-

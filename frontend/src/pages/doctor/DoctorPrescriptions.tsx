@@ -40,7 +40,7 @@ export const DoctorPrescriptions: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 w-full">
       <PageHeader
         title="Prescription Console"
         subtitle="Issue cryptographically signed digital prescriptions directly into patient lockers"

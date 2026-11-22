@@ -29,7 +29,7 @@ export const MobileDrawer: React.FC<MobileDrawerProps> = ({ isOpen, onClose }) =
         </div>
 
         <div className="h-full overflow-hidden">
-          <Sidebar onCloseMobile={onClose} />
+          <Sidebar onCloseMobile={onClose} isDrawer={true} />
         </div>
       </div>
     </div>

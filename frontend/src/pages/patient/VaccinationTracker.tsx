@@ -37,7 +37,7 @@ export const VaccinationTracker: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 w-full">
       <PageHeader
         title="Vaccination Tracker"
         subtitle="Immunization history, booster dose reminders, and digital certificate validation"

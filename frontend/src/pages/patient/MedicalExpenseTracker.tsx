@@ -36,7 +36,7 @@ export const MedicalExpenseTracker: React.FC = () => {
   const totalThisMonth = expenses.reduce((sum, item) => sum + item.amount, 0);
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 w-full">
       <PageHeader
         title="Medical Expense Tracker"
         subtitle="Itemized healthcare expenditure ledger for clinical consults, diagnostic scans, and pharmaceuticals"

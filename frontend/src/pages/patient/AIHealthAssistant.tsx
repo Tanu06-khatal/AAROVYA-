@@ -73,7 +73,7 @@ export const AIHealthAssistant: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto flex flex-col h-[calc(100vh-8rem)]">
+    <div className="space-y-6 w-full flex flex-col h-[calc(100vh-8rem)]">
       <PageHeader
         title="AI Health Assistant"
         subtitle="AI clinical assistant designed to summarize reports and explain diagnostic markers"

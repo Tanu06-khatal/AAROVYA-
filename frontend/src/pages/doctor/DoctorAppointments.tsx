@@ -23,7 +23,7 @@ export const DoctorAppointments: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 w-full">
       <PageHeader
         title="Doctor Appointment Schedule"
         subtitle="Manage daily OPD patient consultations and clinical intake status"

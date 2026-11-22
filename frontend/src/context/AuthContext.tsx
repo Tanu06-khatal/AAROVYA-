@@ -224,6 +224,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setUser(null);
     localStorage.removeItem('aarovya_user');
     localStorage.removeItem('aarovya_role');
+    document.documentElement.removeAttribute('data-theme');
   };
 
   const updateUserProfile = (data: Partial<User>) => {

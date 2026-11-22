@@ -45,7 +45,7 @@ export const DoctorAccessRequests: React.FC = () => {
   });
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 w-full">
       <PageHeader
         title="Doctor Access Requests"
         subtitle="Manage inbound clinical data access requests from verified hospitals and specialists"

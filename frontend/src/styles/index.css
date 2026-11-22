@@ -1,12 +1,191 @@
+@import './auth-layout.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  /* Default Public Brand Theme */
+  --color-primary: #2563EB;
+  --color-primary-hover: #1D4ED8;
+  --color-primary-light: #3B82F6;
+  --color-primary-dark: #1D4ED8;
+  --color-primary-50: #F5F9FF;
+  --color-primary-100: #DBEAFE;
+  --color-primary-200: #BFDBFE;
+  --color-primary-300: #93C5FD;
+  --color-primary-400: #60A5FA;
+  --color-primary-500: #2563EB;
+  --color-primary-600: #1D4ED8;
+  --color-primary-700: #1E40AF;
+  --color-primary-800: #1E3A8A;
+  --color-primary-900: #172554;
+
+  --color-background: #F5F9FF;
+  --color-surface: #FFFFFF;
+  --color-border: #DBEAFE;
+  --color-text-primary: #172554;
+  --color-text-secondary: #64748B;
+  --color-focus-ring: rgba(37, 99, 235, 0.25);
+  --color-active-nav: #2563EB;
+
+  --color-sidebar-bg: #1E3A8A;
+  --color-sidebar-border: #2563EB;
+  --color-sidebar-hover: rgba(37, 99, 235, 0.35);
+  --color-sidebar-text: #CBD5E1;
+  --color-sidebar-active-text: #FFFFFF;
+
+  --color-banner-from: #1E3A8A;
+  --color-banner-to: #2563EB;
+}
+
+/* Patient Portal — Healing Greens */
+/* Exact reference colors: #ABD5BA, #6BBF8A, #4B9B6E, #2E7D5C, #1B5E3A */
+[data-theme="patient"] {
+  --color-primary: #2E7D5C;
+  --color-primary-hover: #1B5E3A;
+  --color-primary-light: #4B9B6E;
+  --color-primary-dark: #1B5E3A;
+  --color-primary-50: #F0F9F4;
+  --color-primary-100: #ABD5BA;
+  --color-primary-200: #8ED1A8;
+  --color-primary-300: #6BBF8A;
+  --color-primary-400: #4B9B6E;
+  --color-primary-500: #2E7D5C;
+  --color-primary-600: #1B5E3A;
+  --color-primary-700: #154A2E;
+  --color-primary-800: #0F3722;
+  --color-primary-900: #0A2416;
+
+  --color-background: #F2F9F5;
+  --color-surface: #FFFFFF;
+  --color-border: #C8E6D4;
+  --color-text-primary: #0F2D1E;
+  --color-text-secondary: #486555;
+  --color-focus-ring: rgba(46, 125, 92, 0.25);
+  --color-active-nav: #2E7D5C;
+
+  --color-sidebar-bg: #143525;
+  --color-sidebar-border: #1E4E36;
+  --color-sidebar-hover: rgba(46, 125, 92, 0.35);
+  --color-sidebar-text: #C4D9CD;
+  --color-sidebar-active-text: #FFFFFF;
+
+  --color-banner-from: #1B5E3A;
+  --color-banner-to: #2E7D5C;
+}
+
+/* Doctor Portal — Serene Blues */
+/* Exact reference colors: #B3E5FC, #81D4FA, #4FC3F7, #29B6F6, #0288D1 */
+[data-theme="doctor"] {
+  --color-primary: #0288D1;
+  --color-primary-hover: #0277BD;
+  --color-primary-light: #29B6F6;
+  --color-primary-dark: #0277BD;
+  --color-primary-50: #F0F8FD;
+  --color-primary-100: #B3E5FC;
+  --color-primary-200: #81D4FA;
+  --color-primary-300: #4FC3F7;
+  --color-primary-400: #29B6F6;
+  --color-primary-500: #0288D1;
+  --color-primary-600: #0277BD;
+  --color-primary-700: #01579B;
+  --color-primary-800: #014377;
+  --color-primary-900: #012D50;
+
+  --color-background: #F0F8FD;
+  --color-surface: #FFFFFF;
+  --color-border: #B3E5FC;
+  --color-text-primary: #012D50;
+  --color-text-secondary: #4A6572;
+  --color-focus-ring: rgba(2, 136, 209, 0.25);
+  --color-active-nav: #0288D1;
+
+  --color-sidebar-bg: #0C2840;
+  --color-sidebar-border: #154166;
+  --color-sidebar-hover: rgba(2, 136, 209, 0.35);
+  --color-sidebar-text: #C1D8E8;
+  --color-sidebar-active-text: #FFFFFF;
+
+  --color-banner-from: #01579B;
+  --color-banner-to: #0288D1;
+}
+
+/* Laboratory Portal — Orange Light */
+/* Reference colors: #FFFFFF, #FFD6B5, #FFB38A, #FF914D, #FF6D00 */
+[data-theme="laboratory"] {
+  --color-primary: #FF6D00;
+  --color-primary-hover: #E65100;
+  --color-primary-light: #FF914D;
+  --color-primary-dark: #E65100;
+  --color-primary-50: #FFF9F5;
+  --color-primary-100: #FFD6B5;
+  --color-primary-200: #FFC49E;
+  --color-primary-300: #FFB38A;
+  --color-primary-400: #FF914D;
+  --color-primary-500: #FF6D00;
+  --color-primary-600: #E65100;
+  --color-primary-700: #BF360C;
+  --color-primary-800: #9E2C0A;
+  --color-primary-900: #7E2208;
+
+  --color-background: #FFF9F5;
+  --color-surface: #FFFFFF;
+  --color-border: #FFD6B5;
+  --color-text-primary: #381A04;
+  --color-text-secondary: #6B4E38;
+  --color-focus-ring: rgba(255, 109, 0, 0.25);
+  --color-active-nav: #FF6D00;
+
+  --color-sidebar-bg: #2B1D15;
+  --color-sidebar-border: #422B1F;
+  --color-sidebar-hover: rgba(255, 109, 0, 0.35);
+  --color-sidebar-text: #E0CEBE;
+  --color-sidebar-active-text: #FFFFFF;
+
+  --color-banner-from: #BF360C;
+  --color-banner-to: #FF6D00;
+}
+
+/* Admin Console — Administrative Navy / Neutral */
+[data-theme="admin"] {
+  --color-primary: #2563EB;
+  --color-primary-hover: #1D4ED8;
+  --color-primary-light: #3B82F6;
+  --color-primary-dark: #1D4ED8;
+  --color-primary-50: #F8FAFC;
+  --color-primary-100: #E2E8F0;
+  --color-primary-200: #CBD5E1;
+  --color-primary-300: #94A3B8;
+  --color-primary-400: #64748B;
+  --color-primary-500: #2563EB;
+  --color-primary-600: #1D4ED8;
+  --color-primary-700: #1E40AF;
+  --color-primary-800: #1E3A8A;
+  --color-primary-900: #0F172A;
+
+  --color-background: #F8FAFC;
+  --color-surface: #FFFFFF;
+  --color-border: #E2E8F0;
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #475569;
+  --color-focus-ring: rgba(37, 99, 235, 0.25);
+  --color-active-nav: #2563EB;
+
+  --color-sidebar-bg: #0F172A;
+  --color-sidebar-border: #1E293B;
+  --color-sidebar-hover: rgba(37, 99, 235, 0.35);
+  --color-sidebar-text: #CBD5E1;
+  --color-sidebar-active-text: #FFFFFF;
+
+  --color-banner-from: #0F172A;
+  --color-banner-to: #1E3A8A;
+}
+
 @layer base {
   html {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    color: #172554;
-    background-color: #F5F9FF;
+    color: var(--color-text-primary);
+    background-color: var(--color-background);
     scroll-behavior: smooth;
   }
 
@@ -15,15 +194,18 @@
     width: 6px;
     height: 6px;
   }
+
   ::-webkit-scrollbar-track {
-    background: #EFF6FF;
+    background: transparent;
   }
+
   ::-webkit-scrollbar-thumb {
-    background: #BFDBFE;
+    background: var(--color-border);
     border-radius: 9999px;
   }
+
   ::-webkit-scrollbar-thumb:hover {
-    background: #93C5FD;
+    background: var(--color-primary-300);
   }
 }
 
@@ -31,8 +213,65 @@
   .hide-scrollbar::-webkit-scrollbar {
     display: none;
   }
+
   .hide-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+}
+
+/* ==========================================================================
+   CENTRALIZED GLOBAL BRAND LOGO STYLING
+   ========================================================================== */
+.brand-logo {
+  display: block;
+  width: auto;
+  height: 64px;
+  max-height: 64px;
+  max-width: 100%;
+  object-fit: contain;
+  flex-shrink: 0;
+  transition: height 0.15s ease-in-out;
+}
+
+@media (max-width: 1024px) {
+  .brand-logo {
+    height: 56px;
+    max-height: 56px;
+  }
+}
+
+@media (max-width: 640px) {
+  .brand-logo {
+    height: 44px;
+    max-height: 44px;
+  }
+}
+
+/* ==========================================================================
+   CENTRALIZED GLOBAL BRAND LOGO STYLING
+   ========================================================================== */
+.brand-logo {
+  display: block;
+  width: auto;
+  height: 64px;
+  max-height: 64px;
+  max-width: 100%;
+  object-fit: contain;
+  flex-shrink: 0;
+  transition: height 0.15s ease-in-out;
+}
+
+@media (max-width: 1024px) {
+  .brand-logo {
+    height: 56px;
+    max-height: 56px;
+  }
+}
+
+@media (max-width: 640px) {
+  .brand-logo {
+    height: 44px;
+    max-height: 44px;
   }
 }

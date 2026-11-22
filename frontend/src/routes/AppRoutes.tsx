@@ -1,6 +1,7 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
+import { AdminLayout } from '../components/admin/layout/AdminLayout';
 import { ProtectedRoute } from './ProtectedRoute';
 
 // Public Pages
@@ -13,6 +14,8 @@ import { LoginPage } from '../pages/auth/LoginPage';
 import { RegisterPage } from '../pages/auth/RegisterPage';
 import { ProfileSetupPage } from '../pages/auth/ProfileSetupPage';
 import { AdminLoginPage } from '../pages/auth/AdminLoginPage';
+import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage';
+import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage';
 
 // Patient Pages (Modules 2 - 18, 21 - 28)
 import { PatientDashboard } from '../pages/patient/PatientDashboard';
@@ -56,6 +59,7 @@ import { LabUploadReport } from '../pages/laboratory/LabUploadReport';
 import { AdminDashboard } from '../pages/admin/AdminDashboard';
 import { AdminUserVerification } from '../pages/admin/AdminUserVerification';
 import { AdminAuditLogs } from '../pages/admin/AdminAuditLogs';
+import { AdminSettings } from '../pages/admin/AdminSettings';
 
 export const AppRoutes: React.FC = () => {
   return (
@@ -64,6 +68,8 @@ export const AppRoutes: React.FC = () => {
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/profile/setup" element={<ProfileSetupPage />} />
       <Route path="/profile/edit" element={<ProfileSetupPage />} />
       <Route path="/admin/login" element={<AdminLoginPage />} />
@@ -131,7 +137,7 @@ export const AppRoutes: React.FC = () => {
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="verifications" element={<AdminUserVerification />} />
           <Route path="audit-logs" element={<AdminAuditLogs />} />
-          <Route path="settings" element={<SettingsSecurity />} />
+          <Route path="settings" element={<AdminSettings />} />
         </Route>
       </Route>
 

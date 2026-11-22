@@ -238,7 +238,7 @@ export const LandingPage: React.FC = () => {
                   rightIcon={<ArrowRight className="w-4 h-4" />}
                   className="font-extrabold shadow-card px-6 py-3"
                 >
-                  Create Your Health Locker →
+                  Create Your Health Locker
                 </Button>
               </Link>
               <a

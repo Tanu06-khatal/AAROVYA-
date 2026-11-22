@@ -14,7 +14,7 @@ export const HospitalDetails: React.FC = () => {
   const { showToast } = useNotifications();
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 w-full">
       <PageHeader
         title={facility.name}
         subtitle={`${facility.address} • ${facility.distanceKm} km away`}

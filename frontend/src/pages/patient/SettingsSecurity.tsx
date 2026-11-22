@@ -36,7 +36,7 @@ export const SettingsSecurity: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 w-full">
       <PageHeader
         title="Settings & Account Security"
         subtitle="Manage credentials, two-factor authentication, biometric access, and account privacy"
@@ -253,7 +253,7 @@ export const SettingsSecurity: React.FC = () => {
                   to="/profile/edit"
                   className="text-primary text-xs font-bold hover:underline"
                 >
-                  Edit Advanced Role Profile →
+                  Edit Advanced Role Profile
                 </Link>
               </div>
             </form>

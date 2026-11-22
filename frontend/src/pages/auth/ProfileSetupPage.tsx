@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Navigate, useLocation } from 'react-router-dom';
-import { BrandLogo } from '../../components/common/BrandLogo';
+import { AuthLayout } from '../../components/auth';
 import { Button } from '../../components/common/Button';
 import { useAuth } from '../../context/AuthContext';
 import { useNotifications } from '../../context/NotificationContext';
@@ -12,7 +12,6 @@ import {
   Building2,
   Phone,
   Calendar,
-  AlertTriangle,
   ArrowRight,
   Camera,
   MapPin,
@@ -20,7 +19,7 @@ import {
 } from 'lucide-react';
 
 export const ProfileSetupPage: React.FC = () => {
-  const { user, isAuthenticated, role, completeProfile, updateUserProfile } = useAuth();
+  const { user, isAuthenticated, role, completeProfile } = useAuth();
   const { showToast } = useNotifications();
   const navigate = useNavigate();
   const location = useLocation();
@@ -55,7 +54,7 @@ export const ProfileSetupPage: React.FC = () => {
   // Section B: Role-Specific Information - Doctor
   const [qualifications, setQualifications] = useState(user.qualifications || 'MBBS, MD (Cardiology)');
   const [specialization, setSpecialization] = useState(user.specialty || 'Cardiologist');
-  const [hospitalAffiliation, setHospitalAffiliation] = useState(user.facilityName || 'ABC Hospital / City Hospital');
+  const [hospitalAffiliation, setHospitalAffiliation] = useState(user.facilityName || 'ABC Hospital / City Heart Institute');
   const [licenseNumber, setLicenseNumber] = useState(user.licenseNumber || 'MCI-CARD-49210');
   const [department, setDepartment] = useState(user.department || 'Department of Cardiology');
   const [experience, setExperience] = useState(user.experience || '10 Years');
@@ -138,40 +137,35 @@ export const ProfileSetupPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col justify-center py-10 sm:px-6 lg:px-8">
-      {/* Header */}
-      <div className="sm:mx-auto sm:w-full sm:max-w-3xl text-center px-4">
-        <BrandLogo size="lg" className="justify-center mb-3" />
-
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-borderLight text-primary text-xs font-bold mb-3">
-          <CheckCircle2 className="w-3.5 h-3.5 text-primary" />
-          <span>{isEditMode ? 'Profile Management' : 'Onboarding Step 2: Profile Building'}</span>
-        </div>
-
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-navy tracking-tight">
-          {isEditMode ? 'Edit Your Profile' : 'Complete Your Profile'}
-        </h2>
-        <p className="mt-1.5 text-xs sm:text-sm text-textSecondary max-w-lg mx-auto">
-          Please provide the necessary information to personalize your AAROVYA experience.
-        </p>
-      </div>
-
-      <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-3xl px-4">
-        <div className="bg-white py-8 px-5 sm:px-8 shadow-elevated rounded-3xl border border-borderLight">
-          <form onSubmit={handleSaveProfile} className="space-y-8">
+    <AuthLayout
+      role={role}
+      formMaxWidth="xl"
+      title={isEditMode ? 'Edit Your Profile' : 'Complete Your Profile'}
+      subtitle="Please provide the necessary information to personalize your verified healthcare experience."
+      brandingTitle={
+        role === 'doctor'
+          ? 'Physician Practice & Clinical Telemetry Hub'
+          : role === 'laboratory'
+          ? 'Diagnostic Laboratory Hub & NABL Gateway'
+          : 'Sovereign Digital Health Locker & Care Grid'
+      }
+      brandingSubtitle="Complete your clinical profile and accreditation records to unlock end-to-end encrypted medical workflows across the National Health Grid."
+    >
+      <div className="bg-white py-6 px-4 sm:px-8 shadow-sm rounded-2xl border border-borderLight mb-6">
+        <form onSubmit={handleSaveProfile} className="space-y-8">
             {/* SECTION A: BASIC PERSONAL INFORMATION */}
-            <div className="space-y-4">
+            <div className="space-y-5">
               <div className="border-b border-borderLight pb-3 flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-bold text-navy uppercase tracking-wider flex items-center gap-2">
+                  <h2 className="text-sm font-bold text-navy uppercase tracking-wider flex items-center gap-2">
                     <UserIcon className="w-4 h-4 text-primary" />
                     Section A: Basic Personal Information
-                  </h3>
+                  </h2>
                   <p className="text-xs text-textSecondary mt-0.5">
                     Universal demographic and contact identity for your verified profile
                   </p>
                 </div>
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-primary border border-borderLight capitalize">
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-primary-50 text-primary border border-borderLight capitalize">
                   {role === 'laboratory' ? 'Laboratory Staff' : role}
                 </span>
               </div>
@@ -182,11 +176,11 @@ export const ProfileSetupPage: React.FC = () => {
                   <Camera className="w-3.5 h-3.5 text-primary" />
                   Profile Photo (Optional)
                 </label>
-                <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center gap-4">
                   <img
                     src={avatar}
                     alt="Profile Avatar"
-                    className="w-14 h-14 rounded-full object-cover ring-2 ring-primary/20 border border-borderLight"
+                    className="w-14 h-14 rounded-full object-cover ring-2 ring-primary/20 border border-borderLight flex-shrink-0"
                   />
                   <div className="space-y-1">
                     <p className="text-[11px] text-textSecondary">Choose an avatar preset or provide photo URL:</p>
@@ -216,13 +210,13 @@ export const ProfileSetupPage: React.FC = () => {
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="e.g. Patient1 or Dr. Priya Sharma"
-                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                  placeholder="Enter your full legal name"
+                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy placeholder:text-textSecondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                 />
               </div>
 
               {/* Date of Birth & Gender */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-navy mb-1.5 flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5 text-primary" />
@@ -253,7 +247,7 @@ export const ProfileSetupPage: React.FC = () => {
               </div>
 
               {/* Email & Mobile Number */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-navy mb-1.5">Email Address</label>
                   <input
@@ -261,7 +255,8 @@ export const ProfileSetupPage: React.FC = () => {
                     required
                     value={emailAddress}
                     onChange={(e) => setEmailAddress(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                    placeholder="Enter your email address"
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy placeholder:text-textSecondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                   />
                 </div>
 
@@ -272,24 +267,25 @@ export const ProfileSetupPage: React.FC = () => {
                     required
                     value={mobileNumber}
                     onChange={(e) => setMobileNumber(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                    placeholder="Enter your 10-digit mobile number"
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy placeholder:text-textSecondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                   />
                 </div>
               </div>
 
               {/* Residential Street Address & City */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-navy mb-1.5 flex items-center gap-1.5">
                     <MapPin className="w-3.5 h-3.5 text-primary" />
-                    Residential Street Address
+                    Residential Address
                   </label>
                   <input
                     type="text"
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
-                    placeholder="e.g. Flat 402, Royal Palms"
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                    placeholder="Enter your residential address"
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy placeholder:text-textSecondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                   />
                 </div>
 
@@ -299,22 +295,22 @@ export const ProfileSetupPage: React.FC = () => {
                     type="text"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    placeholder="e.g. Pune, Maharashtra"
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                    placeholder="Enter city and state (e.g. Pune, Maharashtra)"
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy placeholder:text-textSecondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
                   />
                 </div>
               </div>
             </div>
 
             {/* SECTION B: ROLE-SPECIFIC INFORMATION */}
-            <div className="space-y-4 pt-2">
+            <div className="space-y-5 pt-2">
               <div className="border-b border-borderLight pb-3">
-                <h3 className="text-sm font-bold text-navy uppercase tracking-wider flex items-center gap-2">
+                <h2 className="text-sm font-bold text-navy uppercase tracking-wider flex items-center gap-2">
                   {role === 'patient' && <HeartPulse className="w-4 h-4 text-primary" />}
                   {role === 'doctor' && <Stethoscope className="w-4 h-4 text-primary" />}
                   {role === 'laboratory' && <Building2 className="w-4 h-4 text-primary" />}
                   Section B: Role-Specific Details ({role === 'laboratory' ? 'Laboratory Staff' : role.toUpperCase()})
-                </h3>
+                </h2>
                 <p className="text-xs text-textSecondary mt-0.5">
                   Parameters customized for your specific healthcare workflow
                 </p>
@@ -324,7 +320,7 @@ export const ProfileSetupPage: React.FC = () => {
               {role === 'patient' && (
                 <div className="space-y-4">
                   {/* Blood Group & Clinical Parameters */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
                       <label className="block text-xs font-bold text-navy mb-1.5">Blood Group</label>
                       <select
@@ -339,13 +335,13 @@ export const ProfileSetupPage: React.FC = () => {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-navy mb-1.5">Known Drug / Food Allergies</label>
+                      <label className="block text-xs font-bold text-navy mb-1.5">Known Allergies</label>
                       <input
                         type="text"
                         value={allergies}
                         onChange={(e) => setAllergies(e.target.value)}
                         placeholder="e.g. Penicillin, Peanuts (or None)"
-                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy placeholder:text-textSecondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                       />
                     </div>
 
@@ -356,17 +352,17 @@ export const ProfileSetupPage: React.FC = () => {
                         value={conditions}
                         onChange={(e) => setConditions(e.target.value)}
                         placeholder="e.g. Asthma, Hypertension (or None)"
-                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy placeholder:text-textSecondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                       />
                     </div>
                   </div>
 
                   {/* Emergency Contact Information */}
                   <div className="p-4 rounded-2xl bg-rose-50/60 border border-rose-100 space-y-3">
-                    <h4 className="text-xs font-bold text-rose-900 uppercase tracking-wider flex items-center gap-2">
+                    <h3 className="text-xs font-bold text-rose-900 uppercase tracking-wider flex items-center gap-2">
                       <Phone className="w-3.5 h-3.5 text-danger" />
                       Emergency Contact (Linked to QR Emergency Card)
-                    </h4>
+                    </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div>
                         <label className="block text-[11px] font-bold text-navy mb-1">Contact Person Name</label>
@@ -375,8 +371,8 @@ export const ProfileSetupPage: React.FC = () => {
                           required
                           value={emergencyContactName}
                           onChange={(e) => setEmergencyContactName(e.target.value)}
-                          placeholder="e.g. PRQ"
-                          className="w-full px-3 py-2 text-xs bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                          placeholder="Enter contact person name"
+                          className="w-full px-3 py-2 text-xs bg-white border border-borderLight rounded-xl text-navy placeholder:text-textSecondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                         />
                       </div>
 
@@ -404,8 +400,8 @@ export const ProfileSetupPage: React.FC = () => {
                           required
                           value={emergencyContact}
                           onChange={(e) => setEmergencyContact(e.target.value)}
-                          placeholder="+91 98221 12345"
-                          className="w-full px-3 py-2 text-xs bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                          placeholder="Enter emergency 10-digit mobile number"
+                          className="w-full px-3 py-2 text-xs bg-white border border-borderLight rounded-xl text-navy placeholder:text-textSecondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                         />
                       </div>
                     </div>
@@ -416,7 +412,7 @@ export const ProfileSetupPage: React.FC = () => {
               {/* B2. DOCTOR SPECIFIC FIELDS */}
               {role === 'doctor' && (
                 <div className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-bold text-navy mb-1.5">Medical Council License Number</label>
                       <input
@@ -447,7 +443,7 @@ export const ProfileSetupPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-bold text-navy mb-1.5">Hospital or Organization</label>
                       <input
@@ -455,25 +451,25 @@ export const ProfileSetupPage: React.FC = () => {
                         required
                         value={hospitalAffiliation}
                         onChange={(e) => setHospitalAffiliation(e.target.value)}
-                        placeholder="e.g. ABC Hospital / City Hospital"
-                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                        placeholder="e.g. ABC Hospital / City Heart Institute"
+                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy placeholder:text-textSecondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold text-navy mb-1.5">Qualifications & Medical Degrees</label>
+                      <label className="block text-xs font-bold text-navy mb-1.5">Qualifications & Degrees</label>
                       <input
                         type="text"
                         required
                         value={qualifications}
                         onChange={(e) => setQualifications(e.target.value)}
-                        placeholder="e.g. MBBS, MD, DM"
-                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                        placeholder="e.g. MBBS, MD (Cardiology)"
+                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy placeholder:text-textSecondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-bold text-navy mb-1.5">Department Unit</label>
                       <input
@@ -481,7 +477,7 @@ export const ProfileSetupPage: React.FC = () => {
                         value={department}
                         onChange={(e) => setDepartment(e.target.value)}
                         placeholder="e.g. Department of Cardiovascular Care"
-                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy placeholder:text-textSecondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                       />
                     </div>
 
@@ -492,7 +488,7 @@ export const ProfileSetupPage: React.FC = () => {
                         value={experience}
                         onChange={(e) => setExperience(e.target.value)}
                         placeholder="e.g. 10 Years"
-                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy placeholder:text-textSecondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                       />
                     </div>
                   </div>
@@ -502,7 +498,7 @@ export const ProfileSetupPage: React.FC = () => {
               {/* B3. LABORATORY STAFF SPECIFIC FIELDS */}
               {role === 'laboratory' && (
                 <div className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className="block text-xs font-bold text-navy mb-1.5">Laboratory Name</label>
                       <input
@@ -511,7 +507,7 @@ export const ProfileSetupPage: React.FC = () => {
                         value={labName}
                         onChange={(e) => setLabName(e.target.value)}
                         placeholder="e.g. ABC Diagnostics Central Lab"
-                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy placeholder:text-textSecondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                       />
                     </div>
 
@@ -536,19 +532,19 @@ export const ProfileSetupPage: React.FC = () => {
                       value={labDisciplines}
                       onChange={(e) => setLabDisciplines(e.target.value)}
                       placeholder="e.g. Pathology, Biochemistry, Microbiology, Hematology"
-                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy placeholder:text-textSecondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-navy mb-1.5">Lead Pathologist / Authorized Contact</label>
+                      <label className="block text-xs font-bold text-navy mb-1.5">Lead Pathologist / Contact Person</label>
                       <input
                         type="text"
                         value={labDirector}
                         onChange={(e) => setLabDirector(e.target.value)}
                         placeholder="e.g. Dr. S. K. Kulkarni"
-                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy placeholder:text-textSecondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                       />
                     </div>
 
@@ -558,8 +554,8 @@ export const ProfileSetupPage: React.FC = () => {
                         type="tel"
                         value={labPhone}
                         onChange={(e) => setLabPhone(e.target.value)}
-                        placeholder="+91 20 6789 0123"
-                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                        placeholder="Enter dispatch contact 10-digit phone number"
+                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy placeholder:text-textSecondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                       />
                     </div>
                   </div>
@@ -570,8 +566,8 @@ export const ProfileSetupPage: React.FC = () => {
                       type="text"
                       value={labAddress}
                       onChange={(e) => setLabAddress(e.target.value)}
-                      placeholder="Commercial Diagnostic Plaza, FC Road, Pune"
-                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                      placeholder="Enter laboratory facility address"
+                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy placeholder:text-textSecondary/50 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                     />
                   </div>
                 </div>
@@ -586,7 +582,7 @@ export const ProfileSetupPage: React.FC = () => {
               </span>
             </div>
 
-            {/* Save Profile Button */}
+            {/* Save Profile Button with Single Arrow */}
             <div className="pt-2">
               <Button
                 type="submit"
@@ -594,15 +590,14 @@ export const ProfileSetupPage: React.FC = () => {
                 size="md"
                 fullWidth
                 isLoading={isLoading}
-                className="flex items-center justify-center gap-2"
+                rightIcon={<ArrowRight className="w-4 h-4" />}
+                className="font-bold shadow-sm"
               >
-                <span>{isEditMode ? 'Save Changes & Return to Dashboard' : 'Save Profile & Open Dashboard'}</span>
-                <ArrowRight className="w-4 h-4" />
+                {isEditMode ? 'Save Changes & Return to Dashboard' : 'Save Profile & Open Dashboard'}
               </Button>
             </div>
           </form>
         </div>
-      </div>
-    </div>
+    </AuthLayout>
   );
 };

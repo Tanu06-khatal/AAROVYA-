@@ -75,7 +75,7 @@ export const UploadAndExtract: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 w-full">
       <PageHeader
         title="Upload & Extract (OCR/AI)"
         subtitle="Automatic classification and entity extraction for medical records using HIPAA-compliant AI"

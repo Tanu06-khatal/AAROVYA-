@@ -15,7 +15,7 @@ export const NearbyHospitals: React.FC = () => {
   );
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="space-y-6 w-full">
       <PageHeader
         title="Nearby Healthcare Facilities (GPS)"
         subtitle="Locate certified empanelled hospitals, diagnostic laboratories, and 24x7 pharmacies with live navigation"

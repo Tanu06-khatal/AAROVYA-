@@ -49,7 +49,7 @@ export const MedicineReminder: React.FC = () => {
   const progressPercent = reminders.length > 0 ? Math.round((takenCount / reminders.length) * 100) : 0;
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 w-full">
       <PageHeader
         title="Medicine Reminder"
         subtitle="Daily medication schedule, intake tracking, and automated refill alerts"

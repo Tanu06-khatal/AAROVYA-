@@ -55,7 +55,7 @@ export const AppointmentsFollowups: React.FC = () => {
   const filtered = appointments.filter(a => a.type === activeTab);
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 w-full">
       <PageHeader
         title="Appointments & Follow-ups"
         subtitle="Manage upcoming clinical consultations, diagnostic visits, and post-discharge follow-ups"

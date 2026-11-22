@@ -43,10 +43,10 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
         )}
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-extrabold text-navy tracking-tight">{title}</h1>
+            <h1 className="text-2xl sm:text-[28px] font-extrabold text-navy tracking-tight leading-tight">{title}</h1>
             {badge}
           </div>
-          {subtitle && <p className="text-xs sm:text-sm text-textSecondary mt-0.5">{subtitle}</p>}
+          {subtitle && <p className="text-xs sm:text-sm text-textSecondary mt-1 leading-relaxed">{subtitle}</p>}
         </div>
       </div>
 

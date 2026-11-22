@@ -8,24 +8,23 @@ import {
   Bot,
   FileCheck2,
   Clock,
-  ArrowRight,
   Shield,
   Activity,
   Heart,
   Droplet,
   Scale,
   Calendar,
-  AlertCircle,
   Eye,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { StatCard } from '../../components/common/StatCard';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
-import { mockHealthRecords, mockAppointments, mockHealthMetrics } from '../../data/mockData';
+import { mockHealthRecords, mockAppointments } from '../../data/mockData';
 import { DocumentPreviewModal } from '../../components/records/DocumentPreviewModal';
 import { ShareRecordModal } from '../../components/records/ShareRecordModal';
 import { HealthRecord } from '../../types';
+import { BrandLogo } from '../../components/common/BrandLogo';
 
 export const PatientDashboard: React.FC = () => {
   const { user } = useAuth();
@@ -33,13 +32,13 @@ export const PatientDashboard: React.FC = () => {
   const [selectedRecord, setSelectedRecord] = useState<HealthRecord | null>(null);
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
 
-  const upcomingApt = mockAppointments.find(a => a.status === 'upcoming');
+  const upcomingApt = mockAppointments.find((a) => a.status === 'upcoming');
   const recentRecords = mockHealthRecords.slice(0, 3);
 
   return (
     <div className="space-y-6">
-      {/* 1. Welcome Header Banner */}
-      <div className="bg-gradient-to-r from-primary to-primary-light rounded-3xl p-6 sm:p-8 text-white shadow-elevated relative overflow-hidden">
+      {/* 1. Welcome and Health Overview Banner */}
+      <div className="bg-gradient-to-r from-banner-from to-banner-to rounded-3xl p-6 sm:p-8 text-white shadow-elevated relative overflow-hidden">
         <div className="relative z-10 max-w-2xl">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-white text-xs font-semibold backdrop-blur-xs mb-3">
             <span className="w-2 h-2 rounded-full bg-emerald-300 animate-pulse" />
@@ -47,9 +46,9 @@ export const PatientDashboard: React.FC = () => {
           </div>
 
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight">
-            Good Morning, {user?.name.split(' ')[0] || 'Patient1'}! 👋
+            Good Morning, {user?.name ? user.name.split(' ')[0] : 'Patient'}! 👋
           </h1>
-          <p className="mt-2 text-xs sm:text-sm text-blue-100 font-normal leading-relaxed">
+          <p className="mt-2 text-xs sm:text-sm text-emerald-50 font-normal leading-relaxed">
             Here is your real-time health overview. Your vital metrics are stable, and your recent clinical records are verified and synchronized.
           </p>
 
@@ -69,21 +68,19 @@ export const PatientDashboard: React.FC = () => {
           </div>
         </div>
 
-        {/* Subtle Decorative Pattern */}
-        <div className="absolute -right-8 -bottom-10 opacity-15 pointer-events-none hidden sm:block">
-          <svg className="w-72 h-72 text-white" viewBox="0 0 200 200" fill="currentColor">
-            <path d="M45,-60C58,-52,68,-39,73,-24C78,-9,78,8,73,23C67,39,56,53,42,62C28,71,14,76,-1,77C-16,79,-32,77,-46,69C-60,60,-71,46,-76,30C-82,14,-81,-4,-74,-20C-67,-36,-53,-50,-38,-58C-23,-66,-11,-67,3,-71C17,-75,32,-68,45,-60Z" transform="translate(100 100)" />
-          </svg>
+        {/* Decorative Brand Logo Mark in Header */}
+        <div className="absolute right-4 bottom-2 opacity-15 pointer-events-none hidden md:block">
+          <BrandLogo size="lg" linkTo="" />
         </div>
       </div>
 
-      {/* 2. Key Statistics Row */}
+      {/* 2. Health Record Statistics Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           title="Documents"
           value={42}
           subtitle="All encrypted records"
-          icon={<FolderLock className="w-5 h-5" />}
+          icon={<FolderLock className="w-5 h-5 text-primary" />}
           variant="primary"
           onClick={() => navigate('/patient/health-locker')}
         />
@@ -113,14 +110,14 @@ export const PatientDashboard: React.FC = () => {
       </div>
 
       {/* 3. Quick Actions Panel */}
-      <div className="bg-white rounded-2xl border border-borderLight p-5 shadow-card">
-        <h3 className="text-sm font-bold text-navy uppercase tracking-wider mb-3">Quick Actions</h3>
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="bg-white rounded-3xl border border-borderLight p-6 shadow-card">
+        <h3 className="text-sm font-bold text-navy uppercase tracking-wider mb-4">Quick Actions</h3>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
           <Link
             to="/patient/upload-record"
-            className="flex flex-col items-center justify-center p-3.5 rounded-xl border border-slate-100 bg-slate-50 hover:bg-primary-50/50 hover:border-primary-light transition-all text-center group"
+            className="flex flex-col items-center justify-center p-4 rounded-2xl border border-borderLight bg-slate-50/50 hover:bg-primary-50/50 hover:border-primary transition-all text-center group"
           >
-            <div className="p-2.5 rounded-xl bg-blue-100 text-primary mb-2 group-hover:scale-105 transition-transform">
+            <div className="p-3 rounded-2xl bg-primary-50 text-primary mb-2 group-hover:scale-105 transition-transform border border-borderLight">
               <UploadCloud className="w-5 h-5" />
             </div>
             <span className="text-xs font-bold text-navy group-hover:text-primary">Upload Document</span>
@@ -129,9 +126,9 @@ export const PatientDashboard: React.FC = () => {
 
           <Link
             to="/patient/appointments"
-            className="flex flex-col items-center justify-center p-3.5 rounded-xl border border-slate-100 bg-slate-50 hover:bg-primary-50/50 hover:border-primary-light transition-all text-center group"
+            className="flex flex-col items-center justify-center p-4 rounded-2xl border border-borderLight bg-slate-50/50 hover:bg-primary-50/50 hover:border-primary transition-all text-center group"
           >
-            <div className="p-2.5 rounded-xl bg-sky-100 text-sky-700 mb-2 group-hover:scale-105 transition-transform">
+            <div className="p-3 rounded-2xl bg-primary-50 text-primary mb-2 group-hover:scale-105 transition-transform border border-borderLight">
               <CalendarDays className="w-5 h-5" />
             </div>
             <span className="text-xs font-bold text-navy group-hover:text-primary">Book Appointment</span>
@@ -139,10 +136,11 @@ export const PatientDashboard: React.FC = () => {
           </Link>
 
           <button
+            type="button"
             onClick={() => setIsShareModalOpen(true)}
-            className="flex flex-col items-center justify-center p-3.5 rounded-xl border border-slate-100 bg-slate-50 hover:bg-primary-50/50 hover:border-primary-light transition-all text-center group"
+            className="flex flex-col items-center justify-center p-4 rounded-2xl border border-borderLight bg-slate-50/50 hover:bg-primary-50/50 hover:border-primary transition-all text-center group"
           >
-            <div className="p-2.5 rounded-xl bg-indigo-100 text-indigo-700 mb-2 group-hover:scale-105 transition-transform">
+            <div className="p-3 rounded-2xl bg-primary-50 text-primary mb-2 group-hover:scale-105 transition-transform border border-borderLight">
               <Share2 className="w-5 h-5" />
             </div>
             <span className="text-xs font-bold text-navy group-hover:text-primary">Share Records</span>
@@ -151,9 +149,9 @@ export const PatientDashboard: React.FC = () => {
 
           <Link
             to="/patient/ai-assistant"
-            className="flex flex-col items-center justify-center p-3.5 rounded-xl border border-slate-100 bg-slate-50 hover:bg-primary-50/50 hover:border-primary-light transition-all text-center group"
+            className="flex flex-col items-center justify-center p-4 rounded-2xl border border-borderLight bg-slate-50/50 hover:bg-primary-50/50 hover:border-primary transition-all text-center group"
           >
-            <div className="p-2.5 rounded-xl bg-emerald-100 text-emerald-700 mb-2 group-hover:scale-105 transition-transform">
+            <div className="p-3 rounded-2xl bg-primary-50 text-primary mb-2 group-hover:scale-105 transition-transform border border-borderLight">
               <Bot className="w-5 h-5" />
             </div>
             <span className="text-xs font-bold text-navy group-hover:text-primary">AI Assistant</span>
@@ -162,10 +160,10 @@ export const PatientDashboard: React.FC = () => {
         </div>
       </div>
 
-      {/* 4. Upcoming Appointment & Recent Documents Grid */}
+      {/* 4. Upcoming Appointments & Recent Documents Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: Upcoming Appointment */}
-        <div className="lg:col-span-5 bg-white rounded-2xl border border-borderLight p-5 shadow-card flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-white rounded-3xl border border-borderLight p-6 shadow-card flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-borderLight">
               <h3 className="text-sm font-bold text-navy uppercase tracking-wider">Upcoming Appointment</h3>
@@ -175,7 +173,7 @@ export const PatientDashboard: React.FC = () => {
             </div>
 
             {upcomingApt && (
-              <div className="mt-4 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <div className="mt-4 p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                 <div className="flex items-start gap-3">
                   <img
                     src={upcomingApt.doctorAvatar}
@@ -215,20 +213,20 @@ export const PatientDashboard: React.FC = () => {
           </div>
 
           {/* Today's Vitals Mini Bar */}
-          <div className="mt-4 pt-3 border-t border-borderLight grid grid-cols-3 gap-2 text-center text-xs">
-            <div className="p-2 rounded-lg bg-slate-50">
+          <div className="mt-5 pt-3 border-t border-borderLight grid grid-cols-3 gap-2 text-center text-xs">
+            <div className="p-2 rounded-xl bg-slate-50 border border-borderLight">
               <span className="text-[10px] text-textSecondary flex items-center justify-center gap-1">
                 <Scale className="w-3 h-3 text-primary" /> Weight
               </span>
               <span className="font-bold text-navy mt-0.5 block">58 kg</span>
             </div>
-            <div className="p-2 rounded-lg bg-slate-50">
+            <div className="p-2 rounded-xl bg-slate-50 border border-borderLight">
               <span className="text-[10px] text-textSecondary flex items-center justify-center gap-1">
                 <Heart className="w-3 h-3 text-rose-500" /> BP
               </span>
               <span className="font-bold text-navy mt-0.5 block">118/76</span>
             </div>
-            <div className="p-2 rounded-lg bg-slate-50">
+            <div className="p-2 rounded-xl bg-slate-50 border border-borderLight">
               <span className="text-[10px] text-textSecondary flex items-center justify-center gap-1">
                 <Droplet className="w-3 h-3 text-sky-500" /> Sugar
               </span>
@@ -238,7 +236,7 @@ export const PatientDashboard: React.FC = () => {
         </div>
 
         {/* Right Column: Recent Documents */}
-        <div className="lg:col-span-7 bg-white rounded-2xl border border-borderLight p-5 shadow-card">
+        <div className="lg:col-span-7 bg-white rounded-3xl border border-borderLight p-6 shadow-card">
           <div className="flex items-center justify-between pb-3 border-b border-borderLight mb-3">
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-bold text-navy uppercase tracking-wider">Recent Documents</h3>
@@ -253,19 +251,19 @@ export const PatientDashboard: React.FC = () => {
             {recentRecords.map((rec) => (
               <div
                 key={rec.id}
-                className="p-3.5 rounded-xl border border-borderLight hover:border-primary-light hover:bg-slate-50/50 transition-all flex items-center justify-between gap-3"
+                className="p-3.5 rounded-2xl border border-borderLight hover:border-primary hover:bg-slate-50/50 transition-all flex items-center justify-between gap-3"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="p-2 rounded-lg bg-blue-50 text-primary border border-borderLight flex-shrink-0">
+                  <div className="p-2 rounded-xl bg-primary-50 text-primary border border-borderLight flex-shrink-0">
                     <FolderLock className="w-4 h-4" />
                   </div>
                   <div className="truncate">
-                    <h5
+                    <h4
                       onClick={() => setSelectedRecord(rec)}
                       className="font-bold text-navy text-xs sm:text-sm hover:text-primary cursor-pointer truncate"
                     >
                       {rec.fileName}
-                    </h5>
+                    </h4>
                     <p className="text-[11px] text-textSecondary truncate">
                       {rec.provider} • {rec.uploadDate}
                     </p>
@@ -281,6 +279,7 @@ export const PatientDashboard: React.FC = () => {
                       : 'Pending'}
                   </Badge>
                   <button
+                    type="button"
                     onClick={() => setSelectedRecord(rec)}
                     className="p-1.5 rounded-lg text-textSecondary hover:text-primary hover:bg-slate-100"
                     title="View details"
@@ -299,7 +298,7 @@ export const PatientDashboard: React.FC = () => {
         record={selectedRecord}
         isOpen={!!selectedRecord}
         onClose={() => setSelectedRecord(null)}
-        onShare={(rec) => {
+        onShare={() => {
           setSelectedRecord(null);
           setIsShareModalOpen(true);
         }}
@@ -314,4 +313,3 @@ export const PatientDashboard: React.FC = () => {
     </div>
   );
 };
-

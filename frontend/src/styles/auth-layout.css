@@ -1,0 +1,107 @@
+/* ==========================================================================
+   AAROVYA AUTHENTICATION LAYOUT STYLES
+   Ensures 100% viewport coverage, seamless split-screen grid,
+   and independent vertical scrolling without layout thrashing.
+   ========================================================================== */
+
+.auth-split-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  background-color: #ffffff;
+}
+
+@media (min-width: 1024px) {
+  .auth-split-layout {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 1280px) {
+  .auth-split-layout {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  }
+}
+
+/* Left Branding Panel: Full viewport coverage with background visuals */
+.auth-branding-panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: #0f172a;
+  overflow: hidden;
+}
+
+/* Right Form Panel: Independent scrolling when content exceeds viewport */
+.auth-form-panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: #ffffff;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Custom smooth scrollbar for long forms */
+.auth-form-panel::-webkit-scrollbar {
+  width: 6px;
+}
+
+.auth-form-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.auth-form-panel::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.auth-form-panel::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* ==========================================================================
+   CENTRALIZED GLOBAL BRAND LOGO STYLING
+   Controls official AAROVYA logo dimensions across all authentication
+   headers and role-specific portals with responsive scaling.
+   ========================================================================== */
+.brand-logo {
+  display: block;
+  width: auto;
+  height: 64px;
+  max-height: 64px;
+  max-width: 100%;
+  object-fit: contain;
+  flex-shrink: 0;
+  transition: height 0.15s ease-in-out;
+}
+
+@media (max-width: 1024px) {
+  .brand-logo {
+    height: 56px;
+    max-height: 56px;
+  }
+}
+
+@media (max-width: 640px) {
+  .brand-logo {
+    height: 44px;
+    max-height: 44px;
+  }
+}
