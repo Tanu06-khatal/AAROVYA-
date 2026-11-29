@@ -1,28 +1,21 @@
 package com.aarovya.services.implementation;
 
+import java.util.Optional;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.aarovya.dao.DoctorProfileDao;
 import com.aarovya.dao.UserDao;
-
-import com.aarovya.dto.DoctorProfileRequest;
-import com.aarovya.dto.DoctorProfileResponse;
-
 import com.aarovya.entities.DoctorProfile;
 import com.aarovya.entities.User;
-
 import com.aarovya.exception.DuplicateResourceException;
 import com.aarovya.exception.ResourceNotFoundException;
-
 import com.aarovya.services.DoctorProfileService;
 
 @Service
-public class DoctorProfileServiceImpl
-        implements DoctorProfileService {
+public class DoctorProfileServiceImpl implements DoctorProfileService {
 
     private static final Logger logger =
             LoggerFactory.getLogger(DoctorProfileServiceImpl.class);
@@ -37,11 +30,18 @@ public class DoctorProfileServiceImpl
         this.doctorProfileDao = doctorProfileDao;
         this.userDao = userDao;
     }
+    
+    private void applyRequest(DoctorProfile profile, DoctorProfile request) {
+
+        profile.setSpecialization(request.getSpecialization());
+        profile.setQualification(request.getQualification());
+        profile.setMedicalRegistrationNumber(request.getMedicalRegistrationNumber());
+        profile.setYearsOfExperience(request.getYearsOfExperience());
+        profile.setClinicAddress(request.getClinicAddress());
+    }
 
     @Override
-    @Transactional
-    public DoctorProfileResponse createProfile(
-            Long userId, DoctorProfileRequest request) {
+    public DoctorProfile createProfile(Long userId, DoctorProfile request) {
 
         logger.info("Creating doctor profile for user ID: {}", userId);
 
@@ -49,16 +49,20 @@ public class DoctorProfileServiceImpl
             throw new DuplicateResourceException(
                     "Doctor profile already exists for this user");
         }
-
-        if (doctorProfileDao.findByMedicalRegistrationNumber(
-                request.getMedicalRegistrationNumber()).isPresent()) {
-            throw new DuplicateResourceException(
-                    "Medical registration number is already registered");
+        
+        Optional<DoctorProfile> optionalProfile = doctorProfileDao.findByMedicalRegistrationNumber(request.getMedicalRegistrationNumber());
+        
+        if (optionalProfile.isPresent()) {
+            throw new DuplicateResourceException("Medical registration number is already registered");
         }
 
-        User user = userDao.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "User not found with ID: " + userId));
+        Optional<User> optionalUser = userDao.findById(userId);
+        
+        if (!optionalUser.isPresent()) {
+            throw new ResourceNotFoundException("User not found with ID: " + userId);
+        }
+        
+        User user = optionalUser.get();
 
         DoctorProfile profile = new DoctorProfile();
         profile.setUser(user);
@@ -70,70 +74,77 @@ public class DoctorProfileServiceImpl
         logger.info("Doctor profile created. Profile ID: {}",
                 savedProfile.getDoctorProfileId());
 
-        return new DoctorProfileResponse(savedProfile);
+        return savedProfile;
     }
 
+
+	@Override
+	public DoctorProfile getMyProfile(Long userId) {
+	
+	    Optional<DoctorProfile> optionalProfile =
+	            doctorProfileDao.findProfileWithUserByUserId(userId);
+	
+	    if (!optionalProfile.isPresent()) {
+	        throw new ResourceNotFoundException(
+	                "Doctor profile not found for user ID: " + userId);
+	    }
+	
+	    DoctorProfile profile = optionalProfile.get();
+	
+	    return profile;
+	}
+
+
     @Override
-    @Transactional(readOnly = true)
-    public DoctorProfileResponse getMyProfile(Long userId) {
+    public DoctorProfile updateMyProfile(Long userId, DoctorProfile request) {
 
-        DoctorProfile profile = doctorProfileDao
-                .findByUser_UserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Doctor profile not found for user ID: " + userId));
+    	Optional<DoctorProfile> optionalProfile = doctorProfileDao.findProfileWithUserByUserId(userId);
+        
+    	if(!optionalProfile.isPresent()) {
+        	throw new ResourceNotFoundException("Doctor profile not found for user ID: " + userId);
+        }
+        
+        DoctorProfile profile = optionalProfile.get();
 
-        return new DoctorProfileResponse(profile);
-    }
+        Optional<DoctorProfile> existingProfile =
+                doctorProfileDao.findByMedicalRegistrationNumber(
+                        request.getMedicalRegistrationNumber());
 
-    @Override
-    @Transactional
-    public DoctorProfileResponse updateMyProfile(
-            Long userId, DoctorProfileRequest request) {
-
-        DoctorProfile profile = doctorProfileDao
-                .findByUser_UserId(userId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Doctor profile not found for user ID: " + userId));
-
-        doctorProfileDao.findByMedicalRegistrationNumber(
-                request.getMedicalRegistrationNumber())
-                .ifPresent(existing -> {
-                    if (!existing.getDoctorProfileId()
-                            .equals(profile.getDoctorProfileId())) {
-                        throw new DuplicateResourceException(
-                                "Medical registration number is already registered");
-                    }
-                });
+        if (existingProfile.isPresent()) {
+            if (!existingProfile.get().getDoctorProfileId().equals(profile.getDoctorProfileId())) {
+                throw new DuplicateResourceException("Medical registration number is already registered");
+            }
+        }
 
         applyRequest(profile, request);
 
-        DoctorProfile updatedProfile =
-                doctorProfileDao.save(profile);
+        doctorProfileDao.save(profile);
+
+        Optional<DoctorProfile> updatedProfile =
+                doctorProfileDao.findProfileWithUserByUserId(userId);
+
+        if (!updatedProfile.isPresent()) {
+            throw new ResourceNotFoundException(
+                    "Doctor profile not found for user ID: " + userId);
+        }
 
         logger.info("Doctor profile updated for user ID: {}", userId);
 
-        return new DoctorProfileResponse(updatedProfile);
+        return updatedProfile.get();
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public DoctorProfileResponse getProfileById(Long profileId) {
+    public DoctorProfile getProfileById(Long profileId) {
+        logger.info("Fetching doctor profile ID: {}", profileId);
 
-        DoctorProfile profile = doctorProfileDao.findById(profileId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Doctor profile not found with ID: " + profileId));
+        Optional<DoctorProfile> optionalProfile = doctorProfileDao.findProfileWithUserByProfileId(profileId);
 
-        return new DoctorProfileResponse(profile);
+        if (!optionalProfile.isPresent()) {
+            throw new ResourceNotFoundException("Doctor profile not found with ID: " + profileId);
+        }
+
+        DoctorProfile profile = optionalProfile.get();
+        return profile;
     }
-
-    private void applyRequest(
-            DoctorProfile profile, DoctorProfileRequest request) {
-
-        profile.setSpecialization(request.getSpecialization());
-        profile.setQualification(request.getQualification());
-        profile.setMedicalRegistrationNumber(
-                request.getMedicalRegistrationNumber());
-        profile.setYearsOfExperience(request.getYearsOfExperience());
-        profile.setClinicAddress(request.getClinicAddress());
-    }
+    
 }

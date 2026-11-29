@@ -8,8 +8,7 @@ import org.springframework.stereotype.Repository;
 import com.aarovya.entities.PatientProfile;
 
 @Repository
-public interface PatientProfileDao
-        extends JpaRepository<PatientProfile, Long> {
+public interface PatientProfileDao extends JpaRepository<PatientProfile, Long> {
 
     Optional<PatientProfile> findByUser_UserId(Long userId);
 

@@ -1,20 +1,18 @@
 package com.aarovya.controller;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import org.springframework.web.bind.annotation.*;
-
-import com.aarovya.dto.PatientProfileRequest;
-import com.aarovya.dto.PatientProfileResponse;
-
+import com.aarovya.entities.PatientProfile;
 import com.aarovya.security.CustomUserDetails;
 import com.aarovya.services.PatientProfileService;
-
-import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/patient-profiles")
@@ -22,62 +20,51 @@ public class PatientProfileController {
 
     private final PatientProfileService patientProfileService;
 
-    public PatientProfileController(
-            PatientProfileService patientProfileService) {
-
+    public PatientProfileController(PatientProfileService patientProfileService) {
         this.patientProfileService = patientProfileService;
     }
 
     // Create the logged-in patient's profile
     @PostMapping("/me")
     @PreAuthorize("hasRole('PATIENT')")
-    public ResponseEntity<PatientProfileResponse> createMyProfile(
-            @AuthenticationPrincipal CustomUserDetails userDetails,
-            @Valid @RequestBody PatientProfileRequest request) {
+    public PatientProfile createMyProfile(@AuthenticationPrincipal CustomUserDetails userDetails,
+            @RequestBody PatientProfile request) {
 
-        PatientProfileResponse response =
-                patientProfileService.createProfile(
-                        userDetails.getUserId(), request);
+        PatientProfile profile = 
+                patientProfileService.createProfile(userDetails.getUserId(), request);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return profile;
     }
 
     // Get the logged-in patient's own profile
     @GetMapping("/me")
     @PreAuthorize("hasRole('PATIENT')")
-    public ResponseEntity<PatientProfileResponse> getMyProfile(
+    public PatientProfile getMyProfile(
             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
-        PatientProfileResponse response =
-                patientProfileService.getMyProfile(
-                        userDetails.getUserId());
+        PatientProfile profile = patientProfileService.getMyProfile(userDetails.getUserId());
 
-        return ResponseEntity.ok(response);
+        return profile;
     }
 
     // Update the logged-in patient's own profile
     @PutMapping("/me")
     @PreAuthorize("hasRole('PATIENT')")
-    public ResponseEntity<PatientProfileResponse> updateMyProfile(
+    public PatientProfile updateMyProfile(
             @AuthenticationPrincipal CustomUserDetails userDetails,
-            @Valid @RequestBody PatientProfileRequest request) {
+            @RequestBody PatientProfile request) {
 
-        PatientProfileResponse response =
-                patientProfileService.updateMyProfile(
-                        userDetails.getUserId(), request);
+        PatientProfile profile = patientProfileService.updateMyProfile(userDetails.getUserId(), request);
 
-        return ResponseEntity.ok(response);
+        return profile;
     }
 
     // ADMIN can view a patient profile by profile ID
     @GetMapping("/{profileId}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<PatientProfileResponse> getProfileById(
-            @PathVariable Long profileId) {
+    public PatientProfile getProfileById(@PathVariable Long profileId) {
 
-        PatientProfileResponse response =
-                patientProfileService.getProfileById(profileId);
-
-        return ResponseEntity.ok(response);
+        PatientProfile profile= patientProfileService.getProfileById(profileId);
+        return profile;
     }
 }

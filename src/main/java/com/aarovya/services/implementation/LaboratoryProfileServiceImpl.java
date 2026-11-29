@@ -7,8 +7,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.aarovya.dao.LaboratoryProfileDao;
 import com.aarovya.dao.UserDao;
-import com.aarovya.dto.LaboratoryProfileRequest;
-import com.aarovya.dto.LaboratoryProfileResponse;
 import com.aarovya.entities.LaboratoryProfile;
 import com.aarovya.entities.User;
 import com.aarovya.exception.DuplicateResourceException;
@@ -22,115 +20,95 @@ public class LaboratoryProfileServiceImpl implements LaboratoryProfileService {
     private final LaboratoryProfileDao laboratoryProfileDao;
     private final UserDao userDao;
 
-    public LaboratoryProfileServiceImpl(
-            LaboratoryProfileDao laboratoryProfileDao,
-            UserDao userDao) {
+    public LaboratoryProfileServiceImpl(LaboratoryProfileDao laboratoryProfileDao, UserDao userDao) {
         this.laboratoryProfileDao = laboratoryProfileDao;
         this.userDao = userDao;
     }
-
-    @Override
-    public LaboratoryProfileResponse createProfile(
-            Long userId, LaboratoryProfileRequest request) {
-
-        if (laboratoryProfileDao.existsByUser_UserId(userId)) {
-            throw new DuplicateResourceException(
-                    "Laboratory profile already exists for this user");
-        }
-
-        if (laboratoryProfileDao.findByRegistrationNumber(
-                request.getRegistrationNumber()).isPresent()) {
-            throw new DuplicateResourceException(
-                    "Laboratory registration number already exists");
-        }
-
-        User user = userDao.findById(userId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("User not found"));
-
-        LaboratoryProfile profile = new LaboratoryProfile();
+    
+    private void applyRequest(LaboratoryProfile profile, LaboratoryProfile request) {
         profile.setLaboratoryName(request.getLaboratoryName());
         profile.setRegistrationNumber(request.getRegistrationNumber());
         profile.setLaboratoryAddress(request.getLaboratoryAddress());
         profile.setContactPerson(request.getContactPerson());
+    }
+    @Override
+    public LaboratoryProfile createProfile(Long userId, LaboratoryProfile request) {
+        if (laboratoryProfileDao.existsByUser_UserId(userId)) {
+            throw new DuplicateResourceException("Laboratory profile already exists for this user");
+        }
+
+        Optional<LaboratoryProfile> optionalProfile = laboratoryProfileDao.findByRegistrationNumber(request.getRegistrationNumber());
+        if (optionalProfile.isPresent()) {
+            throw new DuplicateResourceException("Laboratory registration number already exists");
+        }
+
+        Optional<User> optionalUser = userDao.findById(userId);
+        if (!optionalUser.isPresent()) {
+            throw new ResourceNotFoundException("User not found with ID: " + userId);
+        }
+
+        User user = optionalUser.get();
+
+        LaboratoryProfile profile = new LaboratoryProfile();
+        applyRequest(profile, request);
         profile.setUser(user);
         profile.setVerified(false);
 
         LaboratoryProfile saved = laboratoryProfileDao.save(profile);
 
-        return mapToResponse(saved);
+        return saved;
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public LaboratoryProfileResponse getMyProfile(Long userId) {
+    public LaboratoryProfile getMyProfile(Long userId) {
 
-        LaboratoryProfile profile = laboratoryProfileDao
-                .findByUser_UserId(userId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Laboratory profile not found"));
-
-        return mapToResponse(profile);
-    }
-
-    @Override
-    public LaboratoryProfileResponse updateMyProfile(
-            Long userId, LaboratoryProfileRequest request) {
-
-        LaboratoryProfile profile = laboratoryProfileDao
-                .findByUser_UserId(userId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Laboratory profile not found"));
-
-        Optional<LaboratoryProfile> existing =
-                laboratoryProfileDao.findByRegistrationNumber(
-                        request.getRegistrationNumber());
-
-        if (existing.isPresent()
-                && !existing.get().getLaboratoryProfileId()
-                        .equals(profile.getLaboratoryProfileId())) {
-            throw new DuplicateResourceException(
-                    "Laboratory registration number already exists");
+        Optional<LaboratoryProfile> optionalProfile = laboratoryProfileDao.findByUser_UserId(userId);
+        if (!optionalProfile.isPresent()) {
+            throw new ResourceNotFoundException("Laboratory profile not found for user ID: " + userId);
         }
 
-        profile.setLaboratoryName(request.getLaboratoryName());
-        profile.setRegistrationNumber(request.getRegistrationNumber());
-        profile.setLaboratoryAddress(request.getLaboratoryAddress());
-        profile.setContactPerson(request.getContactPerson());
+        LaboratoryProfile profile = optionalProfile.get();
+
+        return profile;
+    }
+
+    @Override
+    public LaboratoryProfile updateMyProfile(Long userId, LaboratoryProfile request) {
+
+        Optional<LaboratoryProfile> optionalProfile = laboratoryProfileDao.findByUser_UserId(userId);
+
+        if (!optionalProfile.isPresent()) {
+            throw new ResourceNotFoundException("Laboratory profile not found for user ID: " + userId);
+        }
+
+        LaboratoryProfile profile = optionalProfile.get();
+        Optional<LaboratoryProfile> existing = laboratoryProfileDao.findByRegistrationNumber( request.getRegistrationNumber());
+
+        if (existing.isPresent()) {
+            if (!existing.get().getLaboratoryProfileId().equals(profile.getLaboratoryProfileId())) {
+                throw new DuplicateResourceException("Laboratory registration number already exists");
+            }
+        }
+
+        applyRequest(profile, request);
 
         LaboratoryProfile updated = laboratoryProfileDao.save(profile);
 
-        return mapToResponse(updated);
+        return updated;
     }
 
     @Override
-    @Transactional(readOnly = true)
-    public LaboratoryProfileResponse getProfileById(Long profileId) {
+    public LaboratoryProfile getProfileById(Long profileId) {
 
-        LaboratoryProfile profile = laboratoryProfileDao.findById(profileId)
-                .orElseThrow(() ->
-                        new ResourceNotFoundException(
-                                "Laboratory profile not found"));
+        Optional<LaboratoryProfile> optionalProfile = laboratoryProfileDao.findById(profileId);
+        if (!optionalProfile.isPresent()) {
+            throw new ResourceNotFoundException("Laboratory profile not found with ID: " + profileId);
+        }
 
-        return mapToResponse(profile);
+        LaboratoryProfile profile = optionalProfile.get();
+
+        return profile;
     }
 
-    private LaboratoryProfileResponse mapToResponse(
-            LaboratoryProfile profile) {
-
-        LaboratoryProfileResponse response =
-                new LaboratoryProfileResponse();
-
-        response.setLaboratoryProfileId(profile.getLaboratoryProfileId());
-        response.setUserId(profile.getUser().getUserId());
-        response.setLaboratoryName(profile.getLaboratoryName());
-        response.setRegistrationNumber(profile.getRegistrationNumber());
-        response.setLaboratoryAddress(profile.getLaboratoryAddress());
-        response.setContactPerson(profile.getContactPerson());
-        response.setVerified(profile.isVerified());
-
-        return response;
-    }
+   
 }

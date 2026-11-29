@@ -1,18 +1,18 @@
+
 package com.aarovya.controller;
+
+import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.aarovya.dto.AuthResponse;
-import com.aarovya.dto.LoginRequest;
-import com.aarovya.dto.RegisterRequest;
+import com.aarovya.entities.User;
 import com.aarovya.services.AuthService;
-
-import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -25,20 +25,19 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<AuthResponse> registerUser(
-            @Valid @RequestBody RegisterRequest registerRequest) {
+    public ResponseEntity<Map<String, Object>> registerUser(@RequestBody User request, @RequestParam String roleName) {
 
-        AuthResponse response = authService.registerUser(registerRequest);
+        Map<String, Object> response = authService.registerUser(request, roleName);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> loginUser(
-            @Valid @RequestBody LoginRequest loginRequest) {
+    public ResponseEntity<Map<String, Object>> loginUser(@RequestBody User request) {
 
-        AuthResponse response = authService.loginUser(loginRequest);
+        Map<String, Object> response = authService.loginUser(request);
 
         return ResponseEntity.ok(response);
     }
 }
+

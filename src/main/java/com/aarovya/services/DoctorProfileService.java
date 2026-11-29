@@ -1,17 +1,14 @@
 package com.aarovya.services;
 
-import com.aarovya.dto.DoctorProfileRequest;
-import com.aarovya.dto.DoctorProfileResponse;
+import com.aarovya.entities.DoctorProfile;
 
 public interface DoctorProfileService {
 
-    DoctorProfileResponse createProfile(
-            Long userId, DoctorProfileRequest request);
+	DoctorProfile createProfile(Long userId, DoctorProfile request);
 
-    DoctorProfileResponse getMyProfile(Long userId);
+	DoctorProfile getMyProfile(Long userId);
 
-    DoctorProfileResponse updateMyProfile(
-            Long userId, DoctorProfileRequest request);
+	DoctorProfile updateMyProfile(Long userId, DoctorProfile request);
 
-    DoctorProfileResponse getProfileById(Long profileId);
+    DoctorProfile getProfileById(Long profileId);
 }

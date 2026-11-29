@@ -1,6 +1,7 @@
 package com.aarovya.services.implementation;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -9,8 +10,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.aarovya.dao.UserDao;
 import com.aarovya.entities.User;
-import com.aarovya.exception.ResourceNotFoundException;
 import com.aarovya.exception.DuplicateResourceException;
+import com.aarovya.exception.ResourceNotFoundException;
 import com.aarovya.services.UserService;
 
 @Service
@@ -26,27 +27,28 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional(readOnly = true)
     public User getUserById(Long userId) {
 
         logger.info("Fetching user with ID: {}", userId);
 
-        return userDao.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "User not found with ID: " + userId));
+        Optional<User> optionalUser = userDao.findById(userId);
+        
+        if(optionalUser.isPresent()) {
+        	return optionalUser.get();
+        }
+        else {
+        	throw new ResourceNotFoundException( "User not found with ID: " + userId);
+        }
+
     }
 
     @Override
-    @Transactional(readOnly = true)
     public List<User> getAllUsers() {
-
         logger.info("Fetching all users");
-
         return userDao.findAll();
     }
 
     @Override
-    @Transactional
     public User updateUser(Long userId, User updatedUser) {
 
         logger.info("Updating user with ID: {}", userId);
@@ -82,11 +84,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void deactivateUser(Long userId) {
-
         logger.info("Deactivating user with ID: {}", userId);
-
         User existingUser = getUserById(userId);
-
         existingUser.setEnabled(false);
 
         userDao.save(existingUser);
