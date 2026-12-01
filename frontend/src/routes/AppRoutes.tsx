@@ -8,8 +8,11 @@ import { ProtectedRoute } from './ProtectedRoute';
 import { LandingPage } from '../pages/public/LandingPage';
 import { NotFoundPage } from '../pages/public/NotFoundPage';
 import { UnauthorizedPage } from '../pages/public/UnauthorizedPage';
+import { EmergencyBreakGlassAccess } from '../pages/public/EmergencyBreakGlassAccess';
 
-// Auth Pages (Module 1 & Auth Suite)
+// Auth Pages — Two-Level Architecture
+import { AuthEntryPage } from '../pages/auth/AuthEntryPage';
+import { UserRolePage } from '../pages/auth/UserRolePage';
 import { LoginPage } from '../pages/auth/LoginPage';
 import { RegisterPage } from '../pages/auth/RegisterPage';
 import { ProfileSetupPage } from '../pages/auth/ProfileSetupPage';
@@ -66,14 +69,40 @@ export const AppRoutes: React.FC = () => {
     <Routes>
       {/* Public Routes */}
       <Route path="/" element={<LandingPage />} />
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/unauthorized" element={<UnauthorizedPage />} />
+      <Route path="/emergency/access" element={<EmergencyBreakGlassAccess />} />
+
+      {/* ========================================================
+          TWO-LEVEL AUTHENTICATION ARCHITECTURE
+      ======================================================== */}
+
+      {/* Level 1: Access Type Selection (User vs Administrator) */}
+      <Route path="/auth" element={<AuthEntryPage />} />
+
+      {/* Level 2: User Role Selection (Patient / Doctor / Laboratory) */}
+      <Route path="/auth/user/roles" element={<UserRolePage />} />
+
+      {/* Role-Specific Login */}
+      <Route path="/auth/user/login/:role" element={<LoginPage />} />
+
+      {/* Role-Specific Registration */}
+      <Route path="/auth/user/register/:role" element={<RegisterPage />} />
+
+      {/* Administrator Login (separate path, no role selection) */}
+      <Route path="/auth/admin/login" element={<AdminLoginPage />} />
+
+      {/* ========================================================
+          LEGACY ROUTES — Redirect to new architecture
+      ======================================================== */}
+      <Route path="/login" element={<Navigate to="/auth" replace />} />
+      <Route path="/register" element={<Navigate to="/auth/user/roles" replace />} />
+      <Route path="/admin/login" element={<Navigate to="/auth/admin/login" replace />} />
+
+      {/* Shared Auth Utility Pages */}
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/profile/setup" element={<ProfileSetupPage />} />
       <Route path="/profile/edit" element={<ProfileSetupPage />} />
-      <Route path="/admin/login" element={<AdminLoginPage />} />
-      <Route path="/unauthorized" element={<UnauthorizedPage />} />
 
       {/* Patient Portal Routes - Protected for Patients */}
       <Route element={<ProtectedRoute allowedRoles={['patient']} />}>
@@ -115,6 +144,7 @@ export const AppRoutes: React.FC = () => {
           <Route path="appointments" element={<DoctorAppointments />} />
           <Route path="patient-records" element={<DoctorPatientRecords />} />
           <Route path="prescriptions" element={<DoctorPrescriptions />} />
+          <Route path="consultations" element={<DoctorPrescriptions />} />
           <Route path="access-requests" element={<DoctorAccessRequests />} />
         </Route>
       </Route>
@@ -126,7 +156,7 @@ export const AppRoutes: React.FC = () => {
           <Route path="dashboard" element={<LabDashboard />} />
           <Route path="test-requests" element={<LabTestRequests />} />
           <Route path="upload-report" element={<LabUploadReport />} />
-          <Route path="report-history" element={<LabTestRequests />} />
+          <Route path="report-history" element={<LabUploadReport />} />
         </Route>
       </Route>
 
@@ -146,4 +176,3 @@ export const AppRoutes: React.FC = () => {
     </Routes>
   );
 };
-

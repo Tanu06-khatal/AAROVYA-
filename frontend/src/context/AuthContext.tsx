@@ -30,6 +30,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   });
 
   const [user, setUser] = useState<User | null>(() => {
+    if (sessionStorage.getItem('aarovya_logged_out') === 'true') {
+      return null;
+    }
     const saved = localStorage.getItem('aarovya_user');
     if (saved) {
       try {
@@ -115,6 +118,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
     }
 
+    sessionStorage.removeItem('aarovya_logged_out');
     setRole(authenticatedRole);
     setUser(finalUser);
     localStorage.setItem('aarovya_user', JSON.stringify(finalUser));
@@ -147,6 +151,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       clearanceLevel: 'Level 3 - Super Administrator',
     };
 
+    sessionStorage.removeItem('aarovya_logged_out');
     setRole('admin');
     setUser(adminUser);
     localStorage.setItem('aarovya_user', JSON.stringify(adminUser));
@@ -174,6 +179,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       isProfileComplete: false, // Incomplete until Profile Building step
     };
 
+    sessionStorage.removeItem('aarovya_logged_out');
     setUser(newUser);
     localStorage.setItem('aarovya_user', JSON.stringify(newUser));
     localStorage.setItem('aarovya_role', accountData.role);
@@ -221,6 +227,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = () => {
+    sessionStorage.setItem('aarovya_logged_out', 'true');
     setUser(null);
     localStorage.removeItem('aarovya_user');
     localStorage.removeItem('aarovya_role');
