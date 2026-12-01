@@ -7,6 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import com.aarovya.entities.User;
 
+
 @Repository
 public interface UserDao extends JpaRepository<User, Long> {
 

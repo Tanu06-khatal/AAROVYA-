@@ -1,17 +1,14 @@
 package com.aarovya.services;
 
-import com.aarovya.dto.LaboratoryProfileRequest;
-import com.aarovya.dto.LaboratoryProfileResponse;
+import com.aarovya.entities.LaboratoryProfile;
 
 public interface LaboratoryProfileService {
 
-    LaboratoryProfileResponse createProfile(
-            Long userId, LaboratoryProfileRequest request);
+    LaboratoryProfile createProfile( Long userId, LaboratoryProfile request);
 
-    LaboratoryProfileResponse getMyProfile(Long userId);
+    LaboratoryProfile  getMyProfile(Long userId);
 
-    LaboratoryProfileResponse updateMyProfile(
-            Long userId, LaboratoryProfileRequest request);
+    LaboratoryProfile  updateMyProfile(Long userId, LaboratoryProfile request);
 
-    LaboratoryProfileResponse getProfileById(Long profileId);
+    LaboratoryProfile getProfileById(Long profileId);
 }

@@ -1,12 +1,12 @@
 package com.aarovya.services;
 
-import com.aarovya.dto.AuthResponse;
-import com.aarovya.dto.LoginRequest;
-import com.aarovya.dto.RegisterRequest;
+import java.util.Map;
+
+import com.aarovya.entities.User;
 
 public interface AuthService {
 
-    AuthResponse registerUser(RegisterRequest registerRequest);
+    Map<String, Object> registerUser(User request, String roleName);
 
-    AuthResponse loginUser(LoginRequest loginRequest);
+    Map<String, Object> loginUser(User request);
 }

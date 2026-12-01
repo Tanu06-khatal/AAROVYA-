@@ -1,11 +1,11 @@
 package com.aarovya.services;
 
-import com.aarovya.dto.LaboratoryProfileResponse;
-import com.aarovya.dto.DoctorProfileResponse;
+import com.aarovya.entities.DoctorProfile;
+import com.aarovya.entities.LaboratoryProfile;
 
 public interface AdminService {
 
-    LaboratoryProfileResponse verifyLaboratory(Long profileId);
+    LaboratoryProfile verifyLaboratory(Long profileId);
 
-    DoctorProfileResponse verifyDoctor(Long profileId);
+    DoctorProfile verifyDoctor(Long profileId);
 }

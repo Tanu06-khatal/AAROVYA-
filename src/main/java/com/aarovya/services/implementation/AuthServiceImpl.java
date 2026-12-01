@@ -1,7 +1,10 @@
+
 package com.aarovya.services.implementation;
 
 import java.util.HashSet;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import org.slf4j.Logger;
@@ -10,98 +13,88 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.aarovya.dao.UserDao;
 import com.aarovya.dao.RoleDao;
-import com.aarovya.entities.User;
+import com.aarovya.dao.UserDao;
 import com.aarovya.entities.Role;
-import com.aarovya.dto.AuthResponse;
-import com.aarovya.dto.LoginRequest;
-import com.aarovya.dto.RegisterRequest;
+import com.aarovya.entities.User;
 import com.aarovya.exception.DuplicateResourceException;
-import com.aarovya.services.AuthService;
 import com.aarovya.security.JwtService;
+import com.aarovya.services.AuthService;
 
 @Service
 public class AuthServiceImpl implements AuthService {
 
-    private static final Logger logger =
-            LoggerFactory.getLogger(AuthServiceImpl.class);
+    private static final Logger logger = LoggerFactory.getLogger(AuthServiceImpl.class);
 
-    private static final Set<String> PUBLIC_ROLES =
-            Set.of("PATIENT", "DOCTOR", "LABORATORY");
+    private static final Set<String> PUBLIC_ROLES = Set.of("PATIENT", "DOCTOR", "LABORATORY");
 
     private final UserDao userDao;
     private final RoleDao roleDao;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
 
-    public AuthServiceImpl(
-            UserDao userDao,
-            RoleDao roleDao,
-            PasswordEncoder passwordEncoder,
-            JwtService jwtService) {
-
+    public AuthServiceImpl(UserDao userDao, RoleDao roleDao, PasswordEncoder passwordEncoder, JwtService jwtService) {
         this.userDao = userDao;
         this.roleDao = roleDao;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
     }
 
+    // Register user
     @Override
-    @Transactional
-    public AuthResponse registerUser(RegisterRequest registerRequest) {
+    public Map<String, Object> registerUser(User request, String roleName) {
 
-        String normalizedEmail =
-                registerRequest.getEmail().trim().toLowerCase(Locale.ROOT);
+        String normalizedEmail = request.getEmail().trim().toLowerCase(Locale.ROOT);
 
         logger.info("Registering user: {}", normalizedEmail);
 
         if (userDao.existsByEmail(normalizedEmail)) {
-            throw new DuplicateResourceException(
-                    "Email is already registered");
+            throw new DuplicateResourceException( "Email is already registered");
         }
 
-        String requestedRole = registerRequest.getRoleName();
-
-        if (requestedRole == null || requestedRole.isBlank()) {
+        if (roleName == null || roleName.isBlank()) {
             throw new IllegalArgumentException("Role name is required");
         }
 
-        final String roleToAssign =
-                requestedRole.trim().toUpperCase(Locale.ROOT);
+        String roleToAssign = roleName.trim().toUpperCase(Locale.ROOT);
 
         if (!PUBLIC_ROLES.contains(roleToAssign)) {
-            throw new IllegalArgumentException(
-                    "Invalid role for public registration. "
-                    + "Allowed roles: PATIENT, DOCTOR, LABORATORY");
+            throw new IllegalArgumentException("Invalid role for public registration. " + "Allowed roles: PATIENT, DOCTOR, LABORATORY");
         }
 
-        Role assignedRole = roleDao
-                .findByRoleName(roleToAssign)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Role not found: " + roleToAssign));
+        Optional<Role> optionalRole = roleDao.findByRoleName(roleToAssign);
 
-        User newUser = new User();
+        Role assignedRole;
 
-        newUser.setFullName(registerRequest.getFullName());
-        newUser.setEmail(normalizedEmail);
+        if (optionalRole.isPresent()) {
+            assignedRole = optionalRole.get();
+        } else {
+            throw new IllegalArgumentException("Role not found: " + roleToAssign);
+        }
 
-        String mobileNumber = registerRequest.getMobileNumber();
+        String mobileNumber = request.getMobileNumber();
+
         if (mobileNumber != null) {
             mobileNumber = mobileNumber.trim();
         }
 
         if (mobileNumber != null && !mobileNumber.isBlank()
                 && userDao.existsByMobileNumber(mobileNumber)) {
-            throw new DuplicateResourceException(
-                    "Mobile number is already registered");
+
+            throw new DuplicateResourceException("Mobile number is already registered");
         }
 
+        // Create a new User entity using only permitted fields
+        User newUser = new User();
+
+        newUser.setFullName(request.getFullName());
+        newUser.setEmail(normalizedEmail);
         newUser.setMobileNumber(mobileNumber);
 
         newUser.setPassword(
-                passwordEncoder.encode(registerRequest.getPassword()));
+                passwordEncoder.encode(request.getPassword()));
 
+        // Assign role from database, not from incoming entity
         newUser.setRoles(new HashSet<>(Set.of(assignedRole)));
 
         User savedUser = userDao.save(newUser);
@@ -111,29 +104,37 @@ public class AuthServiceImpl implements AuthService {
 
         String jwtToken = jwtService.generateToken(savedUser);
 
-        return new AuthResponse(
-                jwtToken,
-                savedUser.getUserId(),
-                savedUser.getFullName(),
-                savedUser.getEmail());
+        return Map.of(
+                "token", jwtToken,
+                "userId", savedUser.getUserId(),
+                "fullName", savedUser.getFullName(),
+                "email", savedUser.getEmail()
+        );
     }
 
+    // Login user
     @Override
-    @Transactional(readOnly = true)
-    public AuthResponse loginUser(LoginRequest loginRequest) {
+    public Map<String, Object> loginUser(User request) {
 
         String normalizedEmail =
-                loginRequest.getEmail().trim().toLowerCase(Locale.ROOT);
+                request.getEmail().trim().toLowerCase(Locale.ROOT);
 
         logger.info("Login attempt: {}", normalizedEmail);
 
-        User existingUser = userDao
-                .findByEmail(normalizedEmail)
-                .orElseThrow(() -> new IllegalArgumentException(
-                        "Invalid email or password"));
+        Optional<User> optionalUser =
+                userDao.findByEmail(normalizedEmail);
+
+        User existingUser;
+
+        if (optionalUser.isPresent()) {
+            existingUser = optionalUser.get();
+        } else {
+            throw new IllegalArgumentException(
+                    "Invalid email or password");
+        }
 
         if (!passwordEncoder.matches(
-                loginRequest.getPassword(),
+                request.getPassword(),
                 existingUser.getPassword())) {
 
             throw new IllegalArgumentException(
@@ -150,10 +151,11 @@ public class AuthServiceImpl implements AuthService {
         logger.info("User logged in successfully. ID: {}",
                 existingUser.getUserId());
 
-        return new AuthResponse(
-                jwtToken,
-                existingUser.getUserId(),
-                existingUser.getFullName(),
-                existingUser.getEmail());
+        return Map.of(
+                "token", jwtToken,
+                "userId", existingUser.getUserId(),
+                "fullName", existingUser.getFullName(),
+                "email", existingUser.getEmail()
+        );
     }
 }

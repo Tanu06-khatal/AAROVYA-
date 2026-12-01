@@ -1,17 +1,19 @@
+
 package com.aarovya.controller;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import com.aarovya.dto.LaboratoryProfileRequest;
-import com.aarovya.dto.LaboratoryProfileResponse;
+import com.aarovya.entities.LaboratoryProfile;
 import com.aarovya.security.CustomUserDetails;
 import com.aarovya.services.LaboratoryProfileService;
-
-import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/laboratory-profiles")
@@ -24,46 +26,56 @@ public class LaboratoryProfileController {
         this.laboratoryProfileService = laboratoryProfileService;
     }
 
+    // Create the logged-in laboratory's profile
     @PostMapping("/me")
     @PreAuthorize("hasRole('LABORATORY')")
-    public ResponseEntity<LaboratoryProfileResponse> createProfile(
+    public LaboratoryProfile createProfile(
             @AuthenticationPrincipal CustomUserDetails userDetails,
-            @Valid @RequestBody LaboratoryProfileRequest request) {
+            @RequestBody LaboratoryProfile request) {
 
-        LaboratoryProfileResponse response =
+        LaboratoryProfile profile =
                 laboratoryProfileService.createProfile(
                         userDetails.getUserId(), request);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return profile;
     }
 
+    // Get the logged-in laboratory's own profile
     @GetMapping("/me")
     @PreAuthorize("hasRole('LABORATORY')")
-    public ResponseEntity<LaboratoryProfileResponse> getMyProfile(
+    public LaboratoryProfile getMyProfile(
             @AuthenticationPrincipal CustomUserDetails userDetails) {
 
-        return ResponseEntity.ok(
+        LaboratoryProfile profile =
                 laboratoryProfileService.getMyProfile(
-                        userDetails.getUserId()));
+                        userDetails.getUserId());
+
+        return profile;
     }
 
+    // Update the logged-in laboratory's own profile
     @PutMapping("/me")
     @PreAuthorize("hasRole('LABORATORY')")
-    public ResponseEntity<LaboratoryProfileResponse> updateMyProfile(
+    public LaboratoryProfile updateMyProfile(
             @AuthenticationPrincipal CustomUserDetails userDetails,
-            @Valid @RequestBody LaboratoryProfileRequest request) {
+            @RequestBody LaboratoryProfile request) {
 
-        return ResponseEntity.ok(
+        LaboratoryProfile profile =
                 laboratoryProfileService.updateMyProfile(
-                        userDetails.getUserId(), request));
+                        userDetails.getUserId(), request);
+
+        return profile;
     }
 
+    // ADMIN can view a laboratory profile by profile ID
     @GetMapping("/{profileId}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<LaboratoryProfileResponse> getProfileById(
+    public LaboratoryProfile getProfileById(
             @PathVariable Long profileId) {
 
-        return ResponseEntity.ok(
-                laboratoryProfileService.getProfileById(profileId));
+        LaboratoryProfile profile =
+                laboratoryProfileService.getProfileById(profileId);
+
+        return profile;
     }
 }

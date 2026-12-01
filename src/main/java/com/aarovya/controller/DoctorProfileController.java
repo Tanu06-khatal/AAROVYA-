@@ -1,20 +1,18 @@
 package com.aarovya.controller;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-import org.springframework.web.bind.annotation.*;
-
-import com.aarovya.dto.DoctorProfileRequest;
-import com.aarovya.dto.DoctorProfileResponse;
-
+import com.aarovya.entities.DoctorProfile;
 import com.aarovya.security.CustomUserDetails;
 import com.aarovya.services.DoctorProfileService;
-
-import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/doctor-profiles")
@@ -22,57 +20,44 @@ public class DoctorProfileController {
 
     private final DoctorProfileService doctorProfileService;
 
-    public DoctorProfileController(
-            DoctorProfileService doctorProfileService) {
+    public DoctorProfileController(DoctorProfileService doctorProfileService) {
         this.doctorProfileService = doctorProfileService;
     }
 
     @PostMapping("/me")
     @PreAuthorize("hasRole('DOCTOR')")
-    public ResponseEntity<DoctorProfileResponse> createMyProfile(
-            @AuthenticationPrincipal CustomUserDetails userDetails,
-            @Valid @RequestBody DoctorProfileRequest request) {
+    public DoctorProfile createMyProfile(@AuthenticationPrincipal CustomUserDetails userDetails,
+            @RequestBody DoctorProfile request) {
 
-        DoctorProfileResponse response =
-                doctorProfileService.createProfile(
-                        userDetails.getUserId(), request);
+        DoctorProfile profile = doctorProfileService.createProfile(userDetails.getUserId(), request);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return profile;
     }
 
     @GetMapping("/me")
     @PreAuthorize("hasRole('DOCTOR')")
-    public ResponseEntity<DoctorProfileResponse> getMyProfile(
-            @AuthenticationPrincipal CustomUserDetails userDetails) {
+    public DoctorProfile getMyProfile(@AuthenticationPrincipal CustomUserDetails userDetails) {
 
-        DoctorProfileResponse response =
-                doctorProfileService.getMyProfile(
-                        userDetails.getUserId());
+        DoctorProfile profile = doctorProfileService.getMyProfile(userDetails.getUserId());
 
-        return ResponseEntity.ok(response);
+        return profile;
     }
 
     @PutMapping("/me")
     @PreAuthorize("hasRole('DOCTOR')")
-    public ResponseEntity<DoctorProfileResponse> updateMyProfile(
+    public DoctorProfile updateMyProfile(
             @AuthenticationPrincipal CustomUserDetails userDetails,
-            @Valid @RequestBody DoctorProfileRequest request) {
-
-        DoctorProfileResponse response =
-                doctorProfileService.updateMyProfile(
-                        userDetails.getUserId(), request);
-
-        return ResponseEntity.ok(response);
+            @RequestBody DoctorProfile request) {
+        DoctorProfile profile = doctorProfileService.updateMyProfile(userDetails.getUserId(), request);
+        return profile;
     }
 
     @GetMapping("/{profileId}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<DoctorProfileResponse> getProfileById(
-            @PathVariable Long profileId) {
+    public DoctorProfile getProfileById(@PathVariable Long profileId) {
 
-        DoctorProfileResponse response =
-                doctorProfileService.getProfileById(profileId);
+        DoctorProfile profile = doctorProfileService.getProfileById(profileId);
 
-        return ResponseEntity.ok(response);
+        return profile;
     }
 }

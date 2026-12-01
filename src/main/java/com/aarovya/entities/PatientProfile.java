@@ -2,6 +2,8 @@ package com.aarovya.entities;
 
 import java.time.LocalDate;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -19,6 +21,11 @@ public class PatientProfile {
 	public PatientProfile() {
 
 	}
+	
+	@JsonIgnore
+	@OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false, unique = true)
+    private User user;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -37,10 +44,6 @@ public class PatientProfile {
 
     @Column(name="emergency_contact")
     private String emergencyContact;
-
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "user_id", nullable = false, unique = true)
-    private User user;
 
     //Getter and Setter
 	public Long getPatientProfileId() {
@@ -91,6 +94,7 @@ public class PatientProfile {
 		this.emergencyContact = emergencyContact;
 	}
 
+	//User methods : user can be patient
 	public User getUser() {
 		return user;
 	}
