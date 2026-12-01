@@ -59,7 +59,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({ onToggleSidebar }) => 
   }, []);
 
   return (
-    <header className="h-16 flex-shrink-0 z-40 bg-white/95 backdrop-blur-md border-b border-borderLight flex items-center px-4 sm:px-6 lg:px-8 justify-between select-none shadow-xs w-full transition-colors">
+    <header className="h-[68px] sm:h-[76px] lg:h-[88px] xl:h-[92px] flex-shrink-0 z-40 bg-white/95 backdrop-blur-md border-b border-borderLight flex items-center px-4 sm:px-6 lg:px-8 justify-between select-none shadow-xs w-full transition-colors">
       {/* Left: Mobile hamburger, Official AAROVYA Brand Logo & Platform Identification */}
       <div className="flex items-center gap-3 sm:gap-4">
         <button
@@ -71,31 +71,11 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({ onToggleSidebar }) => 
         </button>
 
         {/* Official Approved AAROVYA Logo */}
-        <BrandLogo size="sm" showSubtitle={false} linkTo="/admin/dashboard" />
-
-        {/* National Health Grid Admin Identity */}
-        <div className="hidden sm:flex flex-col border-l border-slate-200 pl-3">
-          <div className="flex items-center gap-2">
-            <span className="font-extrabold text-navy text-xs sm:text-sm tracking-tight">Admin Console</span>
-            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200 flex items-center gap-1">
-              <ShieldCheck className="w-3 h-3 text-blue-600" />
-              Clearance Level 5
-            </span>
-          </div>
-          <span className="text-[10px] text-textSecondary font-medium hidden md:inline truncate max-w-xs">
-            National Health Grid Governance & Telemetry
-          </span>
-        </div>
+        <BrandLogo size="navbar" showSubtitle={false} linkTo="/admin/dashboard" />
       </div>
 
-      {/* Right Actions: Operational Status, Alerts, Administrator Profile */}
+      {/* Right Actions: Alerts, Administrator Profile */}
       <div className="flex items-center gap-2 sm:gap-3">
-        {/* Live Grid Status Telemetry Pill */}
-        <div className="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span>Grid Status: <strong className="text-emerald-700 font-bold">Operational</strong></span>
-          <span className="text-[10px] text-slate-400 font-mono border-l border-slate-200 pl-2">99.98% SLA</span>
-        </div>
 
         {/* Notifications Popover */}
         <div className="relative" ref={notifRef}>

@@ -10,7 +10,7 @@ export interface AuthLayoutProps {
   brandingSubtitle?: string;
   role?: 'patient' | 'doctor' | 'laboratory' | 'admin' | string;
   formMaxWidth?: 'sm' | 'md' | 'lg' | 'xl';
-  showAppDownload?: boolean;
+  showLogoInCard?: boolean;
 }
 
 export const AuthLayout: React.FC<AuthLayoutProps> = ({
@@ -21,7 +21,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
   brandingSubtitle,
   role,
   formMaxWidth = 'md',
-  showAppDownload = true,
+  showLogoInCard = true,
 }) => {
   // Sync data-theme attribute on document root if role is passed
   useEffect(() => {
@@ -34,7 +34,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
 
   return (
     <div
-      className="auth-split-layout selection:bg-blue-100 selection:text-blue-900 font-sans"
+      className="auth-split-layout selection:bg-[#00BFA6]/20 selection:text-[#062B49] font-sans"
       data-theme={role && ['patient', 'doctor', 'laboratory', 'admin'].includes(role) ? role : undefined}
     >
       {/* ========================================================
@@ -47,13 +47,13 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
       />
 
       {/* ========================================================
-          RIGHT PANEL: Institutional Form Interface
+          RIGHT PANEL: Floating Centered White Card
       ======================================================== */}
       <AuthFormPanel
         title={title}
         subtitle={subtitle}
         formMaxWidth={formMaxWidth}
-        showAppDownload={showAppDownload}
+        showLogoInCard={showLogoInCard}
       >
         {children}
       </AuthFormPanel>

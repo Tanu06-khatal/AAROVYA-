@@ -1,7 +1,7 @@
 import React from 'react';
 import { Loader2 } from 'lucide-react';
 
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'success';
   size?: 'sm' | 'md' | 'lg';
   isLoading?: boolean;
@@ -22,15 +22,16 @@ export const Button: React.FC<ButtonProps> = ({
   disabled,
   ...props
 }) => {
-  const baseStyles = 'inline-flex items-center justify-center font-semibold rounded-xl transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 active:scale-[0.98] disabled:opacity-60 disabled:pointer-events-none disabled:active:scale-100 select-none';
+  const baseStyles =
+    'inline-flex items-center justify-center font-semibold rounded-xl transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary active:scale-[0.98] disabled:opacity-60 disabled:pointer-events-none disabled:active:scale-100 select-none';
 
   const variants = {
-    primary: 'bg-primary hover:bg-primary-dark text-white shadow-sm focus:ring-primary',
-    secondary: 'bg-primary-50 text-primary-700 hover:bg-primary-100 focus:ring-primary-light',
-    outline: 'border border-borderLight text-navy hover:bg-slate-50 focus:ring-primary',
-    ghost: 'text-textSecondary hover:text-navy hover:bg-slate-100 focus:ring-primary',
-    danger: 'bg-danger hover:bg-red-700 text-white shadow-sm focus:ring-danger',
-    success: 'bg-success hover:bg-emerald-700 text-white shadow-sm focus:ring-success',
+    primary: 'bg-primary hover:bg-primary-dark text-white shadow-sm focus-visible:ring-primary',
+    secondary: 'bg-primary-50 text-primary-700 hover:bg-primary-100 focus-visible:ring-primary-light',
+    outline: 'border border-borderLight text-navy hover:bg-slate-50 focus-visible:ring-primary',
+    ghost: 'text-textSecondary hover:text-navy hover:bg-slate-100 focus-visible:ring-primary',
+    danger: 'bg-danger hover:bg-red-700 text-white shadow-sm focus-visible:ring-danger',
+    success: 'bg-success hover:bg-emerald-700 text-white shadow-sm focus-visible:ring-success',
   };
 
   const sizes = {
@@ -49,16 +50,16 @@ export const Button: React.FC<ButtonProps> = ({
         ${className}
       `}
       disabled={disabled || isLoading}
+      aria-busy={isLoading}
       {...props}
     >
       {isLoading ? (
-        <Loader2 className="w-4 h-4 animate-spin text-current" />
+        <Loader2 className="w-4 h-4 animate-spin text-current" aria-hidden="true" />
       ) : (
-        leftIcon && <span className="flex-shrink-0">{leftIcon}</span>
+        leftIcon && <span className="flex-shrink-0" aria-hidden="true">{leftIcon}</span>
       )}
       <span>{children}</span>
-      {!isLoading && rightIcon && <span className="flex-shrink-0">{rightIcon}</span>}
+      {!isLoading && rightIcon && <span className="flex-shrink-0" aria-hidden="true">{rightIcon}</span>}
     </button>
   );
 };
-

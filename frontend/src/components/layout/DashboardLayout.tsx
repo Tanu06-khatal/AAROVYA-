@@ -18,6 +18,14 @@ export const DashboardLayout: React.FC = () => {
 
   return (
     <div className="h-screen h-[100dvh] bg-background flex flex-col antialiased overflow-hidden select-none-not-text">
+      {/* Skip to Main Content Link for WCAG 2.2 AA Accessibility */}
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-primary focus:text-white focus:rounded-xl focus:shadow-elevated focus:font-bold focus:text-xs"
+      >
+        Skip to main content
+      </a>
+
       {/* 1. Universal Theme-Aware Fixed Header (Stationary at Top, Never Moves) */}
       <Navbar onToggleSidebar={() => setIsMobileDrawerOpen(true)} />
 

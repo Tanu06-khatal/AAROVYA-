@@ -1,32 +1,74 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Button } from '../../components/common/Button';
+import { Modal } from '../../components/common/Modal';
+import { Input } from '../../components/common/Input';
+import { Select } from '../../components/common/Select';
+import { Badge } from '../../components/common/Badge';
+import { Tabs } from '../../components/common/Tabs';
+import { ConfirmationDialog } from '../../components/common/ConfirmationDialog';
 import { useAuth } from '../../context/AuthContext';
 import { useNotifications } from '../../context/NotificationContext';
-import { ShieldCheck, Lock, Smartphone, Bell, User, Key, LogOut, Check, Laptop } from 'lucide-react';
+import { PatientRightsService } from '../../services/api';
+import {
+  mockGrievanceComplaints,
+  mockDataExportRequests,
+} from '../../data/mockData';
+import {
+  GrievanceComplaint,
+  DataExportRequest,
+  AccountClosureRequest,
+} from '../../types';
+import {
+  ShieldCheck,
+  Lock,
+  Smartphone,
+  Bell,
+  User,
+  Key,
+  LogOut,
+  Download,
+  AlertTriangle,
+  FileText,
+  FileArchive,
+  Scale,
+  Send,
+  HelpCircle,
+  Archive,
+  CheckCircle2,
+} from 'lucide-react';
 
 export const SettingsSecurity: React.FC = () => {
   const { user, updateUserProfile } = useAuth();
   const { showToast } = useNotifications();
 
-  const [activeTab, setActiveTab] = useState<'profile' | 'security' | 'notifications' | 'privacy'>('security');
+  const [activeTab, setActiveTab] = useState<'security' | 'export' | 'grievance' | 'lifecycle'>('security');
 
-  // Form states
-  const [twoFactorEnabled, setTwoFactorEnabled] = useState(true);
+  // Security Form States
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(user?.mfaEnabled ?? true);
+  const [mfaMethod, setMfaMethod] = useState<'sms' | 'authenticator' | 'biometric'>(
+    user?.mfaMethod === 'none' ? 'sms' : (user?.mfaMethod || 'authenticator')
+  );
   const [oldPassword, setOldPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
-  const [name, setName] = useState(user?.name || 'Patient1');
-  const [phone, setPhone] = useState(user?.phone || '+91 98230 45678');
-  const [email, setEmail] = useState(user?.email || 'patient1@aarovya.health');
-  const [bloodGroup, setBloodGroup] = useState(user?.bloodGroup || 'B+');
-  const [emergencyContact, setEmergencyContact] = useState(user?.emergencyContact || '+91 98221 12345');
+  const [recoveryEmail, setRecoveryEmail] = useState(user?.recoveryEmail || 'recovery.patient1@gmail.com');
 
-  const handleUpdateProfile = (e: React.FormEvent) => {
-    e.preventDefault();
-    updateUserProfile({ name, phone, email, bloodGroup, emergencyContact });
-    showToast('Profile information successfully updated', 'success');
-  };
+  // Complaints / Grievances State
+  const [complaints, setComplaints] = useState<GrievanceComplaint[]>(mockGrievanceComplaints);
+  const [isComplaintModalOpen, setIsComplaintModalOpen] = useState(false);
+  const [complaintCategory, setComplaintCategory] = useState<GrievanceComplaint['category']>('General');
+  const [complaintSubject, setComplaintSubject] = useState('');
+  const [complaintDesc, setComplaintDesc] = useState('');
+
+  // Data Export States
+  const [exports, setExports] = useState<DataExportRequest[]>(mockDataExportRequests);
+  const [exportFormat, setExportFormat] = useState<'JSON' | 'PDF_ARCHIVE' | 'ABDM_FHIR'>('ABDM_FHIR');
+  const [isExporting, setIsExporting] = useState(false);
+
+  // Account Closure States
+  const [closureRequest, setClosureRequest] = useState<AccountClosureRequest | null>(null);
+  const [closureReason, setClosureReason] = useState('');
+  const [isClosureModalOpen, setIsClosureModalOpen] = useState(false);
 
   const handlePasswordChange = (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,280 +77,411 @@ export const SettingsSecurity: React.FC = () => {
     showToast('Password changed successfully. New session token generated.', 'success');
   };
 
+  const handleUpdateSecuritySettings = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateUserProfile({
+      mfaEnabled: twoFactorEnabled,
+      mfaMethod,
+      recoveryEmail,
+    });
+    showToast('Security settings updated successfully.', 'success');
+  };
+
+  const handleSubmitComplaint = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!complaintSubject.trim() || !complaintDesc.trim()) return;
+
+    const newC = await PatientRightsService.submitComplaint({
+      category: complaintCategory,
+      subject: complaintSubject.trim(),
+      description: complaintDesc.trim(),
+    });
+
+    setComplaints([newC, ...complaints]);
+    setIsComplaintModalOpen(false);
+    setComplaintSubject('');
+    setComplaintDesc('');
+    showToast(`Grievance filed with tracking number ${newC.trackingNumber}.`, 'success');
+  };
+
+  const handleRequestExport = async () => {
+    setIsExporting(true);
+    const newExp = await PatientRightsService.requestDataExport(exportFormat);
+    setExports([newExp, ...exports]);
+    setIsExporting(false);
+    showToast(`Data export archive generated in ${exportFormat} format. Ready for download.`, 'success');
+  };
+
+  const handleRequestClosure = async () => {
+    if (!closureReason.trim()) return;
+    const res = await PatientRightsService.requestAccountClosure(closureReason);
+    setClosureRequest(res);
+    setIsClosureModalOpen(false);
+    setClosureReason('');
+    showToast('Account closure request logged with a 30-day statutory grace period.', 'warning');
+  };
+
   return (
     <div className="space-y-6 w-full">
       <PageHeader
-        title="Settings & Account Security"
-        subtitle="Manage credentials, two-factor authentication, biometric access, and account privacy"
+        title="Settings & Sovereign Patient Rights"
+        subtitle="Manage credentials, MFA, data exports, clinical grievances, and legal retention settings"
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-        {/* Left Settings Navigation matching Panel 28 */}
-        <div className="md:col-span-4 bg-white rounded-3xl border border-borderLight p-3 shadow-card space-y-1 h-fit">
-          {[
-            { id: 'security', label: 'Security & Login', icon: <Lock className="w-4 h-4" /> },
-            { id: 'profile', label: 'Profile Settings', icon: <User className="w-4 h-4" /> },
-            { id: 'notifications', label: 'Notification Preferences', icon: <Bell className="w-4 h-4" /> },
-            { id: 'privacy', label: 'Privacy & Data Protection', icon: <ShieldCheck className="w-4 h-4" /> },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-bold transition-all ${
-                activeTab === tab.id
-                  ? 'bg-primary text-white shadow-xs'
-                  : 'text-navy hover:bg-slate-50'
-              }`}
-            >
-              <span>{tab.icon}</span>
-              <span>{tab.label}</span>
-            </button>
-          ))}
-        </div>
+      {/* Navigation Tabs */}
+      <Tabs
+        tabs={[
+          { id: 'security', label: 'Security & 2FA', icon: <Lock className="w-4 h-4" /> },
+          { id: 'export', label: 'Sovereign Data Export', count: exports.length, icon: <Download className="w-4 h-4" /> },
+          { id: 'grievance', label: 'Grievance & Appeals', count: complaints.length, icon: <Scale className="w-4 h-4" /> },
+          { id: 'lifecycle', label: 'Retention & Account Rights', icon: <Archive className="w-4 h-4" /> },
+        ]}
+        activeTab={activeTab}
+        onChange={(t) => setActiveTab(t as any)}
+      />
 
-        {/* Right Settings Body matching Panel 28 */}
-        <div className="md:col-span-8 bg-white rounded-3xl border border-borderLight p-6 sm:p-8 shadow-card space-y-6">
-          {/* Security & Login Tab */}
-          {activeTab === 'security' && (
-            <div className="space-y-6">
-              <div className="border-b border-borderLight pb-3">
-                <h3 className="font-extrabold text-navy text-base">Security & Login</h3>
-                <p className="text-xs text-textSecondary mt-0.5">Protect your account with multi-factor authentication</p>
-              </div>
+      {/* ========================================================
+          TAB 1: SECURITY & TWO-FACTOR AUTHENTICATION
+      ======================================================== */}
+      {activeTab === 'security' && (
+        <div className="bg-white rounded-3xl border border-borderLight p-6 sm:p-8 shadow-card space-y-6">
+          <div className="border-b border-borderLight pb-3">
+            <h3 className="font-extrabold text-navy text-base">Security & Authentication</h3>
+            <p className="text-xs text-textSecondary mt-0.5">Protect your sovereign health locker with multi-factor authentication</p>
+          </div>
 
-              {/* Two-Factor Authentication Toggle matching Panel 28 */}
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-4">
+          <form onSubmit={handleUpdateSecuritySettings} className="space-y-4">
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+              <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <div className="flex items-center gap-2">
+                  <span className="font-bold text-navy text-sm flex items-center gap-2">
                     <Smartphone className="w-4 h-4 text-primary" />
-                    <span className="font-bold text-navy text-xs sm:text-sm">Two-Factor Authentication (2FA)</span>
-                  </div>
+                    Two-Factor Authentication (2FA)
+                  </span>
                   <p className="text-xs text-textSecondary">
-                    Require SMS / Authenticator app confirmation code on every login
+                    Require secondary authentication when accessing clinical records
                   </p>
                 </div>
-
-                <label className="relative inline-flex items-center cursor-pointer flex-shrink-0">
-                  <input
-                    type="checkbox"
-                    checked={twoFactorEnabled}
-                    onChange={(e) => {
-                      setTwoFactorEnabled(e.target.checked);
-                      showToast(e.target.checked ? '2FA enabled' : '2FA disabled', 'info');
-                    }}
-                    className="sr-only peer"
-                  />
-                  <div className="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary" />
-                </label>
-              </div>
-
-              {/* Change Password Form matching Panel 28 */}
-              <form onSubmit={handlePasswordChange} className="space-y-3 pt-2">
-                <h4 className="font-bold text-navy text-xs uppercase tracking-wider">Change Password</h4>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div>
-                    <label className="text-textSecondary block mb-1">Current Password</label>
-                    <input
-                      type="password"
-                      required
-                      value={oldPassword}
-                      onChange={(e) => setOldPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full px-3 py-2 bg-slate-50 border border-borderLight rounded-xl text-navy"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-textSecondary block mb-1">New Password</label>
-                    <input
-                      type="password"
-                      required
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      placeholder="At least 8 chars"
-                      className="w-full px-3 py-2 bg-slate-50 border border-borderLight rounded-xl text-navy"
-                    />
-                  </div>
-                </div>
-
-                <Button type="submit" variant="primary" size="sm">
-                  Update Password
-                </Button>
-              </form>
-
-              {/* Active Sessions matching Panel 28 */}
-              <div className="pt-4 border-t border-borderLight space-y-3">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-bold text-navy text-xs uppercase tracking-wider">Active Sessions (2)</h4>
-                  <button
-                    onClick={() => showToast('All other sessions terminated successfully', 'success')}
-                    className="text-xs font-bold text-danger hover:underline"
-                  >
-                    Log Out Other Devices
-                  </button>
-                </div>
-
-                <div className="space-y-2 text-xs">
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-                    <div className="flex items-center gap-2.5">
-                      <Laptop className="w-4 h-4 text-primary" />
-                      <div>
-                        <span className="font-bold text-navy block">Chrome on Windows (Current Session)</span>
-                        <span className="text-[11px] text-textSecondary">Pune, India • IP: 103.21.124.9</span>
-                      </div>
-                    </div>
-                    <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                      Active Now
-                    </span>
-                  </div>
-
-                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-                    <div className="flex items-center gap-2.5">
-                      <Smartphone className="w-4 h-4 text-textSecondary" />
-                      <div>
-                        <span className="font-bold text-navy block">AAROVYA Mobile App on iPhone 15</span>
-                        <span className="text-[11px] text-textSecondary">Pune, India • Last active 2 hours ago</span>
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => showToast('Mobile session logged out', 'info')}
-                      className="text-xs text-danger font-semibold hover:underline"
-                    >
-                      Revoke
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Profile Tab */}
-          {activeTab === 'profile' && (
-            <form onSubmit={handleUpdateProfile} className="space-y-4 text-xs">
-              <div className="border-b border-borderLight pb-3">
-                <h3 className="font-extrabold text-navy text-base">Profile Settings</h3>
-                <p className="text-textSecondary mt-0.5">Manage personal demographics and emergency contacts</p>
-              </div>
-
-              <div>
-                <label className="font-bold text-navy block mb-1">Full Legal Name</label>
                 <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-50 border border-borderLight rounded-xl text-navy"
+                  type="checkbox"
+                  checked={twoFactorEnabled}
+                  onChange={(e) => setTwoFactorEnabled(e.target.checked)}
+                  className="w-4 h-4 text-primary rounded"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="font-bold text-navy block mb-1">Email Address</label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-borderLight rounded-xl text-navy"
-                  />
-                </div>
-                <div>
-                  <label className="font-bold text-navy block mb-1">Phone Number</label>
-                  <input
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-borderLight rounded-xl text-navy"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="font-bold text-navy block mb-1">Blood Group</label>
-                  <select
-                    value={bloodGroup}
-                    onChange={(e) => setBloodGroup(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-50 border border-borderLight rounded-xl text-navy"
-                  >
-                    {['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'].map((bg) => (
-                      <option key={bg} value={bg}>{bg}</option>
+              {twoFactorEnabled && (
+                <div className="pt-2 border-t border-slate-200">
+                  <label className="text-xs font-bold text-navy block mb-2">Preferred Challenge Method:</label>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    {[
+                      { id: 'authenticator', label: 'Authenticator App (TOTP)' },
+                      { id: 'sms', label: 'SMS One-Time Passcode' },
+                      { id: 'biometric', label: 'Biometric / Passkey' },
+                    ].map((m) => (
+                      <label key={m.id} className="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-white cursor-pointer">
+                        <input
+                          type="radio"
+                          name="mfaMethod"
+                          checked={mfaMethod === m.id}
+                          onChange={() => setMfaMethod(m.id as any)}
+                          className="text-primary"
+                        />
+                        <span className="font-semibold text-navy">{m.label}</span>
+                      </label>
                     ))}
-                  </select>
+                  </div>
                 </div>
-                <div>
-                  <label className="font-bold text-navy block mb-1">Emergency SOS Contact</label>
-                  <input
-                    type="tel"
-                    value={emergencyContact}
-                    onChange={(e) => setEmergencyContact(e.target.value)}
-                    placeholder="+91 98221 12345"
-                    className="w-full px-3 py-2 bg-slate-50 border border-borderLight rounded-xl text-navy"
-                  />
-                </div>
+              )}
+            </div>
+
+            <Input
+              label="Account Recovery Email"
+              type="email"
+              value={recoveryEmail}
+              onChange={(e) => setRecoveryEmail(e.target.value)}
+              placeholder="recovery@example.com"
+              helperText="Used to recover sovereign cryptographic access if primary device is lost"
+            />
+
+            <Button type="submit" variant="primary" size="sm">
+              Save Security Preferences
+            </Button>
+          </form>
+
+          {/* Password Change */}
+          <form onSubmit={handlePasswordChange} className="pt-6 border-t border-borderLight space-y-4 text-xs">
+            <h4 className="font-bold text-navy text-xs uppercase tracking-wider">Change Password</h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <Input
+                label="Current Password"
+                type="password"
+                required
+                value={oldPassword}
+                onChange={(e) => setOldPassword(e.target.value)}
+                placeholder="••••••••"
+              />
+              <Input
+                label="New Password"
+                type="password"
+                required
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="At least 8 characters"
+              />
+            </div>
+            <Button type="submit" variant="outline" size="sm">
+              Update Password
+            </Button>
+          </form>
+        </div>
+      )}
+
+      {/* ========================================================
+          TAB 2: SOVEREIGN DATA EXPORT & PORTABILITY
+      ======================================================== */}
+      {activeTab === 'export' && (
+        <div className="space-y-6">
+          <div className="bg-white rounded-3xl border border-borderLight p-6 sm:p-8 shadow-card space-y-4">
+            <div className="border-b border-borderLight pb-3">
+              <h3 className="font-extrabold text-navy text-base">Sovereign Data Portability & Export</h3>
+              <p className="text-xs text-textSecondary mt-0.5">
+                Under ABDM and data sovereignty principles, you may export your entire digital health locker at any time.
+              </p>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-primary-50/50 border border-primary/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+              <div className="space-y-1">
+                <span className="font-bold text-navy block text-sm">Generate Complete Health Archive:</span>
+                <p className="text-textSecondary">
+                  Exports all verified lab reports, prescriptions, timeline events, and consent records in standardized formats.
+                </p>
               </div>
 
-              <div className="pt-2 flex items-center justify-between">
-                <Button type="submit" variant="primary" size="md">
-                  Save Changes
-                </Button>
-                <Link
-                  to="/profile/edit"
-                  className="text-primary text-xs font-bold hover:underline"
+              <div className="flex items-center gap-3">
+                <Select
+                  value={exportFormat}
+                  onChange={(e) => setExportFormat(e.target.value as any)}
+                  options={[
+                    { value: 'ABDM_FHIR', label: 'ABDM HL7/FHIR (Standard)' },
+                    { value: 'PDF_ARCHIVE', label: 'Comprehensive PDF Dossier' },
+                    { value: 'JSON', label: 'Machine-Readable JSON' },
+                  ]}
+                />
+                <Button
+                  variant="primary"
+                  size="md"
+                  isLoading={isExporting}
+                  onClick={handleRequestExport}
+                  leftIcon={<Download className="w-4 h-4" />}
                 >
-                  Edit Advanced Role Profile
-                </Link>
-              </div>
-            </form>
-          )}
-
-          {/* Notifications Tab */}
-          {activeTab === 'notifications' && (
-            <div className="space-y-4 text-xs">
-              <div className="border-b border-borderLight pb-3">
-                <h3 className="font-extrabold text-navy text-base">Notification Preferences</h3>
-                <p className="text-textSecondary mt-0.5">Choose channels for clinical reminders and doctor access requests</p>
-              </div>
-
-              <div className="space-y-3">
-                {[
-                  { title: 'SMS & WhatsApp Appointment Alerts', desc: 'Receive real-time 24h & 2h appointment reminders' },
-                  { title: 'Doctor Access Request Notifications', desc: 'Instant push notification when an authorized clinic requests records' },
-                  { title: 'Medicine Dosage Alarms', desc: 'Mobile alarms when scheduled pharmaceutical time arrives' },
-                ].map((pref, idx) => (
-                  <label key={idx} className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
-                    <div>
-                      <span className="font-bold text-navy text-xs sm:text-sm block">{pref.title}</span>
-                      <span className="text-[11px] text-textSecondary">{pref.desc}</span>
-                    </div>
-                    <input type="checkbox" defaultChecked className="rounded text-primary focus:ring-primary h-4 w-4" />
-                  </label>
-                ))}
+                  Generate Archive
+                </Button>
               </div>
             </div>
-          )}
 
-          {/* Privacy Tab */}
-          {activeTab === 'privacy' && (
-            <div className="space-y-4 text-xs text-textSecondary">
-              <div className="border-b border-borderLight pb-3">
-                <h3 className="font-extrabold text-navy text-base">Data Protection & Privacy</h3>
-                <p className="text-textSecondary mt-0.5">ABDM & HIPAA Compliance Configuration</p>
+            {/* Generated Exports List */}
+            <div className="space-y-3 pt-3">
+              <h4 className="font-bold text-navy text-xs uppercase tracking-wider">Available Export Packages:</h4>
+              {exports.map((exp) => (
+                <div key={exp.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <FileArchive className="w-4 h-4 text-primary" />
+                      <strong className="text-navy">AAROVYA Health Export ({exp.format})</strong>
+                      <Badge variant="verified">Ready for Download</Badge>
+                    </div>
+                    <span className="text-slate-400 text-[11px] block mt-1">Generated: {exp.requestDate} · Valid for {exp.expiresAt}</span>
+                  </div>
+
+                  <a
+                    href={exp.downloadUrl || '#'}
+                    download={`aarovya_export_${exp.format.toLowerCase()}.zip`}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary text-white text-xs font-bold rounded-xl hover:bg-primary-dark transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Download ZIP</span>
+                  </a>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================
+          TAB 3: GRIEVANCE & LEGAL APPEALS
+      ======================================================== */}
+      {activeTab === 'grievance' && (
+        <div className="space-y-6">
+          <div className="bg-white rounded-3xl border border-borderLight p-6 sm:p-8 shadow-card space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-borderLight gap-3">
+              <div>
+                <h3 className="font-extrabold text-navy text-base">Patient Rights, Grievances & Appeals</h3>
+                <p className="text-xs text-textSecondary mt-0.5">
+                  File formal disputes regarding unauthorized data access, delayed verification, or diagnostic discrepancies
+                </p>
               </div>
-              <p>
-                Your health data is protected under cryptographic AES-GCM-256 vault standards. AAROVYA operates on zero-knowledge encryption principles.
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => setIsComplaintModalOpen(true)}
+                leftIcon={<Send className="w-4 h-4" />}
+              >
+                File Grievance
+              </Button>
+            </div>
+
+            {/* Complaints List */}
+            <div className="space-y-3">
+              {complaints.map((c) => (
+                <div key={c.id} className="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <strong className="text-navy text-sm">{c.subject}</strong>
+                        <span className="text-[10px] bg-slate-200 text-slate-800 font-bold px-2 py-0.5 rounded">
+                          {c.trackingNumber}
+                        </span>
+                      </div>
+                      <span className="text-textSecondary block mt-0.5">Category: {c.category} · Filed on {c.submittedDate}</span>
+                    </div>
+
+                    <Badge variant={c.status === 'Resolved' ? 'verified' : 'pending'}>
+                      {c.status}
+                    </Badge>
+                  </div>
+
+                  <p className="text-slate-600 bg-white p-3 rounded-xl border border-slate-100 leading-relaxed">
+                    {c.description}
+                  </p>
+
+                  {c.resolutionNote && (
+                    <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800">
+                      <strong>Ombudsman Resolution:</strong> {c.resolutionNote}
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================
+          TAB 4: RETENTION & LEGAL-HOLD RESTRICTIONS
+      ======================================================== */}
+      {activeTab === 'lifecycle' && (
+        <div className="bg-white rounded-3xl border border-borderLight p-6 sm:p-8 shadow-card space-y-6">
+          <div className="border-b border-borderLight pb-3">
+            <h3 className="font-extrabold text-navy text-base">Statutory Retention & Account Lifecycle Rights</h3>
+            <p className="text-xs text-textSecondary mt-0.5">
+              ABDM and medical governance legal-hold compliance rules
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
+            <span className="font-bold text-sm block flex items-center gap-1.5">
+              <Scale className="w-4 h-4 text-amber-600" />
+              Statutory Medical Retention Policy:
+            </span>
+            <p className="leading-relaxed">
+              Medical records associated with active medico-legal cases, clinical trials, or hospital inpatient admissions are subject to statutory legal-hold retention rules. Records with active legal-holds cannot be expunged until the hold is formally cleared by the governing healthcare institution.
+            </p>
+          </div>
+
+          {/* Account Closure Section */}
+          <div className="p-5 rounded-2xl bg-rose-50/40 border border-rose-200 text-xs space-y-3">
+            <div>
+              <h4 className="font-extrabold text-danger text-sm">Account Deletion & Data Erasure</h4>
+              <p className="text-textSecondary mt-0.5">
+                Initiating account closure grants a 30-day statutory grace period during which you can reverse your decision.
               </p>
-              <div className="pt-4">
+            </div>
+
+            {closureRequest ? (
+              <div className="p-3 bg-white rounded-xl border border-rose-200 space-y-1 text-rose-900">
+                <span className="font-bold block">● Account Closure Pending (Active 30-Day Grace Period)</span>
+                <p>Grace Period Concludes: {closureRequest.gracePeriodEndDate}</p>
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => showToast('Full clinical compliance data audit exported', 'info')}
+                  onClick={() => {
+                    setClosureRequest(null);
+                    showToast('Account closure request successfully cancelled.', 'success');
+                  }}
+                  className="mt-2 text-primary"
                 >
-                  Download Data Protection Audit Log
+                  Cancel Account Closure
                 </Button>
               </div>
-            </div>
-          )}
+            ) : (
+              <Button
+                variant="danger"
+                size="sm"
+                onClick={() => setIsClosureModalOpen(true)}
+              >
+                Request Account Closure
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
+
+      {/* File Complaint Modal */}
+      <Modal isOpen={isComplaintModalOpen} onClose={() => setIsComplaintModalOpen(false)} title="File Healthcare Grievance / Appeal">
+        <form onSubmit={handleSubmitComplaint} className="space-y-4 text-xs">
+          <Select
+            label="Grievance Category"
+            value={complaintCategory}
+            onChange={(e) => setComplaintCategory(e.target.value as any)}
+            options={[
+              { value: 'Privacy Breach', label: 'Privacy Breach / Unauthorized Access' },
+              { value: 'Incorrect Clinical Data', label: 'Diagnostic Data Inaccuracy' },
+              { value: 'Delayed Verification', label: 'Hospital Delayed Verification' },
+              { value: 'General', label: 'General System / Grievance Dispute' },
+            ]}
+          />
+          <Input label="Subject" isRequired value={complaintSubject} onChange={(e) => setComplaintSubject(e.target.value)} placeholder="Summary of dispute" />
+          <div className="space-y-1">
+            <label className="font-bold text-navy uppercase tracking-wider block text-[11px]">Detailed Statement of Grievance</label>
+            <textarea
+              required
+              rows={4}
+              value={complaintDesc}
+              onChange={(e) => setComplaintDesc(e.target.value)}
+              placeholder="Provide exact event timestamps, practitioner names, and reference records..."
+              className="w-full px-3 py-2 text-xs border border-borderLight rounded-xl"
+            />
+          </div>
+          <div className="pt-4 flex justify-end gap-2 border-t border-borderLight">
+            <Button variant="outline" size="sm" type="button" onClick={() => setIsComplaintModalOpen(false)}>Cancel</Button>
+            <Button variant="primary" size="sm" type="submit">Submit Grievance</Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Account Closure Modal */}
+      <Modal isOpen={isClosureModalOpen} onClose={() => setIsClosureModalOpen(false)} title="Request Account Closure">
+        <div className="space-y-4 text-xs">
+          <p className="text-textSecondary leading-relaxed">
+            Please state the reason for requesting account closure. Your account will enter a 30-day grace period. After 30 days, your sovereign credentials will be deleted, subject to medical legal-hold restrictions.
+          </p>
+          <Input
+            label="Reason for Closure"
+            isRequired
+            value={closureReason}
+            onChange={(e) => setClosureReason(e.target.value)}
+            placeholder="e.g. Relocating abroad, consolidating medical lockers"
+          />
+          <div className="pt-4 flex justify-end gap-2 border-t border-borderLight">
+            <Button variant="outline" size="sm" onClick={() => setIsClosureModalOpen(false)}>Cancel</Button>
+            <Button variant="danger" size="sm" onClick={handleRequestClosure}>
+              Confirm Account Closure
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };
-

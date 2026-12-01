@@ -1,35 +1,14 @@
 import React from 'react';
-import { ShieldCheck, Lock, Activity, QrCode } from 'lucide-react';
+import {
+  FolderPlus,
+  Stethoscope,
+  FlaskConical,
+  Bot,
+  Heart,
+  Activity,
+  Plus,
+} from 'lucide-react';
 import { BrandLogo } from '../common/BrandLogo';
-
-// Browser SVG Icons matching reference screenshot
-export const ChromeIcon: React.FC = () => (
-  <svg className="w-3.5 h-3.5 inline-block flex-shrink-0" viewBox="0 0 24 24" fill="none">
-    <circle cx="12" cy="12" r="10" fill="#fff" />
-    <path d="M12 2C6.48 2 2 6.48 2 12c0 .34.02.67.05 1H7.5c.66-2.35 2.88-4 5.5-4h8.87C20.65 4.93 16.71 2 12 2z" fill="#EA4335" />
-    <path d="M13 9c-2.62 0-4.84 1.65-5.5 4H2.05C2.65 17.58 6.55 21.17 11.35 21.92l2.75-4.76c-.67-.37-1.19-.95-1.5-1.66H7.25c-.16-.8-.16-2.2.25-2.5L13 9z" fill="#34A853" />
-    <path d="M12 22c5.52 0 10-4.48 10-10 0-1.03-.16-2.03-.45-2.97h-5.5c.6.77.95 1.82.95 2.97 0 2.76-2.24 5-5 5H9.5l2.5 5z" fill="#FBBC05" />
-    <circle cx="12" cy="12" r="4.2" fill="#4285F4" />
-    <circle cx="12" cy="12" r="3.2" fill="#fff" />
-    <circle cx="12" cy="12" r="2.4" fill="#1A73E8" />
-  </svg>
-);
-
-export const FirefoxIcon: React.FC = () => (
-  <svg className="w-3.5 h-3.5 inline-block flex-shrink-0" viewBox="0 0 24 24" fill="none">
-    <circle cx="12" cy="12" r="10" fill="#0060DF" />
-    <path d="M12 4c-4.41 0-8 3.59-8 8s3.59 8 8 8c1.85 0 3.55-.63 4.9-1.69-2.58.21-4.75-1.57-4.9-4.06.88.47 1.88.66 2.87.52-2.12-1.38-2.82-4.14-1.57-6.32C12.87 9.17 14.4 10 16.09 10c.05-.33.08-.66.08-1 0-2.76-2.24-5-5-5z" fill="#FF7139" />
-    <path d="M17.5 7.5c-.83 0-1.5.67-1.5 1.5 0 .28.08.54.21.76-1.31-.22-2.31-1.35-2.31-2.73 0-1.52 1.23-2.75 2.75-2.75.28 0 .54.04.79.12C16.83 3.56 15.5 3 14 3c-4.97 0-9 4.03-9 9 0 4.97 4.03 9 9 9 4.97 0 9-4.03 9-9 0-1.89-.58-3.64-1.58-5.1-.38.93-1.07 1.6-1.92 1.6z" fill="#FF9400" />
-  </svg>
-);
-
-export const EdgeIcon: React.FC = () => (
-  <svg className="w-3.5 h-3.5 inline-block flex-shrink-0" viewBox="0 0 24 24" fill="none">
-    <path d="M21.5 13.5C21.2 18.2 17.3 22 12.5 22 7.8 22 4 18.2 4 13.5 4 8.8 7.8 5 12.5 5c1.2 0 2.4.2 3.4.7-.6.9-1.4 1.6-2.3 2.1-.4-.2-.7-.3-1.1-.3-2.8 0-5 2.2-5 5 0 2.8 2.2 5 5 5 2.1 0 3.9-1.3 4.6-3.2-.8.5-1.7.7-2.6.7-1.7 0-3-1.3-3-3 0-1.7 1.3-3 3-3 1.9 0 3.5 1.2 4.1 2.9.6.1 1.3.4 1.9.8v-.3z" fill="#0078D7" />
-    <path d="M12.5 2C7.3 2 3 6.3 3 11.5c0 1.2.2 2.3.6 3.3.8-1.5 2.2-2.6 3.9-3 0-.3-.1-.5-.1-.8 0-3.3 2.7-6 6-6 1.8 0 3.4.8 4.5 2.1.8-.7 1.8-1.2 2.9-1.5C18.9 3.5 15.9 2 12.5 2z" fill="#00A88F" />
-    <path d="M21.9 12.1C21.7 8.2 18.6 5 14.8 5c-1 0-1.9.2-2.8.6 1 .9 1.7 2.1 2 3.4 1.9.1 3.5 1.4 4 3.1h3.9z" fill="#00C7F2" />
-  </svg>
-);
 
 interface AuthBrandingPanelProps {
   brandingTitle?: string;
@@ -38,109 +17,207 @@ interface AuthBrandingPanelProps {
 }
 
 export const AuthBrandingPanel: React.FC<AuthBrandingPanelProps> = ({
-  brandingTitle = 'Unified Healthcare Grid & Digital Health Locker',
-  brandingSubtitle = 'National clinical coordination platform connecting citizens, certified physicians, and accredited diagnostic laboratories with sovereign consent.',
+  brandingTitle = 'An Intelligent, Unified Healthcare Platform',
+  brandingSubtitle = 'Manage your health records, consult doctors, access laboratory reports and receive AI-powered healthcare assistance — all in one place.',
   role,
 }) => {
   return (
-    <div className="auth-branding-panel relative p-6 sm:p-10 lg:p-12 flex flex-col justify-between text-white selection:bg-blue-500 selection:text-white">
-      {/* Background Architectural Visual: Grand Modern Medical Center / Campus */}
+    <div className="auth-branding-panel relative p-6 sm:p-10 lg:p-12 flex flex-col justify-between text-white selection:bg-[#00BFA6] selection:text-white overflow-hidden">
+      {/* Background Architectural Visual: Modern Medical Center & Technology Campus */}
       <img
         src="https://images.unsplash.com/photo-1587351021759-3e566b6af7cc?auto=format&fit=crop&q=80&w=1600"
-        alt="AAROVYA Healthcare Grid & Medical Infrastructure"
+        alt="AAROVYA Healthcare Platform & Infrastructure"
         className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 scale-105 hover:scale-100"
       />
 
-      {/* Layered High-Contrast Dark Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-900/75 to-slate-900/40" />
-      <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/50 to-transparent" />
+      {/* Deep Navy High-Contrast Gradient Overlays */}
+      <div className="absolute inset-0 bg-gradient-to-t from-[#031B30] via-[#031B30]/90 to-[#062B49]/70" />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#031B30]/95 via-[#031B30]/85 to-[#031B30]/40" />
 
-      {/* ========================================================
-          TOP SECTION: Accreditation & Operational Status Badges
-      ======================================================== */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
-        {/* Logo in top left for mobile & tablet (also visible on desktop) */}
-        <div className="flex items-center gap-2">
-          <BrandLogo size="auth" showSubtitle={false} linkTo="/" />
-        </div>
+      {/* Soft Teal Lighting & Cyan Radial Highlights */}
+      <div
+        className="absolute inset-0 pointer-events-none"
+        style={{
+          background: `
+            radial-gradient(circle at 85% 20%, rgba(53, 217, 232, 0.16) 0%, transparent 45%),
+            radial-gradient(circle at 20% 85%, rgba(0, 191, 166, 0.12) 0%, transparent 45%),
+            radial-gradient(circle at 50% 50%, rgba(6, 43, 73, 0.4) 0%, transparent 70%)
+          `,
+        }}
+      />
 
-        {/* ABDM & Status Badge */}
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900/80 backdrop-blur-md border border-white/15 text-white text-xs font-semibold shadow-md">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-          <span>ABDM Compliant • National Health Grid</span>
-        </div>
+      {/* Stylized Glowing 3D DNA Helix SVG in Upper-Right Background */}
+      <div className="absolute top-12 right-6 lg:right-12 w-48 h-64 pointer-events-none opacity-40">
+        <svg viewBox="0 0 100 200" fill="none" className="w-full h-full">
+          <path
+            d="M20,10 Q50,50 80,10 T20,110 Q50,150 80,110 T20,190"
+            stroke="#35D9E8"
+            strokeWidth="1.5"
+            strokeDasharray="3 3"
+            className="animate-pulse"
+          />
+          <path
+            d="M80,10 Q50,50 20,10 T80,110 Q50,150 20,110 T80,190"
+            stroke="#00BFA6"
+            strokeWidth="1.5"
+            strokeDasharray="3 3"
+          />
+          {/* Base pair connections */}
+          <line x1="28" y1="30" x2="72" y2="30" stroke="#35D9E8" strokeWidth="1" opacity="0.6" />
+          <line x1="42" y1="70" x2="58" y2="70" stroke="#35D9E8" strokeWidth="1" opacity="0.6" />
+          <line x1="28" y1="130" x2="72" y2="130" stroke="#00BFA6" strokeWidth="1" opacity="0.6" />
+          <line x1="42" y1="170" x2="58" y2="170" stroke="#00BFA6" strokeWidth="1" opacity="0.6" />
+          {/* Glowing nodes */}
+          <circle cx="20" cy="10" r="3" fill="#35D9E8" />
+          <circle cx="80" cy="10" r="3" fill="#00BFA6" />
+          <circle cx="80" cy="110" r="3" fill="#35D9E8" />
+          <circle cx="20" cy="110" r="3" fill="#00BFA6" />
+        </svg>
+      </div>
+
+      {/* Floating Glowing Cyan Medical Crosses (+) */}
+      <div className="absolute top-36 right-24 pointer-events-none hidden sm:block opacity-60">
+        <Plus className="w-8 h-8 text-[#35D9E8] drop-shadow-[0_0_12px_rgba(53,217,232,0.8)] animate-pulse" />
+      </div>
+      <div className="absolute bottom-44 right-16 pointer-events-none hidden lg:block opacity-40">
+        <Plus className="w-5 h-5 text-[#00BFA6] drop-shadow-[0_0_8px_rgba(0,191,166,0.8)]" />
       </div>
 
       {/* ========================================================
-          MIDDLE SECTION: Core Value Proposition & Healthcare Highlights
+          TOP SECTION: Prominent AAROVYA Logo with Tagline
       ======================================================== */}
-      <div className="relative z-10 max-w-xl space-y-4 my-auto py-6 sm:py-8">
-        <div className="inline-block px-2.5 py-1 rounded-md bg-blue-500/20 border border-blue-400/30 text-blue-300 text-[11px] font-bold uppercase tracking-wider">
-          Enterprise Health Governance
+      <div className="relative z-10 flex flex-col items-start gap-1">
+        <BrandLogo size="auth" showSubtitle={false} linkTo="/" />
+        <p className="text-xs text-slate-300 font-medium tracking-wide pl-1">
+          — Your Unified Digital Health Companion —
+        </p>
+      </div>
+
+      {/* ========================================================
+          MIDDLE SECTION: Core Value Proposition & 4 Feature Cards
+      ======================================================== */}
+      <div className="relative z-10 max-w-xl space-y-5 my-auto py-6 sm:py-8">
+        {/* Category Pill Tag */}
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00BFA6]/10 border border-[#00BFA6]/30 text-[#35D9E8] text-[11px] font-bold uppercase tracking-wider">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#35D9E8] animate-pulse" />
+          <span>Intelligent Healthcare Platform</span>
         </div>
 
-        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight leading-tight">
-          {brandingTitle}
-        </h2>
+        {/* Main Heading with Cyan Highlight */}
+        <h1 className="text-2xl sm:text-3xl lg:text-[40px] font-black text-white tracking-tight leading-[1.15]">
+          An Intelligent,<br />
+          Unified <span className="text-[#35D9E8] drop-shadow-[0_0_20px_rgba(53,217,232,0.4)]">Healthcare</span><br />
+          Platform
+        </h1>
 
-        <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
+        {/* Supporting Description */}
+        <p className="text-xs sm:text-sm text-slate-200/90 leading-relaxed font-normal max-w-lg">
           {brandingSubtitle}
         </p>
 
-        {/* 4 Feature Badges with High Visual Contrast */}
-        <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-200">
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/10">
-            <ShieldCheck className="w-4 h-4 text-emerald-400 flex-shrink-0" />
-            <span className="font-medium text-[11px] sm:text-xs">Sovereign Patient Consent</span>
+        {/* 4 Feature Highlights in 2x2 Grid */}
+        <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          {/* Feature 1: Digital Health Locker */}
+          <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#062B49]/50 backdrop-blur-md border border-[#00BFA6]/25 hover:border-[#00BFA6]/60 hover:bg-[#062B49]/70 transition-all duration-200 group">
+            <div className="w-8 h-8 rounded-xl bg-teal-500/15 border border-teal-500/25 flex items-center justify-center text-[#35D9E8] flex-shrink-0 group-hover:scale-105 transition-transform">
+              <FolderPlus className="w-4 h-4" />
+            </div>
+            <div>
+              <h4 className="font-bold text-white text-xs tracking-tight">
+                Digital Health Locker
+              </h4>
+              <p className="text-[11px] text-slate-300 mt-0.5 leading-snug">
+                Securely store and access personal medical records.
+              </p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/10">
-            <Lock className="w-4 h-4 text-sky-400 flex-shrink-0" />
-            <span className="font-medium text-[11px] sm:text-xs">Zero-Knowledge AES-256</span>
+          {/* Feature 2: Online Consultation */}
+          <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#062B49]/50 backdrop-blur-md border border-[#00BFA6]/25 hover:border-[#00BFA6]/60 hover:bg-[#062B49]/70 transition-all duration-200 group">
+            <div className="w-8 h-8 rounded-xl bg-teal-500/15 border border-teal-500/25 flex items-center justify-center text-[#35D9E8] flex-shrink-0 group-hover:scale-105 transition-transform">
+              <Stethoscope className="w-4 h-4" />
+            </div>
+            <div>
+              <h4 className="font-bold text-white text-xs tracking-tight">
+                Online Consultation
+              </h4>
+              <p className="text-[11px] text-slate-300 mt-0.5 leading-snug">
+                Connect patients with verified doctors.
+              </p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/10">
-            <Activity className="w-4 h-4 text-amber-400 flex-shrink-0" />
-            <span className="font-medium text-[11px] sm:text-xs">Unified Clinical Telemetry</span>
+          {/* Feature 3: Lab Reports & Tests */}
+          <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#062B49]/50 backdrop-blur-md border border-[#00BFA6]/25 hover:border-[#00BFA6]/60 hover:bg-[#062B49]/70 transition-all duration-200 group">
+            <div className="w-8 h-8 rounded-xl bg-teal-500/15 border border-teal-500/25 flex items-center justify-center text-[#35D9E8] flex-shrink-0 group-hover:scale-105 transition-transform">
+              <FlaskConical className="w-4 h-4" />
+            </div>
+            <div>
+              <h4 className="font-bold text-white text-xs tracking-tight">
+                Lab Reports & Tests
+              </h4>
+              <p className="text-[11px] text-slate-300 mt-0.5 leading-snug">
+                Access and manage diagnostic reports.
+              </p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 backdrop-blur-md border border-white/10">
-            <QrCode className="w-4 h-4 text-rose-400 flex-shrink-0" />
-            <span className="font-medium text-[11px] sm:text-xs">Instant Emergency QR SOS</span>
+          {/* Feature 4: AI Health Assistant */}
+          <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#062B49]/50 backdrop-blur-md border border-[#00BFA6]/25 hover:border-[#00BFA6]/60 hover:bg-[#062B49]/70 transition-all duration-200 group">
+            <div className="w-8 h-8 rounded-xl bg-teal-500/15 border border-teal-500/25 flex items-center justify-center text-[#35D9E8] flex-shrink-0 group-hover:scale-105 transition-transform">
+              <Bot className="w-4 h-4" />
+            </div>
+            <div>
+              <h4 className="font-bold text-white text-xs tracking-tight">
+                AI Health Assistant
+              </h4>
+              <p className="text-[11px] text-slate-300 mt-0.5 leading-snug">
+                Get intelligent assistance through the healthcare knowledge platform.
+              </p>
+            </div>
           </div>
         </div>
       </div>
 
       {/* ========================================================
-          BOTTOM SECTION: Solid Navy Banner & Site Compatibility Bar
-          (Directly inspired by reference screenshot)
+          BOTTOM SECTION: Medical Technology Graphic & Glowing ECG Pulse
       ======================================================== */}
-      <div className="relative z-10 pt-4 space-y-3">
-        {/* Navy Institutional Box */}
-        <div className="bg-[#141b3d] text-white px-5 py-3.5 rounded-xl shadow-2xl border border-white/15 inline-block max-w-md">
-          <h3 className="text-xl sm:text-2xl font-black tracking-tight text-white leading-none">
-            AAROVYA
-          </h3>
-          <p className="text-xs text-slate-300 font-medium mt-1 leading-snug">
-            National Digital Health Locker & Healthcare Network
-          </p>
+      <div className="relative z-10 pt-2 pb-1">
+        {/* Holographic Vitals Teaser Badge (Ref 1 Style) */}
+        <div className="flex items-center justify-between pb-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#062B49]/70 backdrop-blur-md border border-teal-500/30 text-xs">
+            <Heart className="w-3.5 h-3.5 text-[#F5222D] fill-[#F5222D] animate-ping" />
+            <span className="font-mono font-bold text-white">72 bpm</span>
+            <span className="w-px h-3 bg-teal-500/30" />
+            <Activity className="w-3.5 h-3.5 text-[#35D9E8]" />
+            <span className="text-[11px] text-slate-300 font-medium">Vitals Monitored</span>
+          </div>
+
+          <div className="hidden sm:flex items-center gap-1.5 text-[11px] text-teal-300/80 font-medium">
+            <span className="w-2 h-2 rounded-full bg-[#00BFA6] animate-pulse" />
+            <span>Unified Health Grid Active</span>
+          </div>
         </div>
 
-        {/* Site Compatibility Bar */}
-        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] text-slate-300 font-normal pt-1">
-          <span className="text-slate-400 font-medium">Site Compatible -</span>
-          <div className="inline-flex items-center gap-1">
-            <ChromeIcon />
-            <span>Google Chrome 70+ ,</span>
-          </div>
-          <div className="inline-flex items-center gap-1">
-            <FirefoxIcon />
-            <span>Firefox 65+ ,</span>
-          </div>
-          <div className="inline-flex items-center gap-1">
-            <EdgeIcon />
-            <span>Microsoft Edge 89+</span>
-          </div>
+        {/* Glowing ECG Pulse Line SVG */}
+        <div className="w-full h-8 overflow-hidden pointer-events-none">
+          <svg
+            viewBox="0 0 600 40"
+            className="w-full h-full text-[#35D9E8]"
+            fill="none"
+            preserveAspectRatio="none"
+          >
+            <path
+              d="M0,20 L180,20 L190,12 L198,28 L206,8 L214,32 L222,18 L230,22 L240,20 L380,20 L390,12 L398,28 L406,6 L414,34 L422,16 L430,22 L440,20 L600,20"
+              stroke="#35D9E8"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              style={{
+                filter: 'drop-shadow(0 0 6px rgba(53, 217, 232, 0.8))',
+              }}
+            />
+          </svg>
         </div>
       </div>
     </div>

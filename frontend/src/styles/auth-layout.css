@@ -1,6 +1,6 @@
 /* ==========================================================================
    AAROVYA AUTHENTICATION LAYOUT STYLES
-   Ensures 100% viewport coverage, seamless split-screen grid,
+   Ensures 100% viewport coverage, 55/45 split-screen grid,
    and independent vertical scrolling without layout thrashing.
    ========================================================================== */
 
@@ -13,25 +13,19 @@
   margin: 0;
   padding: 0;
   overflow-x: hidden;
-  background-color: #ffffff;
+  background-color: #F5F9FC;
 }
 
 @media (min-width: 1024px) {
   .auth-split-layout {
-    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
   }
 }
 
-@media (min-width: 1280px) {
-  .auth-split-layout {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  }
-}
-
-/* Left Branding Panel: Full viewport coverage with background visuals */
+/* Left Branding Panel: Full viewport coverage with dark healthcare visuals */
 .auth-branding-panel {
   position: relative;
   width: 100%;
@@ -40,25 +34,27 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background-color: #0f172a;
+  background-color: #031B30;
   overflow: hidden;
 }
 
-/* Right Form Panel: Independent scrolling when content exceeds viewport */
+/* Right Form Panel: Soft healthcare light background with floating white card */
 .auth-form-panel {
   position: relative;
   width: 100%;
   height: 100%;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  background-color: #ffffff;
+  justify-content: center;
+  align-items: center;
+  background-color: #F5F9FC;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
 
-/* Custom smooth scrollbar for long forms */
+/* Custom smooth scrollbar for right panel */
 .auth-form-panel::-webkit-scrollbar {
   width: 6px;
 }
@@ -78,8 +74,6 @@
 
 /* ==========================================================================
    CENTRALIZED GLOBAL BRAND LOGO STYLING
-   Controls official AAROVYA logo dimensions across all authentication
-   headers and role-specific portals with responsive scaling.
    ========================================================================== */
 .brand-logo {
   display: block;
@@ -101,7 +95,7 @@
 
 @media (max-width: 640px) {
   .brand-logo {
-    height: 44px;
-    max-height: 44px;
+    height: 48px;
+    max-height: 48px;
   }
 }

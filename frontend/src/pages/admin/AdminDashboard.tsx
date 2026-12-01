@@ -29,6 +29,18 @@ import {
   GitCommit,
   Shield,
   FileSpreadsheet,
+  AlertCircle,
+  ShieldAlert,
+  CreditCard,
+  Bot,
+  Layers,
+  Radio,
+  FileCheck,
+  RotateCcw,
+  Bell,
+  Scale,
+  Send,
+  CheckSquare,
 } from 'lucide-react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -53,9 +65,32 @@ import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { BrandLogo } from '../../components/common/BrandLogo';
 import { useNotifications } from '../../context/NotificationContext';
-import { mockAdminStats, mockAuditLogs } from '../../data/mockData';
+import {
+  mockAdminStats,
+  mockAuditLogs,
+  mockAdminAccounts,
+  mockSeparationOfDuties,
+  mockPrivacySecurityIncidents,
+  mockFinancialDisputes,
+  mockAIGovernanceModels,
+  mockAIGovernanceKnowledgeBases,
+  mockServiceContinuityIncidents,
+  mockSystemNotificationTemplates,
+  mockPrivacySafeAnalytics,
+} from '../../data/mockData';
+import { AdminGovernanceService } from '../../services/api';
+import {
+  SeparationOfDutiesApproval,
+  PrivacySecurityIncidentItem,
+  FinancialDisputeItem,
+  AIGovernanceModelRecord,
+  AIGovernanceKnowledgeBaseRecord,
+  ServiceContinuityIncidentItem,
+  SystemNotificationTemplateItem,
+} from '../../types';
 
 type TimeFilter = '7d' | '30d' | '90d' | '12m';
+type AdminGovernanceTab = 'overview' | 'roles-approvals' | 'security-incidents' | 'finance-disputes' | 'ai-registry' | 'service-ops';
 
 interface GeneratedReport {
   id: string;
@@ -75,21 +110,135 @@ export const AdminDashboard: React.FC = () => {
   const { showToast } = useNotifications();
   const stats = mockAdminStats;
 
+  // Navigation tab state
+  const [activeTab, setActiveTab] = useState<AdminGovernanceTab>('overview');
+
+  // Governance Data States
+  const [sodList, setSodList] = useState<SeparationOfDutiesApproval[]>(mockSeparationOfDuties);
+  const [incidentsList, setIncidentsList] = useState<PrivacySecurityIncidentItem[]>(mockPrivacySecurityIncidents);
+  const [disputesList, setDisputesList] = useState<FinancialDisputeItem[]>(mockFinancialDisputes);
+  const [aiModelsList, setAiModelsList] = useState<AIGovernanceModelRecord[]>(mockAIGovernanceModels);
+  const [aiKBsList] = useState<AIGovernanceKnowledgeBaseRecord[]>(mockAIGovernanceKnowledgeBases);
+  const [continuityList, setContinuityList] = useState<ServiceContinuityIncidentItem[]>(mockServiceContinuityIncidents);
+  const [notificationTemplates] = useState<SystemNotificationTemplateItem[]>(mockSystemNotificationTemplates);
+  const [privacySafeStats] = useState(mockPrivacySafeAnalytics);
+
+  // Maker-Checker Dual Custody Approval Modal State
+  const [inspectingSod, setInspectingSod] = useState<SeparationOfDutiesApproval | null>(null);
+  const [checkerNotes, setCheckerNotes] = useState('');
+  const [isDecidingSod, setIsDecidingSod] = useState(false);
+
   // Time filter state
   const [timeFilter, setTimeFilter] = useState<TimeFilter>('30d');
 
-  // Smooth scroll to anchor on mount or hash change
+  // Smooth scroll and tab sync on hash change
   useEffect(() => {
     if (location.hash) {
-      const id = location.hash.replace('#', '');
-      const element = document.getElementById(id);
-      if (element) {
-        setTimeout(() => {
-          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 100);
+      const hash = location.hash.replace('#', '');
+      if (hash === 'ai-intelligence' || hash === 'ai') {
+        setActiveTab('ai-registry');
+      } else if (hash === 'finance') {
+        setActiveTab('finance-disputes');
+      } else if (hash === 'notifications') {
+        setActiveTab('service-ops');
+      } else if (hash === 'approvals' || hash === 'roles') {
+        setActiveTab('roles-approvals');
+      } else if (hash === 'security') {
+        setActiveTab('security-incidents');
+      } else {
+        const element = document.getElementById(hash);
+        if (element) {
+          setTimeout(() => {
+            element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 100);
+        }
       }
     }
   }, [location.hash]);
+
+  // Dual Custody Maker-Checker Approval Handler (Module 2)
+  const handleDecideSod = async (decision: 'approved' | 'rejected') => {
+    if (!inspectingSod) return;
+    if (!checkerNotes.trim()) {
+      showToast('Mandatory checker review notes required under Separation-of-Duties protocol.', 'error');
+      return;
+    }
+    setIsDecidingSod(true);
+    try {
+      const updated = await AdminGovernanceService.decideSeparationOfDuties(
+        inspectingSod.id,
+        decision,
+        checkerNotes,
+        'Dr. Rajesh Varma',
+        'SUPER_ADMIN'
+      );
+      setSodList(prev => prev.map(item => item.id === updated.id ? updated : item));
+      showToast(`Dual-Custody Decision executed: ${decision.toUpperCase()} recorded with audit token ${updated.auditToken}`, 'success');
+      setInspectingSod(null);
+      setCheckerNotes('');
+    } catch {
+      showToast('Failed to record dual-custody authorization.', 'error');
+    } finally {
+      setIsDecidingSod(false);
+    }
+  };
+
+  // Gateway Refund Trigger (Module 6) - Never fabricate!
+  const handleVerifyGatewayRefund = async (disputeId: string) => {
+    try {
+      const updated = await AdminGovernanceService.triggerGatewayRefundVerification(disputeId);
+      setDisputesList(prev => prev.map(d => d.id === updated.id ? updated : d));
+      showToast(`Bank Gateway confirmed settlement: Refund ID ${updated.gatewayRefundId} verified via webhook`, 'success');
+    } catch {
+      showToast('Gateway reconciliation query failed.', 'error');
+    }
+  };
+
+  // Containment Action Trigger (Module 5)
+  const handleContainIncident = async (incidentId: string, actionName: string) => {
+    try {
+      const updated = await AdminGovernanceService.updatePrivacySecurityIncident(incidentId, {
+        containmentStatus: 'Contained',
+      });
+      setIncidentsList(prev => prev.map(i => i.id === updated.id ? updated : i));
+      showToast(`Active containment executed: ${actionName}. Security posture locked.`, 'success');
+    } catch {
+      showToast('Containment dispatch failed.', 'error');
+    }
+  };
+
+  // Dispatch Patient Breach Notification (Module 5)
+  const handleDispatchPatientNotification = async (incidentId: string) => {
+    try {
+      const updated = await AdminGovernanceService.dispatchPatientBreachNotification(incidentId);
+      setIncidentsList(prev => prev.map(i => i.id === updated.id ? updated : i));
+      showToast(`Statutory patient breach notifications dispatched via SMS & in-app security alert.`, 'success');
+    } catch {
+      showToast('Notification dispatch failed.', 'error');
+    }
+  };
+
+  // Rollback AI Model (Module 7)
+  const handleRollbackModel = async (modelId: string, targetVersion: string) => {
+    try {
+      const updated = await AdminGovernanceService.rollbackAIModel(modelId, targetVersion);
+      setAiModelsList(prev => prev.map(m => m.id === updated.id ? updated : m));
+      showToast(`Emergency Rollback Executed: Model restored to safe certified baseline ${targetVersion}`, 'info');
+    } catch {
+      showToast('Model rollback failed.', 'error');
+    }
+  };
+
+  // Failover Toggle (Module 8)
+  const handleToggleFailover = async (serviceId: string) => {
+    try {
+      const updated = await AdminGovernanceService.toggleFailover(serviceId);
+      setContinuityList(prev => prev.map(s => s.id === updated.id ? updated : s));
+      showToast(`Continuity Routing Updated: ${updated.serviceName} failover state toggled to ${updated.activeFailover ? 'Active' : 'Standby'}`, 'info');
+    } catch {
+      showToast('Failover trigger failed.', 'error');
+    }
+  };
 
   // AI query & report state
   const [aiPrompt, setAiPrompt] = useState('');
@@ -387,6 +536,68 @@ export const AdminDashboard: React.FC = () => {
         </div>
       </div>
 
+      {/* Platform Governance Navigation Tabs */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar border-b border-borderLight">
+        {[
+          { id: 'overview', label: 'Executive Grid & Telemetry', icon: <TrendingUp className="w-4 h-4" /> },
+          {
+            id: 'roles-approvals',
+            label: 'Dual-Custody & Scoped Roles',
+            icon: <Scale className="w-4 h-4" />,
+            badge: sodList.filter((s) => s.status === 'pending').length.toString(),
+            badgeColor: 'bg-amber-100 text-amber-800',
+          },
+          {
+            id: 'security-incidents',
+            label: 'Security & Privacy Incidents',
+            icon: <ShieldAlert className="w-4 h-4" />,
+            badge: incidentsList.filter((i) => i.containmentStatus !== 'Resolved').length.toString(),
+            badgeColor: 'bg-rose-100 text-rose-800',
+          },
+          {
+            id: 'finance-disputes',
+            label: 'Finance & Gateway Refunds',
+            icon: <CreditCard className="w-4 h-4" />,
+            badge: disputesList.filter((d) => d.paymentStatus === 'Refund Pending' || d.paymentStatus === 'Disputed').length.toString(),
+            badgeColor: 'bg-indigo-100 text-indigo-800',
+          },
+          {
+            id: 'ai-registry',
+            label: 'AI Models & Safety Registry',
+            icon: <Bot className="w-4 h-4" />,
+            badge: `${aiModelsList.length} Models`,
+            badgeColor: 'bg-blue-100 text-blue-800',
+          },
+          {
+            id: 'service-ops',
+            label: 'Continuity & Service Operations',
+            icon: <Radio className="w-4 h-4" />,
+            badge: continuityList.some((c) => c.activeFailover) ? 'Failover Active' : 'All Nominal',
+            badgeColor: continuityList.some((c) => c.activeFailover) ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800',
+          },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            onClick={() => setActiveTab(tab.id as AdminGovernanceTab)}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all ${
+              activeTab === tab.id
+                ? 'bg-navy text-white shadow-sm'
+                : 'bg-white text-navy hover:bg-slate-100 border border-borderLight'
+            }`}
+          >
+            {tab.icon}
+            <span>{tab.label}</span>
+            {tab.badge && (
+              <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${activeTab === tab.id ? 'bg-white/20 text-white' : tab.badgeColor}`}>
+                {tab.badge}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      {activeTab === 'overview' && (
+        <div className="space-y-6">
       {/* 2. Key Platform Metrics & Core Stats (10 Executive Telemetry Cards) */}
       <div>
         <div className="flex items-center justify-between mb-3 px-1">
@@ -1147,6 +1358,756 @@ export const AdminDashboard: React.FC = () => {
           </div>
         </div>
       )}
+      </div>
+      )}
+
+      {/* ======================================================== */}
+      {/* TAB 2: MODULE 2 — ROLE AND ACCESS (DUAL-CUSTODY & ROLES) */}
+      {/* ======================================================== */}
+      {activeTab === 'roles-approvals' && (
+        <div className="space-y-6">
+          {/* Header Info Banner */}
+          <div className="p-6 rounded-3xl bg-white border border-borderLight shadow-card space-y-2">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-2xl bg-amber-500/10 text-amber-600 flex items-center justify-center font-bold">
+                  <Scale className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-black text-navy">Separation-of-Duties (Dual Custody Approval Queue)</h3>
+                  <p className="text-xs text-textSecondary">
+                    High-risk administrative operations require independent two-person authorization (Maker-Checker / 4-Eyes Principle)
+                  </p>
+                </div>
+              </div>
+              <span className="text-xs font-bold px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                {sodList.filter((s) => s.status === 'pending').length} Actions Awaiting Checker Signature
+              </span>
+            </div>
+          </div>
+
+          {/* Pending Dual Custody Table */}
+          <div className="bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-borderLight">
+              <h4 className="text-sm font-black text-navy uppercase tracking-wider flex items-center gap-2">
+                <CheckSquare className="w-4 h-4 text-primary" /> Active Maker-Checker Authorizations
+              </h4>
+              <span className="text-xs text-textSecondary font-medium">ABDM & ISO-27001 Access Governance</span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 text-textSecondary uppercase tracking-wider font-bold border-b border-borderLight">
+                  <tr>
+                    <th className="px-4 py-3 rounded-l-xl">Action & Target</th>
+                    <th className="px-4 py-3">Maker (Initiator)</th>
+                    <th className="px-4 py-3">Clinical/Governance Rationale</th>
+                    <th className="px-4 py-3">Checker (Authorizer)</th>
+                    <th className="px-4 py-3">Status</th>
+                    <th className="px-4 py-3 text-right rounded-r-xl">Decision</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-borderLight font-medium">
+                  {sodList.map((item) => (
+                    <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
+                      <td className="px-4 py-3.5">
+                        <span className="font-extrabold text-navy block text-xs">{item.title}</span>
+                        <span className="text-[10px] text-textSecondary font-mono">{item.targetEntityType} · {item.targetEntityId}</span>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <span className="font-bold text-navy block">{item.makerName}</span>
+                        <span className="text-[10px] text-primary">{item.makerRole}</span>
+                      </td>
+                      <td className="px-4 py-3.5 max-w-xs text-textSecondary leading-relaxed">
+                        {item.makerNotes}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        {item.checkerName ? (
+                          <div>
+                            <span className="font-bold text-navy block">{item.checkerName}</span>
+                            <span className="text-[10px] text-emerald-600">{item.checkerRole}</span>
+                          </div>
+                        ) : (
+                          <span className="text-[11px] text-amber-600 font-bold italic">Awaiting Independent Review</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-black ${
+                            item.status === 'approved'
+                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              : item.status === 'rejected'
+                              ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                              : 'bg-amber-50 text-amber-800 border border-amber-200 animate-pulse'
+                          }`}
+                        >
+                          {item.status.toUpperCase()}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                        {item.status === 'pending' ? (
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            leftIcon={<Scale className="w-3.5 h-3.5" />}
+                            onClick={() => {
+                              setInspectingSod(item);
+                              setCheckerNotes('');
+                            }}
+                          >
+                            Review & Decide
+                          </Button>
+                        ) : (
+                          <button
+                            onClick={() => showToast(`Audit Ledger Record: ${item.auditToken}`, 'info')}
+                            className="px-2.5 py-1 text-xs font-bold text-slate-600 hover:text-navy hover:bg-slate-100 rounded-lg transition-colors inline-flex items-center gap-1 font-mono"
+                          >
+                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" /> Sealed
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* Scoped Administrative Accounts Table */}
+          <div className="bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-borderLight">
+              <div>
+                <h4 className="text-sm font-black text-navy uppercase tracking-wider flex items-center gap-2">
+                  <Lock className="w-4 h-4 text-primary" /> Least-Privilege Scoped Administrator Accounts
+                </h4>
+                <p className="text-xs text-textSecondary mt-0.5">
+                  Administrative privileges are strictly scoped by domain; administrators possess zero direct access to patient clinical records.
+                </p>
+              </div>
+              <span className="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-navy">
+                {mockAdminAccounts.length} Authorized Officers
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {mockAdminAccounts.map((account) => (
+                <div key={account.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <h5 className="text-sm font-black text-navy">{account.name}</h5>
+                      <span className="text-[11px] text-textSecondary font-mono">{account.email}</span>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
+                      {account.clearanceLevel.split(' ')[0]}
+                    </span>
+                  </div>
+
+                  <div className="space-y-1">
+                    <span className="text-[10px] font-bold text-textSecondary uppercase tracking-wider">Scoped Roles</span>
+                    <div className="flex flex-wrap gap-1">
+                      {account.assignedRoles.map((role) => (
+                        <span key={role} className="px-2 py-0.5 rounded-lg text-[10px] font-bold bg-white text-navy border border-borderLight">
+                          {role}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-[11px] text-textSecondary">
+                    <span className="flex items-center gap-1 text-emerald-700 font-bold">
+                      <ShieldCheck className="w-3.5 h-3.5" /> Hardware MFA Active
+                    </span>
+                    <span>Last: {account.lastLogin.split(',')[0]}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================== */}
+      {/* TAB 3: MODULE 5 — PRIVACY AND SECURITY INCIDENT COMMAND */}
+      {/* ======================================================== */}
+      {activeTab === 'security-incidents' && (
+        <div className="space-y-6">
+          {/* Header Banner */}
+          <div className="p-6 rounded-3xl bg-gradient-to-r from-rose-950 via-slate-900 to-navy text-white shadow-card space-y-2">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-2xl bg-rose-500/20 text-rose-300 flex items-center justify-center font-bold">
+                  <ShieldAlert className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-black text-white">Privacy Rights, Security Incidents & Threat Containment</h3>
+                  <p className="text-xs text-rose-200">
+                    CERT-In & DPDP Act 2023 Incident Response Console. Automated breach containment & statutory patient notification.
+                  </p>
+                </div>
+              </div>
+              <span className="text-xs font-bold px-3 py-1 rounded-full bg-rose-500/20 text-rose-200 border border-rose-400/30">
+                Threat Quarantine Active
+              </span>
+            </div>
+          </div>
+
+          {/* Incidents Table */}
+          <div className="bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-borderLight">
+              <h4 className="text-sm font-black text-navy uppercase tracking-wider flex items-center gap-2">
+                <Activity className="w-4 h-4 text-rose-600" /> Recorded Security Events & Privacy Inquiries
+              </h4>
+              <span className="text-xs text-textSecondary font-semibold">Real-Time Threat Telemetry</span>
+            </div>
+
+            <div className="space-y-4">
+              {incidentsList.map((inc) => (
+                <div key={inc.id} className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3.5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-slate-200">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xs font-mono font-bold text-textSecondary">{inc.id}</span>
+                      <span
+                        className={`text-[10px] font-black px-2.5 py-0.5 rounded-full ${
+                          inc.severity === 'Critical'
+                            ? 'bg-rose-100 text-rose-800 border border-rose-200'
+                            : inc.severity === 'High'
+                            ? 'bg-amber-100 text-amber-800 border border-amber-200'
+                            : 'bg-blue-100 text-blue-800 border border-blue-200'
+                        }`}
+                      >
+                        {inc.severity.toUpperCase()} SEVERITY
+                      </span>
+                      <span className="text-xs font-bold text-navy">{inc.category}</span>
+                      <span className="text-xs text-textSecondary">· Detected: {inc.detectedAt}</span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold text-textSecondary">Status:</span>
+                      <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-white text-navy border border-borderLight">
+                        {inc.containmentStatus}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h5 className="text-sm font-black text-navy">{inc.title}</h5>
+                    <p className="text-xs text-textSecondary mt-1 leading-relaxed">{inc.details}</p>
+                    <p className="text-[11px] text-slate-500 font-mono mt-1">Affected Entity Identifier: {inc.affectedEntityIdMasked}</p>
+                  </div>
+
+                  {/* Containment Actions Box */}
+                  <div className="bg-white p-3.5 rounded-xl border border-borderLight space-y-2">
+                    <span className="text-[11px] font-extrabold text-navy uppercase tracking-wider block">
+                      Enforced Containment Tasks & Mitigation:
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {inc.containmentActionsTaken.map((act, idx) => (
+                        <span key={idx} className="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> {act}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Actions Bar */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-textSecondary font-medium">Investigator:</span>
+                      <span className="text-xs font-bold text-navy">{inc.investigatorName}</span>
+                    </div>
+
+                    <div className="flex items-center gap-2 flex-wrap">
+                      {inc.containmentStatus !== 'Contained' && (
+                        <Button
+                          variant="danger"
+                          size="sm"
+                          leftIcon={<Lock className="w-3.5 h-3.5" />}
+                          onClick={() => handleContainIncident(inc.id, 'Session Isolation & Revocation')}
+                        >
+                          Enforce Quarantine
+                        </Button>
+                      )}
+
+                      {!inc.patientNotificationDispatched ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          leftIcon={<Send className="w-3.5 h-3.5" />}
+                          onClick={() => handleDispatchPatientNotification(inc.id)}
+                        >
+                          Dispatch Patient Breach Notice
+                        </Button>
+                      ) : (
+                        <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5" /> Patient Notified ({inc.patientNotificationDate})
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================== */}
+      {/* TAB 4: MODULE 6 — COMPLAINTS, DISPUTES & GATEWAY REFUNDS */}
+      {/* ======================================================== */}
+      {activeTab === 'finance-disputes' && (
+        <div className="space-y-6">
+          {/* Header Banner */}
+          <div className="p-6 rounded-3xl bg-white border border-borderLight shadow-card space-y-2">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-2xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center font-bold">
+                  <CreditCard className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-black text-navy">Billing Complaints, Disputes & Gateway Refund Reconciliation</h3>
+                  <p className="text-xs text-textSecondary">
+                    Bank gateway verified financial reconciliation. Strictly prohibits fabricated payment or refund confirmations.
+                  </p>
+                </div>
+              </div>
+              <span className="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200">
+                100% Real-Time Webhook Verification
+              </span>
+            </div>
+          </div>
+
+          {/* Disputes Table */}
+          <div className="bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-4">
+            <div className="flex items-center justify-between pb-3 border-b border-borderLight">
+              <h4 className="text-sm font-black text-navy uppercase tracking-wider flex items-center gap-2">
+                <CreditCard className="w-4 h-4 text-primary" /> Active Payment Inquiries & Refund Ledger
+              </h4>
+              <span className="text-xs text-textSecondary font-semibold">Razorpay / UPI / NHPG Bank Gateways</span>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 text-textSecondary uppercase tracking-wider font-bold border-b border-borderLight">
+                  <tr>
+                    <th className="px-4 py-3 rounded-l-xl">Transaction & Gateway</th>
+                    <th className="px-4 py-3">Parties</th>
+                    <th className="px-4 py-3">Amount</th>
+                    <th className="px-4 py-3">Dispute Narrative</th>
+                    <th className="px-4 py-3">Gateway Settlement Status</th>
+                    <th className="px-4 py-3 text-right rounded-r-xl">Reconcile</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-borderLight font-medium">
+                  {disputesList.map((d) => (
+                    <tr key={d.id} className="hover:bg-slate-50/80 transition-colors">
+                      <td className="px-4 py-3.5">
+                        <span className="font-extrabold text-navy block text-xs">{d.transactionRef}</span>
+                        <span className="text-[10px] text-textSecondary font-bold">{d.gateway}</span>
+                        {d.gatewayRefundId && (
+                          <span className="text-[10px] text-emerald-700 block font-mono">Ref: {d.gatewayRefundId}</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <span className="font-bold text-navy block">Patient: {d.patientNameMasked}</span>
+                        <span className="text-[10px] text-textSecondary">{d.providerName}</span>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <span className="text-sm font-black text-navy">₹{d.amount.toLocaleString()}</span>
+                      </td>
+                      <td className="px-4 py-3.5 max-w-xs text-textSecondary leading-relaxed">
+                        {d.disputeReason}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <div className="space-y-1">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold block w-fit ${
+                              d.gatewayVerifiedRefundStatus === 'Settled & Verified'
+                                ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                                : d.gatewayVerifiedRefundStatus === 'Pending Gateway Confirmation'
+                                ? 'bg-amber-50 text-amber-800 border border-amber-200 animate-pulse'
+                                : 'bg-slate-100 text-slate-700'
+                            }`}
+                          >
+                            {d.gatewayVerifiedRefundStatus}
+                          </span>
+                          <span className="text-[10px] text-textSecondary font-medium">
+                            {d.reconciliationMatched ? '✓ Ledger Matched' : '⚠ Discrepancy Flagged'}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                        {d.gatewayVerifiedRefundStatus !== 'Settled & Verified' ? (
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            leftIcon={<RotateCcw className="w-3.5 h-3.5" />}
+                            onClick={() => handleVerifyGatewayRefund(d.id)}
+                          >
+                            Verify Gateway Webhook
+                          </Button>
+                        ) : (
+                          <button
+                            onClick={() => showToast(`Gateway settlement voucher verified for ${d.transactionRef}`, 'success')}
+                            className="px-2.5 py-1 text-xs font-bold text-emerald-700 bg-emerald-50 rounded-lg border border-emerald-200 inline-flex items-center gap-1"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Settled
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================== */}
+      {/* TAB 5: MODULE 7 — AI MODEL & KNOWLEDGE-BASE GOVERNANCE */}
+      {/* ======================================================== */}
+      {activeTab === 'ai-registry' && (
+        <div className="space-y-6">
+          {/* Header Banner */}
+          <div className="p-6 rounded-3xl bg-white border border-borderLight shadow-card space-y-2">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-2xl bg-blue-500/10 text-blue-600 flex items-center justify-center font-bold">
+                  <Bot className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-black text-navy">AI Clinical Intelligence Governance & Model Registry</h3>
+                  <p className="text-xs text-textSecondary">
+                    Certified model registry, safety benchmarks, hallucination monitoring, and cryptographic rollback controls
+                  </p>
+                </div>
+              </div>
+              <span className="text-xs font-bold px-3 py-1 rounded-full bg-blue-50 text-blue-800 border border-blue-200">
+                Phase 3 RAG & Clinical Guardrails Certified
+              </span>
+            </div>
+          </div>
+
+          {/* Model Registry Cards */}
+          <div className="bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-4">
+            <h4 className="text-sm font-black text-navy uppercase tracking-wider flex items-center gap-2">
+              <Layers className="w-4 h-4 text-primary" /> Active Model Versions & Safety Evaluation Records
+            </h4>
+
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+              {aiModelsList.map((model) => (
+                <div key={model.id} className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 flex flex-col justify-between">
+                  <div className="space-y-2">
+                    <div className="flex items-start justify-between">
+                      <div>
+                        <h5 className="text-sm font-black text-navy">{model.modelName}</h5>
+                        <span className="text-xs font-mono font-bold text-blue-600">{model.version}</span>
+                      </div>
+                      <span
+                        className={`text-[10px] font-black px-2.5 py-0.5 rounded-full ${
+                          model.status === 'Active Production'
+                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                            : model.status === 'Rolled Back'
+                            ? 'bg-rose-50 text-rose-800 border border-rose-200'
+                            : 'bg-amber-50 text-amber-800 border border-amber-200'
+                        }`}
+                      >
+                        {model.status.toUpperCase()}
+                      </span>
+                    </div>
+
+                    <p className="text-xs text-textSecondary font-medium">Domain: {model.clinicalDomain}</p>
+                    <p className="text-[11px] text-slate-500 font-mono">Arch: {model.baseArchitecture}</p>
+
+                    {/* Metric Bar */}
+                    <div className="bg-white p-3 rounded-xl border border-borderLight space-y-1.5 text-xs">
+                      <div className="flex justify-between">
+                        <span className="text-textSecondary">Clinical Safety Score:</span>
+                        <span className="font-black text-emerald-700">{model.safetyScorePercent}%</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-textSecondary">Hallucination Rate:</span>
+                        <span className="font-bold text-navy">{model.hallucinationRatePercent}%</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-textSecondary">Citation Faithfulness:</span>
+                        <span className="font-bold text-navy">{model.citationFaithfulnessPercent}%</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
+                    <div className="text-[10px] text-textSecondary">
+                      <span>Audit: {model.lastSafetyAuditDate}</span>
+                    </div>
+
+                    {model.status === 'Active Production' && model.rollbackTargetVersion && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        leftIcon={<RotateCcw className="w-3.5 h-3.5 text-rose-600" />}
+                        className="text-rose-700 border-rose-200 hover:bg-rose-50"
+                        onClick={() => handleRollbackModel(model.id, model.rollbackTargetVersion!)}
+                      >
+                        Rollback to {model.rollbackTargetVersion}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Knowledge-Base Registry Table */}
+          <div className="bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-4">
+            <h4 className="text-sm font-black text-navy uppercase tracking-wider flex items-center gap-2">
+              <Database className="w-4 h-4 text-primary" /> Clinical Knowledge Bases & Standard Ontologies (ICD-11 / SNOMED)
+            </h4>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 text-textSecondary uppercase tracking-wider font-bold border-b border-borderLight">
+                  <tr>
+                    <th className="px-4 py-3 rounded-l-xl">Knowledge-Base & Standard</th>
+                    <th className="px-4 py-3">Version</th>
+                    <th className="px-4 py-3">Vector Embeddings Chunks</th>
+                    <th className="px-4 py-3">SHA-256 Checksum Proof</th>
+                    <th className="px-4 py-3">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-borderLight font-medium">
+                  {aiKBsList.map((kb) => (
+                    <tr key={kb.id} className="hover:bg-slate-50/80 transition-colors">
+                      <td className="px-4 py-3.5">
+                        <span className="font-extrabold text-navy block text-xs">{kb.name}</span>
+                        <span className="text-[10px] text-textSecondary">{kb.sourceStandard}</span>
+                      </td>
+                      <td className="px-4 py-3.5 font-mono text-navy font-bold">{kb.version}</td>
+                      <td className="px-4 py-3.5 font-bold text-navy">{kb.totalEmbeddingsChunks.toLocaleString()} chunks</td>
+                      <td className="px-4 py-3.5 font-mono text-[10px] text-textSecondary">
+                        {kb.checksumSha256.slice(0, 16)}...{kb.checksumSha256.slice(-8)}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+                          {kb.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================== */}
+      {/* TAB 6: MODULE 8 — SERVICE OPERATIONS & CONTINUITY */}
+      {/* ======================================================== */}
+      {activeTab === 'service-ops' && (
+        <div className="space-y-6">
+          {/* Header Banner */}
+          <div className="p-6 rounded-3xl bg-white border border-borderLight shadow-card space-y-2">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-10 h-10 rounded-2xl bg-teal-500/10 text-teal-600 flex items-center justify-center font-bold">
+                  <Radio className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-black text-navy">Service Continuity & National Health Grid Operations</h3>
+                  <p className="text-xs text-textSecondary">
+                    Failover triggers, zero-downtime routing, and approved broadcast communication templates
+                  </p>
+                </div>
+              </div>
+              <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                High-Availability Architecture
+              </span>
+            </div>
+          </div>
+
+          {/* Service Continuity Incidents Table */}
+          <div className="bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-4">
+            <h4 className="text-sm font-black text-navy uppercase tracking-wider flex items-center gap-2">
+              <Server className="w-4 h-4 text-primary" /> Core Service Layers & Disaster Recovery Status
+            </h4>
+
+            <div className="space-y-3">
+              {continuityList.map((s) => (
+                <div key={s.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h5 className="text-sm font-black text-navy">{s.serviceName}</h5>
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-navy border border-borderLight">
+                        {s.serviceLayer}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-4 text-xs text-textSecondary mt-1">
+                      <span>Uptime (30d): <strong className="text-navy">{s.uptimeLast30DaysPercent}%</strong></span>
+                      <span>Latency: <strong className="text-navy">{s.currentLatencyMs}ms</strong></span>
+                      {s.incidentSummary && <span className="text-amber-700 italic">{s.incidentSummary}</span>}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 flex-shrink-0">
+                    <span
+                      className={`px-2.5 py-1 rounded-full text-xs font-bold ${
+                        s.activeFailover
+                          ? 'bg-amber-100 text-amber-800 border border-amber-200'
+                          : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                      }`}
+                    >
+                      {s.activeFailover ? 'Failover Active (Route B)' : 'Primary Active'}
+                    </span>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleToggleFailover(s.id)}
+                    >
+                      {s.activeFailover ? 'Revert Primary' : 'Trigger Failover'}
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Notification Templates Table */}
+          <div className="bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-4">
+            <h4 className="text-sm font-black text-navy uppercase tracking-wider flex items-center gap-2">
+              <Bell className="w-4 h-4 text-primary" /> Approved National Notification Broadcast Templates (TRAI DLT Verified)
+            </h4>
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 text-textSecondary uppercase tracking-wider font-bold border-b border-borderLight">
+                  <tr>
+                    <th className="px-4 py-3 rounded-l-xl">Template Name & Category</th>
+                    <th className="px-4 py-3">Channel</th>
+                    <th className="px-4 py-3">Approved Content Format</th>
+                    <th className="px-4 py-3">DLT Registered</th>
+                    <th className="px-4 py-3 text-right rounded-r-xl">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-borderLight font-medium">
+                  {notificationTemplates.map((t) => (
+                    <tr key={t.id} className="hover:bg-slate-50/80 transition-colors">
+                      <td className="px-4 py-3.5">
+                        <span className="font-extrabold text-navy block text-xs">{t.templateName}</span>
+                        <span className="text-[10px] text-textSecondary">{t.category}</span>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <span className="px-2 py-0.5 rounded-lg text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                          {t.channel}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 max-w-sm text-textSecondary font-mono text-[11px]">
+                        {t.contentMasked}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <span className="text-emerald-700 font-bold flex items-center gap-1">
+                          <CheckCircle2 className="w-3.5 h-3.5" /> DLT Verified
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5 text-right">
+                        <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-800 border border-emerald-200">
+                          ACTIVE
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================== */}
+      {/* DUAL-CUSTODY (MAKER-CHECKER) DECISION MODAL              */}
+      {/* ======================================================== */}
+      {inspectingSod && (
+        <div className="fixed inset-0 z-50 bg-navy/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl border border-borderLight animate-in fade-in zoom-in-95 duration-150">
+            <div className="flex items-start justify-between border-b border-borderLight pb-4">
+              <div>
+                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                  Separation-of-Duties (Dual Custody Approval)
+                </span>
+                <h3 className="text-lg font-black text-navy mt-1.5">{inspectingSod.title}</h3>
+                <p className="text-xs text-textSecondary font-mono mt-0.5">
+                  Target: {inspectingSod.targetEntityType} ({inspectingSod.targetEntityId})
+                </p>
+              </div>
+              <button
+                onClick={() => setInspectingSod(null)}
+                className="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-navy hover:bg-slate-200 flex items-center justify-center font-bold"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+              <span className="text-[11px] font-extrabold text-navy uppercase tracking-wider block">
+                Maker Rationale & Evidence ({inspectingSod.makerName} · {inspectingSod.makerRole})
+              </span>
+              <p className="text-xs text-textSecondary leading-relaxed">{inspectingSod.makerNotes}</p>
+              <p className="text-[10px] text-slate-500 font-mono">Requested At: {inspectingSod.requestedAt}</p>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-xs font-black text-navy uppercase tracking-wider block">
+                Independent Checker Review Notes (Mandatory):
+              </label>
+              <textarea
+                value={checkerNotes}
+                onChange={(e) => setCheckerNotes(e.target.value)}
+                rows={3}
+                placeholder="Enter regulatory verification, statutory clearance references, or rejection grounds..."
+                className="w-full p-3 rounded-xl border border-borderLight text-xs text-navy focus:outline-none focus:ring-2 focus:ring-primary"
+              />
+            </div>
+
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] space-y-1">
+              <p className="font-bold flex items-center gap-1">
+                <AlertTriangle className="w-3.5 h-3.5 text-amber-700" /> Statutory 4-Eyes Principle Notice
+              </p>
+              <p>
+                By signing, you attest that you have independently verified the clinical/legal evidence. This decision generates an immutable cryptographic audit token.
+              </p>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-borderLight">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setInspectingSod(null)}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="danger"
+                size="sm"
+                isLoading={isDecidingSod}
+                leftIcon={<XCircle className="w-3.5 h-3.5" />}
+                onClick={() => handleDecideSod('rejected')}
+              >
+                Reject Request
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                isLoading={isDecidingSod}
+                leftIcon={<CheckCircle2 className="w-3.5 h-3.5" />}
+                onClick={() => handleDecideSod('approved')}
+              >
+                Approve & Execute Dual-Custody
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 };

@@ -1,13 +1,28 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AuthLayout } from '../../components/auth';
 import { useAuth } from '../../context/AuthContext';
 import { RegularUserRole } from '../../types';
 import { useNotifications } from '../../context/NotificationContext';
-import { Eye, EyeOff, ArrowRight, AlertCircle, User, Stethoscope, Building2 } from 'lucide-react';
+import {
+  Eye,
+  EyeOff,
+  ArrowRight,
+  AlertCircle,
+  User,
+  Mail,
+  Phone,
+  Lock,
+  Stethoscope,
+  FlaskConical,
+} from 'lucide-react';
 
 export const RegisterPage: React.FC = () => {
-  const [role, setRole] = useState<RegularUserRole>('patient');
+  const { role: urlRole } = useParams<{ role?: string }>();
+  const initialRole: RegularUserRole =
+    urlRole === 'doctor' ? 'doctor' : urlRole === 'laboratory' ? 'laboratory' : 'patient';
+
+  const [role, setRole] = useState<RegularUserRole>(initialRole);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -83,19 +98,19 @@ export const RegisterPage: React.FC = () => {
       id: 'patient',
       label: 'Patient',
       icon: <User className="w-4 h-4" />,
-      desc: 'Digital Health Locker &...',
+      desc: 'Digital Health Locker',
     },
     {
       id: 'doctor',
       label: 'Doctor',
       icon: <Stethoscope className="w-4 h-4" />,
-      desc: 'Physician Practice &...',
+      desc: 'Clinical Workspace',
     },
     {
       id: 'laboratory',
-      label: 'Laboratory Staff',
-      icon: <Building2 className="w-4 h-4" />,
-      desc: 'Diagnostic Testing &...',
+      label: 'Laboratory',
+      icon: <FlaskConical className="w-4 h-4" />,
+      desc: 'Diagnostic Testing',
     },
   ];
 
@@ -103,17 +118,17 @@ export const RegisterPage: React.FC = () => {
     <AuthLayout
       role={role}
       formMaxWidth="lg"
-      title="Create Your AAROVYA Account"
-      subtitle="Intelligent Digital Health Locker & Healthcare Management Platform"
-      brandingTitle="Join India's National Health Grid Network"
-      brandingSubtitle="Register your sovereign health locker account to seamlessly connect records with certified doctors and NABL-accredited diagnostic laboratories."
+      title="Create Account"
+      subtitle="Join AAROVYA to access your unified digital health locker and clinical network."
+      brandingTitle="An Intelligent, Unified Healthcare Platform"
+      brandingSubtitle="Manage your health records, consult doctors, access laboratory reports and receive AI-powered healthcare assistance — all in one place."
     >
-      {/* Account Role Selector (Matching Image 2 Reference) */}
+      {/* Account Role Selector */}
       <div className="mb-5">
-        <label className="block text-xs font-bold text-[#1e40af] uppercase tracking-wider mb-2 text-center">
+        <label className="block text-[11px] font-bold text-[#062B49] uppercase tracking-wider mb-2 text-center">
           SELECT YOUR ACCOUNT ROLE
         </label>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
           {roleOptions.map((opt) => (
             <button
               key={opt.id}
@@ -122,17 +137,17 @@ export const RegisterPage: React.FC = () => {
                 setRole(opt.id);
                 setErrorMsg('');
               }}
-              className={`p-2.5 rounded-2xl text-left transition-all flex flex-col justify-between ${
+              className={`p-2.5 sm:p-3 rounded-2xl text-left transition-all flex flex-col justify-between cursor-pointer ${
                 role === opt.id
-                  ? 'border-2 border-blue-600 bg-white shadow-xs'
+                  ? 'border-2 border-[#00BFA6] bg-[#00BFA6]/10 shadow-xs'
                   : 'border border-slate-200 hover:border-slate-300 bg-white'
               }`}
             >
               <div className="flex items-center gap-1.5 mb-1">
-                <span className={role === opt.id ? 'text-blue-600' : 'text-slate-500'}>
+                <span className={role === opt.id ? 'text-[#009C95]' : 'text-slate-500'}>
                   {opt.icon}
                 </span>
-                <span className="font-bold text-xs text-[#1a365d]">{opt.label}</span>
+                <span className="font-bold text-xs text-[#062B49]">{opt.label}</span>
               </div>
               <span className="text-[10px] text-slate-500 truncate">{opt.desc}</span>
             </button>
@@ -148,59 +163,69 @@ export const RegisterPage: React.FC = () => {
         </div>
       )}
 
-      <form onSubmit={handleRegister} className="space-y-4">
+      <form onSubmit={handleRegister} className="space-y-3.5">
         {/* Full Name */}
         <div>
-          <label className="block text-xs font-bold text-[#1a365d] mb-1.5">Full Legal Name</label>
-          <input
-            type="text"
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="Enter your full legal name"
-            className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium"
-          />
+          <label className="block text-xs font-bold text-[#062B49] mb-1">Full Legal Name</label>
+          <div className="relative">
+            <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none stroke-[1.5]" />
+            <input
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Enter your full legal name"
+              className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm bg-slate-50/60 border border-slate-200 rounded-xl text-[#14243A] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#00BFA6] focus:ring-2 focus:ring-[#00BFA6]/20 transition-all font-normal"
+            />
+          </div>
         </div>
 
         {/* Email & Phone */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-bold text-[#1a365d] mb-1.5">Email Address</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Enter your email address"
-              className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium"
-            />
+            <label className="block text-xs font-bold text-[#062B49] mb-1">Email Address</label>
+            <div className="relative">
+              <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none stroke-[1.5]" />
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter email address"
+                className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm bg-slate-50/60 border border-slate-200 rounded-xl text-[#14243A] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#00BFA6] focus:ring-2 focus:ring-[#00BFA6]/20 transition-all font-normal"
+              />
+            </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#1a365d] mb-1.5">Mobile Number</label>
-            <input
-              type="tel"
-              required
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="Enter your 10-digit mobile number"
-              className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium"
-            />
+            <label className="block text-xs font-bold text-[#062B49] mb-1">Mobile Number</label>
+            <div className="relative">
+              <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none stroke-[1.5]" />
+              <input
+                type="tel"
+                required
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="10-digit mobile number"
+                className="w-full pl-10 pr-3.5 py-2.5 text-xs sm:text-sm bg-slate-50/60 border border-slate-200 rounded-xl text-[#14243A] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#00BFA6] focus:ring-2 focus:ring-[#00BFA6]/20 transition-all font-normal"
+              />
+            </div>
           </div>
         </div>
 
         {/* Password & Confirm Password */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-bold text-[#1a365d] mb-1.5">Create Password</label>
+            <label className="block text-xs font-bold text-[#062B49] mb-1">Create Password</label>
             <div className="relative">
+              <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none stroke-[1.5]" />
               <input
                 type={showPassword ? 'text' : 'password'}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Create a secure password"
-                className="w-full pl-3.5 pr-9 py-2.5 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium"
+                placeholder="Min 8 characters"
+                className="w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm bg-slate-50/60 border border-slate-200 rounded-xl text-[#14243A] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#00BFA6] focus:ring-2 focus:ring-[#00BFA6]/20 transition-all font-normal"
               />
               <button
                 type="button"
@@ -214,15 +239,16 @@ export const RegisterPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#1a365d] mb-1.5">Confirm Password</label>
+            <label className="block text-xs font-bold text-[#062B49] mb-1">Confirm Password</label>
             <div className="relative">
+              <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none stroke-[1.5]" />
               <input
                 type={showConfirmPassword ? 'text' : 'password'}
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Re-enter your password"
-                className="w-full pl-3.5 pr-9 py-2.5 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all font-medium"
+                placeholder="Re-enter password"
+                className="w-full pl-10 pr-9 py-2.5 text-xs sm:text-sm bg-slate-50/60 border border-slate-200 rounded-xl text-[#14243A] placeholder:text-slate-400 focus:outline-none focus:bg-white focus:border-[#00BFA6] focus:ring-2 focus:ring-[#00BFA6]/20 transition-all font-normal"
               />
               <button
                 type="button"
@@ -237,14 +263,14 @@ export const RegisterPage: React.FC = () => {
         </div>
 
         {/* Consent Terms Checkbox */}
-        <div className="pt-1.5">
+        <div className="pt-1">
           <label className="flex items-start gap-2.5 cursor-pointer">
             <input
               type="checkbox"
               required
               checked={agreed}
               onChange={(e) => setAgreed(e.target.checked)}
-              className="mt-0.5 rounded text-blue-600 focus:ring-blue-500 h-4 w-4 border-slate-300 cursor-pointer"
+              className="mt-0.5 rounded text-[#00BFA6] focus:ring-[#00BFA6] h-4 w-4 border-slate-300 cursor-pointer"
             />
             <span className="text-xs text-slate-500 leading-snug">
               I accept the AAROVYA Terms of Clinical Service and consent to encrypted health records storage under ABDM & HIPAA standards.
@@ -252,12 +278,12 @@ export const RegisterPage: React.FC = () => {
           </label>
         </div>
 
-        {/* Create Account Button (Matching Image 2 Blue Button with Arrow) */}
+        {/* Create Account Button */}
         <div className="pt-2">
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3 px-4 bg-[#2563eb] hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm rounded-xl transition-all shadow-md flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-600 disabled:opacity-60 cursor-pointer"
+            className="w-full py-3 px-4 bg-[#062B49] hover:bg-[#031B30] active:scale-[0.99] text-white font-bold text-sm sm:text-base rounded-xl transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#062B49] disabled:opacity-60 cursor-pointer"
           >
             <span>
               {isLoading
@@ -270,11 +296,21 @@ export const RegisterPage: React.FC = () => {
       </form>
 
       {/* Link to Login */}
-      <div className="mt-6 text-center text-xs text-slate-500 font-medium">
-        Already have an account?{' '}
-        <Link to="/login" className="font-bold text-blue-600 hover:underline">
-          Sign In Instead
-        </Link>
+      <div className="mt-5 text-center space-y-1.5">
+        <div className="text-xs text-slate-500 font-medium">
+          Already have an account?{' '}
+          <Link to={`/auth/user/login/${role}`} className="font-bold text-[#009C95] hover:text-[#062B49] hover:underline">
+            Sign In Instead
+          </Link>
+        </div>
+        <div>
+          <Link
+            to="/auth/user/roles"
+            className="text-[11px] text-slate-400 hover:text-[#062B49] font-semibold"
+          >
+            ← Change Role
+          </Link>
+        </div>
       </div>
     </AuthLayout>
   );

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 
 export interface BrandLogoProps {
   className?: string;
-  size?: 'sm' | 'md' | 'lg' | 'xl' | 'auth';
+  size?: 'sm' | 'md' | 'lg' | 'xl' | 'auth' | 'navbar';
   showSubtitle?: boolean;
   linkTo?: string;
   textColor?: string;
@@ -18,6 +18,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   const sizeStyles: Record<string, string> = {
     sm: 'h-9 max-h-9',
     md: 'h-11 max-h-11',
+    navbar: 'navbar-brand-logo',
     lg: 'h-14 max-h-14 sm:h-16 sm:max-h-16',
     xl: 'h-20 max-h-20',
     auth: 'brand-logo',

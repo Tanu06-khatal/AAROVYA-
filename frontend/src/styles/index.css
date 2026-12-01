@@ -1,4 +1,5 @@
 @import './auth-layout.css';
+@import './landing.css';
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -182,6 +183,15 @@
 }
 
 @layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-height: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
   html {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     color: var(--color-text-primary);
@@ -221,35 +231,47 @@
 }
 
 /* ==========================================================================
-   CENTRALIZED GLOBAL BRAND LOGO STYLING
+   GLOBAL NAVBAR BRAND LOGO STYLING
+   Enlarged across all page navbars:
+   Large Desktop: 78px - 82px
+   Laptop: 70px - 74px
+   Tablet: 60px - 64px
+   Mobile: 50px - 54px
    ========================================================================== */
-.brand-logo {
+.navbar-brand-logo {
   display: block;
   width: auto;
-  height: 64px;
-  max-height: 64px;
+  height: 52px;
+  max-height: 54px;
   max-width: 100%;
   object-fit: contain;
   flex-shrink: 0;
   transition: height 0.15s ease-in-out;
 }
 
-@media (max-width: 1024px) {
-  .brand-logo {
-    height: 56px;
-    max-height: 56px;
+@media (min-width: 640px) {
+  .navbar-brand-logo {
+    height: 62px;
+    max-height: 64px;
   }
 }
 
-@media (max-width: 640px) {
-  .brand-logo {
-    height: 44px;
-    max-height: 44px;
+@media (min-width: 1024px) {
+  .navbar-brand-logo {
+    height: 72px;
+    max-height: 74px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .navbar-brand-logo {
+    height: 80px;
+    max-height: 82px;
   }
 }
 
 /* ==========================================================================
-   CENTRALIZED GLOBAL BRAND LOGO STYLING
+   AUTHENTICATION BRAND LOGO STYLING
    ========================================================================== */
 .brand-logo {
   display: block;

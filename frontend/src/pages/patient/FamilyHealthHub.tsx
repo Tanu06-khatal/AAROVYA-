@@ -3,8 +3,23 @@ import { PageHeader } from '../../components/layout/PageHeader';
 import { Button } from '../../components/common/Button';
 import { Modal } from '../../components/common/Modal';
 import { Badge } from '../../components/common/Badge';
-import { mockFamilyMembers, mockHealthRecords } from '../../data/mockData';
-import { FamilyMember, HealthRecord } from '../../types';
+import { Input } from '../../components/common/Input';
+import { Select } from '../../components/common/Select';
+import { Tabs } from '../../components/common/Tabs';
+import {
+  mockFamilyMembers,
+  mockHealthRecords,
+  mockGuardians,
+  mockDependents,
+  mockCaregiverInvitations,
+} from '../../data/mockData';
+import {
+  FamilyMember,
+  HealthRecord,
+  GuardianRecord,
+  DependentRecord,
+  CaregiverInvitation,
+} from '../../types';
 import {
   Users,
   Plus,
@@ -14,30 +29,57 @@ import {
   FolderLock,
   FileText,
   Calendar,
-  Eye,
   CheckCircle2,
   Lock,
   Activity,
   Droplet,
-  Scale,
-  Sparkles,
+  Trash2,
+  ShieldAlert,
+  ArrowRight,
+  UserPlus,
+  Send,
+  AlertTriangle,
 } from 'lucide-react';
 import { useNotifications } from '../../context/NotificationContext';
+import { GuardianService } from '../../services/api';
 import { DocumentPreviewModal } from '../../components/records/DocumentPreviewModal';
 
 export const FamilyHealthHub: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<'members' | 'guardians' | 'dependents' | 'caregivers'>('members');
   const [members, setMembers] = useState<FamilyMember[]>(mockFamilyMembers);
+  const [guardians, setGuardians] = useState<GuardianRecord[]>(mockGuardians);
+  const [dependents, setDependents] = useState<DependentRecord[]>(mockDependents);
+  const [caregivers, setCaregivers] = useState<CaregiverInvitation[]>(mockCaregiverInvitations);
+
   const [selectedMemberId, setSelectedMemberId] = useState<string>(mockFamilyMembers[0].id);
-  const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [profileModalMember, setProfileModalMember] = useState<FamilyMember | null>(null);
   const [previewRecord, setPreviewRecord] = useState<HealthRecord | null>(null);
 
-  // Form states for adding member
-  const [name, setName] = useState('');
-  const [relationship, setRelationship] = useState<FamilyMember['relationship']>('Sister');
-  const [bloodGroup, setBloodGroup] = useState('B+');
-  const [age, setAge] = useState('24');
-  const [gender, setGender] = useState('Female');
+  // Modals
+  const [isAddMemberModalOpen, setIsAddMemberModalOpen] = useState(false);
+  const [isAddGuardianModalOpen, setIsAddGuardianModalOpen] = useState(false);
+  const [isAddCaregiverModalOpen, setIsAddCaregiverModalOpen] = useState(false);
+
+  // Form states - Member
+  const [memberName, setMemberName] = useState('');
+  const [memberRelation, setMemberRelation] = useState<FamilyMember['relationship']>('Sister');
+  const [memberBloodGroup, setMemberBloodGroup] = useState('B+');
+  const [memberAge, setMemberAge] = useState('24');
+  const [memberGender, setMemberGender] = useState('Female');
+
+  // Form states - Guardian
+  const [guardianName, setGuardianName] = useState('');
+  const [guardianRelation, setGuardianRelation] = useState<GuardianRecord['relation']>('Parent');
+  const [guardianPhone, setGuardianPhone] = useState('');
+  const [guardianEmail, setGuardianEmail] = useState('');
+  const [permView, setPermView] = useState(true);
+  const [permBook, setPermBook] = useState(true);
+  const [permEmergency, setPermEmergency] = useState(true);
+  const [permDownload, setPermDownload] = useState(false);
+
+  // Form states - Caregiver
+  const [caregiverName, setCaregiverName] = useState('');
+  const [caregiverEmail, setCaregiverEmail] = useState('');
+  const [caregiverRole, setCaregiverRole] = useState<'Nurse' | 'Family Caregiver' | 'Home Health Aide'>('Nurse');
 
   const { showToast } = useNotifications();
 
@@ -94,402 +136,466 @@ export const FamilyHealthHub: React.FC = () => {
 
   const handleAddMember = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim()) return;
+    if (!memberName.trim()) return;
 
     const newMember: FamilyMember = {
       id: `fam-${Date.now()}`,
-      name: name.trim(),
-      relationship,
-      bloodGroup,
-      age: parseInt(age) || 25,
-      gender,
+      name: memberName.trim(),
+      relationship: memberRelation,
+      bloodGroup: memberBloodGroup,
+      age: parseInt(memberAge) || 25,
+      gender: memberGender,
       recordCount: 3,
       authorizedAccess: true,
       avatar:
-        gender === 'Female'
+        memberGender === 'Female'
           ? 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=200'
           : 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=200',
     };
 
     setMembers([...members, newMember]);
     setSelectedMemberId(newMember.id);
-    setIsAddModalOpen(false);
-    setName('');
-    showToast(`Linked ${newMember.name} (${relationship}) with verified sovereign access.`, 'success');
+    setIsAddMemberModalOpen(false);
+    setMemberName('');
+    showToast(`Linked ${newMember.name} (${memberRelation}) with verified sovereign access.`, 'success');
+  };
+
+  const handleAddGuardian = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!guardianName.trim()) return;
+
+    // RULE: Guardians must NEVER receive automatic unrestricted access (approveSharing and editProfile stay false)
+    const newG = await GuardianService.addGuardian({
+      name: guardianName.trim(),
+      relation: guardianRelation,
+      phone: guardianPhone,
+      email: guardianEmail,
+      authorityProofDocument: 'Parental_Authority_Proof.pdf',
+      delegatedPermissions: {
+        viewRecords: permView,
+        bookAppointments: permBook,
+        emergencyAccess: permEmergency,
+        downloadReports: permDownload,
+        approveSharing: false, // Protected
+        editProfile: false,    // Protected
+      },
+    });
+
+    setGuardians([newG, ...guardians]);
+    setIsAddGuardianModalOpen(false);
+    setGuardianName('');
+    showToast(`Guardian authorization for ${newG.name} submitted for clinical verification.`, 'success');
+  };
+
+  const handleRevokeGuardian = async (id: string, name: string) => {
+    await GuardianService.revokeGuardian(id);
+    setGuardians(guardians.filter((g) => g.id !== id));
+    showToast(`Guardian authorization revoked immediately for ${name}.`, 'success');
+  };
+
+  const handleTransitionIndependence = async (dependentId: string, name: string) => {
+    await GuardianService.transitionDependentToIndependence(dependentId);
+    setDependents(
+      dependents.map((d) => (d.id === dependentId ? { ...d, sovereignLockerSeparated: true, transitionEligible: false } : d))
+    );
+    showToast(`Transition completed: ${name} now has an independent sovereign AAROVYA locker.`, 'success');
+  };
+
+  const handleInviteCaregiver = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!caregiverEmail.trim()) return;
+
+    const newCg = await GuardianService.inviteCaregiver({
+      inviteeName: caregiverName.trim() || 'Caregiver',
+      inviteeEmail: caregiverEmail.trim(),
+      role: caregiverRole,
+    });
+
+    setCaregivers([newCg, ...caregivers]);
+    setIsAddCaregiverModalOpen(false);
+    setCaregiverName('');
+    setCaregiverEmail('');
+    showToast(`Caregiver invitation sent to ${newCg.inviteeEmail}`, 'success');
   };
 
   return (
     <div className="space-y-6 w-full">
       <PageHeader
-        title="Family Health Hub"
-        subtitle="Manage unified medical lockers, individual records, and ABDM consent authorizations for your entire family"
+        title="Patient Profile & Guardian Hub"
+        subtitle="Manage unified medical lockers, structured health history, guardian delegations, and caregiver access"
         action={
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => setIsAddModalOpen(true)}
-            leftIcon={<Plus className="w-4 h-4" />}
-          >
-            Add Family Member
-          </Button>
+          <div className="flex items-center gap-2">
+            {activeTab === 'members' && (
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => setIsAddMemberModalOpen(true)}
+                leftIcon={<Plus className="w-4 h-4" />}
+              >
+                Add Family Member
+              </Button>
+            )}
+            {activeTab === 'guardians' && (
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => setIsAddGuardianModalOpen(true)}
+                leftIcon={<UserPlus className="w-4 h-4" />}
+              >
+                Add Guardian
+              </Button>
+            )}
+            {activeTab === 'caregivers' && (
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => setIsAddCaregiverModalOpen(true)}
+                leftIcon={<Send className="w-4 h-4" />}
+              >
+                Invite Caregiver
+              </Button>
+            )}
+          </div>
         }
       />
 
+      {/* Navigation Tabs */}
+      <Tabs
+        tabs={[
+          { id: 'members', label: 'Family Lockers', count: members.length, icon: <Users className="w-4 h-4" /> },
+          { id: 'guardians', label: 'Guardian Management', count: guardians.length, icon: <ShieldCheck className="w-4 h-4" /> },
+          { id: 'dependents', label: 'Dependents & Transition', count: dependents.length, icon: <User className="w-4 h-4" /> },
+          { id: 'caregivers', label: 'Caregiver Delegations', count: caregivers.length, icon: <Heart className="w-4 h-4" /> },
+        ]}
+        activeTab={activeTab}
+        onChange={(t) => setActiveTab(t as any)}
+      />
+
       {/* ========================================================
-          1. FAMILY MEMBER SELECTOR BAR
+          TAB 1: FAMILY LOCKERS & STRUCTURED HEALTH HISTORY
       ======================================================== */}
-      <div>
-        <div className="flex items-center justify-between mb-3">
-          <label className="text-xs font-extrabold uppercase tracking-wider text-navy flex items-center gap-2">
-            <Users className="w-4 h-4 text-primary" />
-            Select Authorized Family Member Locker
-          </label>
-          <span className="text-xs text-textSecondary font-medium">
-            {members.length} Authorized Members
-          </span>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-          {members.map((member) => {
-            const isSelected = member.id === activeMember.id;
-            return (
-              <div
-                key={member.id}
-                onClick={() => {
-                  setSelectedMemberId(member.id);
-                  showToast(`Switched active health locker to ${member.name} (${member.relationship})`, 'info');
-                }}
-                className={`p-3.5 sm:p-4 rounded-2xl border transition-all cursor-pointer relative select-none flex items-center gap-3 ${
-                  isSelected
-                    ? 'border-primary bg-primary-50/70 shadow-md ring-2 ring-primary/30'
-                    : 'border-borderLight bg-white hover:border-slate-300 hover:shadow-xs'
-                }`}
-              >
-                {/* Active Selection Indicator Pill */}
-                {isSelected && (
-                  <span className="absolute top-2 right-2 flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-                  </span>
-                )}
-
-                <img
-                  src={member.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200'}
-                  alt={member.name}
-                  className={`w-11 h-11 sm:w-12 sm:h-12 rounded-xl object-cover ring-2 flex-shrink-0 transition-transform ${
-                    isSelected ? 'ring-primary scale-105' : 'ring-slate-200'
+      {activeTab === 'members' && (
+        <div className="space-y-6">
+          {/* Member selector bar */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {members.map((m) => {
+              const isSelected = m.id === selectedMemberId;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  onClick={() => setSelectedMemberId(m.id)}
+                  className={`p-3.5 rounded-2xl border text-left transition-all flex items-center gap-3 ${
+                    isSelected
+                      ? 'bg-primary-50 border-primary text-primary shadow-xs ring-2 ring-primary/20'
+                      : 'bg-white border-borderLight text-navy hover:bg-slate-50'
                   }`}
-                />
+                >
+                  <img
+                    src={m.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200'}
+                    alt={m.name}
+                    className="w-10 h-10 rounded-xl object-cover ring-2 ring-white flex-shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <h4 className="font-bold text-xs truncate text-navy">{m.name}</h4>
+                    <span className="text-[10px] text-textSecondary block">{m.relationship} · {m.age}y</span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
 
-                <div className="truncate">
-                  <div className="flex items-center gap-1.5">
-                    <h4 className="font-bold text-navy text-xs sm:text-sm truncate">{member.name}</h4>
-                  </div>
-                  <div className="flex items-center gap-1.5 mt-0.5">
-                    <span className="text-[10px] font-bold px-1.5 py-0.2 rounded bg-white text-primary border border-borderLight">
-                      {member.relationship}
-                    </span>
-                    <span className="text-[11px] font-semibold text-danger">{member.bloodGroup}</span>
-                  </div>
+          {/* Active Member Health Details */}
+          <div className="bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-borderLight gap-3">
+              <div>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-lg font-extrabold text-navy">{activeMember.name}</h3>
+                  <Badge variant="verified">ABDM Verified</Badge>
                 </div>
+                <p className="text-xs text-textSecondary mt-0.5">
+                  Relationship: <strong>{activeMember.relationship}</strong> · Age: {activeMember.age} · Blood: {activeMember.bloodGroup}
+                </p>
               </div>
-            );
-          })}
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-bold text-primary bg-primary-50 px-3 py-1.5 rounded-xl border border-borderLight">
+                  {activeMember.recordCount} Encrypted Records
+                </span>
+              </div>
+            </div>
+
+            {/* Vitals Grid */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-center">
+                <Activity className="w-5 h-5 text-rose-500 mx-auto mb-1" />
+                <span className="text-[10px] font-bold text-textSecondary uppercase">Blood Pressure</span>
+                <p className="text-sm font-extrabold text-navy mt-0.5">{currentDetails.vitals.bp}</p>
+              </div>
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-center">
+                <Heart className="w-5 h-5 text-primary mx-auto mb-1" />
+                <span className="text-[10px] font-bold text-textSecondary uppercase">Pulse Rate</span>
+                <p className="text-sm font-extrabold text-navy mt-0.5">{currentDetails.vitals.pulse}</p>
+              </div>
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-center">
+                <Droplet className="w-5 h-5 text-sky-500 mx-auto mb-1" />
+                <span className="text-[10px] font-bold text-textSecondary uppercase">Blood Glucose</span>
+                <p className="text-sm font-extrabold text-navy mt-0.5">{currentDetails.vitals.sugar}</p>
+              </div>
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-center">
+                <User className="w-5 h-5 text-emerald-500 mx-auto mb-1" />
+                <span className="text-[10px] font-bold text-textSecondary uppercase">Weight</span>
+                <p className="text-sm font-extrabold text-navy mt-0.5">{currentDetails.vitals.weight}</p>
+              </div>
+            </div>
+
+            {/* Structured History */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
+                <span className="font-bold text-navy text-[11px] uppercase tracking-wider block">Chronic Conditions</span>
+                <p className="text-textSecondary">{currentDetails.conditions}</p>
+              </div>
+              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
+                <span className="font-bold text-navy text-[11px] uppercase tracking-wider block">Known Allergies</span>
+                <p className="text-textSecondary">{currentDetails.allergies}</p>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* ========================================================
-          2. SELECTED MEMBER'S ACTIVE HEALTH INFORMATION VAULT
+          TAB 2: GUARDIAN MANAGEMENT (RULE: NO AUTO UNRESTRICTED ACCESS)
       ======================================================== */}
-      <div className="bg-white rounded-3xl border border-borderLight shadow-card p-6 sm:p-8 space-y-6">
-        {/* Profile Card Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-borderLight">
-          <div className="flex items-center gap-4">
-            <img
-              src={activeMember.avatar || 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200'}
-              alt={activeMember.name}
-              className="w-16 h-16 rounded-2xl object-cover ring-4 ring-primary/20 shadow-md"
-            />
+      {activeTab === 'guardians' && (
+        <div className="space-y-4">
+          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
+            <AlertTriangle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
             <div>
-              <div className="flex items-center gap-2.5 flex-wrap">
-                <h3 className="text-xl sm:text-2xl font-black text-navy">{activeMember.name}</h3>
-                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-primary-50 text-primary border border-borderLight">
-                  {activeMember.relationship} • {activeMember.gender}
-                </span>
-                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-danger border border-rose-200">
-                  Blood Group: {activeMember.bloodGroup}
-                </span>
-              </div>
-              <p className="text-xs text-textSecondary mt-1">
-                Age: <strong>{activeMember.age} Years</strong> • Universal Health ID: <span className="font-mono text-navy font-semibold">ABHA-8921-0428</span>
-              </p>
+              <strong className="font-bold block">Patient Sovereignty Directive:</strong>
+              Guardians receive only strictly bounded delegated permissions (viewing records, booking visits, emergency access). They can NEVER automatically alter patient identity records or approve blanket data re-sharing without patient consent.
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setProfileModalMember(activeMember)}
-              leftIcon={<User className="w-4 h-4" />}
-            >
-              View Full Clinical Profile
-            </Button>
-          </div>
-        </div>
-
-        {/* Clinical Parameters Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-            <span className="text-[11px] font-semibold text-textSecondary flex items-center gap-1.5">
-              <Heart className="w-3.5 h-3.5 text-rose-500" /> Blood Pressure
-            </span>
-            <span className="text-lg font-black text-navy mt-1 block">{currentDetails.vitals.bp}</span>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-            <span className="text-[11px] font-semibold text-textSecondary flex items-center gap-1.5">
-              <Droplet className="w-3.5 h-3.5 text-sky-500" /> Fasting Sugar
-            </span>
-            <span className="text-lg font-black text-navy mt-1 block">{currentDetails.vitals.sugar}</span>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-            <span className="text-[11px] font-semibold text-textSecondary flex items-center gap-1.5">
-              <Activity className="w-3.5 h-3.5 text-emerald-500" /> Resting Pulse
-            </span>
-            <span className="text-lg font-black text-navy mt-1 block">{currentDetails.vitals.pulse}</span>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
-            <span className="text-[11px] font-semibold text-textSecondary flex items-center gap-1.5">
-              <Scale className="w-3.5 h-3.5 text-primary" /> Body Weight
-            </span>
-            <span className="text-lg font-black text-navy mt-1 block">{currentDetails.vitals.weight}</span>
-          </div>
-        </div>
-
-        {/* Clinical Summary & Consent Status */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="p-4 rounded-2xl bg-slate-50/70 border border-borderLight space-y-2 text-xs">
-            <p className="font-bold text-navy uppercase tracking-wider text-[11px]">
-              Chronic Conditions & Allergies
-            </p>
-            <p className="text-textSecondary">
-              Conditions: <strong className="text-navy">{currentDetails.conditions}</strong>
-            </p>
-            <p className="text-textSecondary">
-              Allergies: <strong className="text-rose-700">{currentDetails.allergies}</strong>
-            </p>
-            <p className="text-textSecondary">
-              Primary Physician: <strong className="text-primary">{currentDetails.primaryDoctor}</strong>
-            </p>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-emerald-50/50 border border-emerald-200/80 space-y-2 text-xs">
-            <div className="flex items-center gap-2 text-emerald-900 font-bold">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span>ABDM Sovereign Consent Authorization Active</span>
-            </div>
-            <p className="text-emerald-800 text-[11px] leading-relaxed">
-              Family locker access is authorized under ABDM Consent Manager. You hold sovereign read, export, and emergency review privileges for this profile.
-            </p>
-          </div>
-        </div>
-
-        {/* Individual Medical Records Locker */}
-        <div className="pt-2">
-          <div className="flex items-center justify-between mb-3">
-            <h4 className="text-sm font-extrabold text-navy uppercase tracking-wider flex items-center gap-2">
-              <FolderLock className="w-4 h-4 text-primary" />
-              {activeMember.name}'s Health Records ({currentDetails.records.length})
-            </h4>
-            <span className="text-xs text-textSecondary">End-to-End Encrypted Vault</span>
-          </div>
-
-          <div className="space-y-2.5">
-            {currentDetails.records.map((rec) => (
-              <div
-                key={rec.id}
-                className="p-3.5 rounded-2xl border border-borderLight hover:border-primary hover:bg-slate-50/50 transition-all flex items-center justify-between gap-3"
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  <div className="p-2.5 rounded-xl bg-primary-50 text-primary border border-borderLight flex-shrink-0">
-                    <FileText className="w-4 h-4" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {guardians.map((g) => (
+              <div key={g.id} className="bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-4">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h4 className="font-extrabold text-navy text-base">{g.name}</h4>
+                    <span className="text-xs text-textSecondary font-medium">{g.relation}</span>
                   </div>
-                  <div className="truncate">
-                    <h5
-                      onClick={() => setPreviewRecord(rec)}
-                      className="font-bold text-navy text-xs sm:text-sm hover:text-primary cursor-pointer truncate"
-                    >
-                      {rec.fileName}
-                    </h5>
-                    <p className="text-[11px] text-textSecondary truncate">
-                      {rec.provider} • Uploaded on {rec.uploadDate}
-                    </p>
+                  <Badge variant={g.verificationStatus === 'verified' ? 'verified' : 'pending'}>
+                    {g.verificationStatus === 'verified' ? 'Verified Authority' : 'Pending Verification'}
+                  </Badge>
+                </div>
+
+                <div className="text-xs text-textSecondary space-y-1 border-y border-borderLight py-3">
+                  <p>Contact: <strong className="text-navy">{g.phone}</strong></p>
+                  <p>Authority Document: <strong className="text-primary">{g.authorityProofDocument}</strong></p>
+                  <p>Authorized On: {g.grantedDate}</p>
+                </div>
+
+                {/* Bounded Permissions List */}
+                <div className="space-y-1.5 text-xs">
+                  <span className="font-bold text-navy text-[11px] uppercase tracking-wider block">Delegated Access Scope:</span>
+                  <div className="grid grid-cols-2 gap-1.5 text-[11px]">
+                    <span className={`px-2 py-1 rounded-lg ${g.delegatedPermissions.viewRecords ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-400'}`}>
+                      {g.delegatedPermissions.viewRecords ? '✓ View Records' : '✕ View Records'}
+                    </span>
+                    <span className={`px-2 py-1 rounded-lg ${g.delegatedPermissions.bookAppointments ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-400'}`}>
+                      {g.delegatedPermissions.bookAppointments ? '✓ Book Visits' : '✕ Book Visits'}
+                    </span>
+                    <span className={`px-2 py-1 rounded-lg ${g.delegatedPermissions.emergencyAccess ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-400'}`}>
+                      {g.delegatedPermissions.emergencyAccess ? '✓ Emergency SOS' : '✕ Emergency SOS'}
+                    </span>
+                    <span className="px-2 py-1 rounded-lg bg-rose-50 text-rose-800">
+                      ✕ Unrestricted Share (Restricted)
+                    </span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 flex-shrink-0">
-                  <Badge variant={rec.verificationStatus} size="sm">
-                    {rec.verificationStatus === 'provider_verified'
-                      ? 'Provider Verified'
-                      : rec.verificationStatus === 'verified'
-                      ? 'Verified'
-                      : 'Pending'}
-                  </Badge>
+                <div className="pt-2 flex justify-end">
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setPreviewRecord(rec)}
-                    leftIcon={<Eye className="w-3.5 h-3.5" />}
+                    onClick={() => handleRevokeGuardian(g.id, g.name)}
+                    leftIcon={<Trash2 className="w-3.5 h-3.5 text-danger" />}
+                    className="text-danger hover:bg-rose-50"
                   >
-                    View
+                    Revoke Authority
                   </Button>
                 </div>
               </div>
             ))}
           </div>
         </div>
-      </div>
-
-      {/* ========================================================
-          3. FULL PROFILE DETAIL MODAL
-      ======================================================== */}
-      {profileModalMember && (
-        <Modal
-          isOpen={!!profileModalMember}
-          onClose={() => setProfileModalMember(null)}
-          title={`Clinical Profile — ${profileModalMember.name} (${profileModalMember.relationship})`}
-          description="Detailed health parameter profile and sovereign authorization settings"
-        >
-          <div className="space-y-4 text-xs">
-            <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-2xl border border-borderLight">
-              <img
-                src={profileModalMember.avatar}
-                alt={profileModalMember.name}
-                className="w-12 h-12 rounded-xl object-cover"
-              />
-              <div>
-                <p className="font-extrabold text-navy text-sm">{profileModalMember.name}</p>
-                <p className="text-textSecondary">
-                  {profileModalMember.relationship} • {profileModalMember.gender} • {profileModalMember.age} Years Old
-                </p>
-                <p className="text-danger font-semibold mt-0.5">Blood Group: {profileModalMember.bloodGroup}</p>
-              </div>
-            </div>
-
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-              <span className="font-bold text-navy block">ABDM Health Locker Privacy Settings</span>
-              <p className="text-textSecondary leading-relaxed">
-                Consent grant active until 2028. Digital signatures verified. You have full proxy management authorization to share records with hospitals during emergencies.
-              </p>
-            </div>
-
-            <Button
-              variant="primary"
-              size="md"
-              fullWidth
-              onClick={() => setProfileModalMember(null)}
-            >
-              Close Profile View
-            </Button>
-          </div>
-        </Modal>
       )}
 
       {/* ========================================================
-          4. ADD MEMBER MODAL
+          TAB 3: DEPENDENTS & TRANSITION TO INDEPENDENCE
       ======================================================== */}
-      <Modal
-        isOpen={isAddModalOpen}
-        onClose={() => setIsAddModalOpen(false)}
-        title="Link Family Member Account"
-        description="Add a dependent or kin to manage their digital health locker under unified consent"
-      >
-        <form onSubmit={handleAddMember} className="space-y-4 text-xs">
-          <div>
-            <label className="font-bold text-navy block mb-1">Full Legal Name</label>
-            <input
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Enter full legal name"
-              className="w-full px-3.5 py-2.5 bg-white border border-borderLight rounded-xl text-navy placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
+      {activeTab === 'dependents' && (
+        <div className="space-y-4">
+          <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-start gap-2.5">
+            <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
             <div>
-              <label className="font-bold text-navy block mb-1">Relationship</label>
-              <select
-                value={relationship}
-                onChange={(e) => setRelationship(e.target.value as any)}
-                className="w-full px-3.5 py-2.5 bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-              >
-                <option value="Father">Father</option>
-                <option value="Mother">Mother</option>
-                <option value="Brother">Brother</option>
-                <option value="Sister">Sister</option>
-                <option value="Spouse">Spouse</option>
-                <option value="Child">Child</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="font-bold text-navy block mb-1">Blood Group</label>
-              <select
-                value={bloodGroup}
-                onChange={(e) => setBloodGroup(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary font-bold"
-              >
-                {['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'].map((bg) => (
-                  <option key={bg} value={bg}>{bg}</option>
-                ))}
-              </select>
+              <strong className="font-bold block">Transition to Independence:</strong>
+              When a dependent child reaches statutory age (18 years), they become eligible to transition their medical locker to an independent sovereign account. Guardianship access is gracefully transferred.
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="font-bold text-navy block mb-1">Age (Years)</label>
-              <input
-                type="number"
-                value={age}
-                onChange={(e) => setAge(e.target.value)}
-                placeholder="e.g. 24"
-                className="w-full px-3.5 py-2.5 bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-              />
-            </div>
-            <div>
-              <label className="font-bold text-navy block mb-1">Gender</label>
-              <select
-                value={gender}
-                onChange={(e) => setGender(e.target.value)}
-                className="w-full px-3.5 py-2.5 bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-              >
-                <option value="Female">Female</option>
-                <option value="Male">Male</option>
-                <option value="Other">Other</option>
-              </select>
-            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {dependents.map((dep) => (
+              <div key={dep.id} className="bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-4">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h4 className="font-extrabold text-navy text-base">{dep.name}</h4>
+                    <p className="text-xs text-textSecondary">{dep.relationship} · DOB: {dep.dateOfBirth}</p>
+                  </div>
+                  {dep.sovereignLockerSeparated ? (
+                    <Badge variant="verified">Independent Account</Badge>
+                  ) : dep.transitionEligible ? (
+                    <Badge variant="info">Eligible for 18+ Transition</Badge>
+                  ) : (
+                    <Badge variant="neutral">Under Guardianship</Badge>
+                  )}
+                </div>
+
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 text-xs text-textSecondary">
+                  {dep.sovereignLockerSeparated ? (
+                    <span>Locker has been successfully transitioned to the patient's sovereign custody.</span>
+                  ) : dep.transitionEligible ? (
+                    <span className="text-primary font-semibold">
+                      Patient has reached legal adulthood. You may initiate a 1-click transition to grant them full sovereign control of their records.
+                    </span>
+                  ) : (
+                    <span>Records under authorized parental care. Medical records count: {dep.recordCount}.</span>
+                  )}
+                </div>
+
+                {dep.transitionEligible && !dep.sovereignLockerSeparated && (
+                  <div className="pt-2 flex justify-end">
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      onClick={() => handleTransitionIndependence(dep.id, dep.name)}
+                      rightIcon={<ArrowRight className="w-4 h-4" />}
+                    >
+                      Transition to Independence
+                    </Button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================
+          TAB 4: CAREGIVER INVITATIONS & DELEGATED PERMISSIONS
+      ======================================================== */}
+      {activeTab === 'caregivers' && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {caregivers.map((cg) => (
+              <div key={cg.id} className="bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-4">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <h4 className="font-extrabold text-navy text-base">{cg.inviteeName}</h4>
+                    <p className="text-xs text-textSecondary">{cg.role} · {cg.inviteeEmail}</p>
+                  </div>
+                  <Badge variant={cg.status === 'accepted' ? 'verified' : 'pending'}>
+                    {cg.status === 'accepted' ? 'Active Access' : 'Invitation Sent'}
+                  </Badge>
+                </div>
+
+                <div className="text-xs text-textSecondary space-y-1">
+                  <p>Invited: {cg.invitedAt}</p>
+                  <p>Scope: <strong className="text-navy">View Records & Emergency SOS</strong></p>
+                </div>
+
+                <div className="pt-2 flex justify-end">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={async () => {
+                      await GuardianService.revokeCaregiver(cg.id);
+                      setCaregivers(caregivers.map(c => c.id === cg.id ? { ...c, status: 'revoked' } : c));
+                      showToast('Caregiver delegation revoked.', 'success');
+                    }}
+                    className="text-danger hover:bg-rose-50"
+                  >
+                    Revoke Delegation
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Add Guardian Modal */}
+      <Modal isOpen={isAddGuardianModalOpen} onClose={() => setIsAddGuardianModalOpen(false)} title="Authorize Legal Guardian">
+        <form onSubmit={handleAddGuardian} className="space-y-4">
+          <Input label="Guardian Full Name" isRequired value={guardianName} onChange={(e) => setGuardianName(e.target.value)} placeholder="e.g. Robert Jenkins" />
+          <Select
+            label="Legal Relationship"
+            value={guardianRelation}
+            onChange={(e) => setGuardianRelation(e.target.value as any)}
+            options={[
+              { value: 'Parent', label: 'Parent' },
+              { value: 'Legal Guardian', label: 'Legal Guardian' },
+              { value: 'Court Appointed', label: 'Court Appointed' },
+              { value: 'Healthcare Power of Attorney', label: 'Healthcare Power of Attorney' },
+            ]}
+          />
+          <Input label="Guardian Phone" isRequired value={guardianPhone} onChange={(e) => setGuardianPhone(e.target.value)} placeholder="+91 98221 12345" />
+          <Input label="Guardian Email" type="email" value={guardianEmail} onChange={(e) => setGuardianEmail(e.target.value)} placeholder="guardian@example.com" />
+
+          <div className="space-y-2 pt-2 border-t border-borderLight">
+            <span className="text-xs font-bold text-navy block">Permitted Bounded Delegations:</span>
+            <label className="flex items-center gap-2 text-xs text-navy">
+              <input type="checkbox" checked={permView} onChange={(e) => setPermView(e.target.checked)} className="rounded text-primary" />
+              <span>Allow viewing verified diagnostic reports</span>
+            </label>
+            <label className="flex items-center gap-2 text-xs text-navy">
+              <input type="checkbox" checked={permBook} onChange={(e) => setPermBook(e.target.checked)} className="rounded text-primary" />
+              <span>Allow scheduling clinical appointments</span>
+            </label>
+            <label className="flex items-center gap-2 text-xs text-navy">
+              <input type="checkbox" checked={permEmergency} onChange={(e) => setPermEmergency(e.target.checked)} className="rounded text-primary" />
+              <span>Allow accessing Emergency SOS card</span>
+            </label>
           </div>
 
-          <div className="pt-2">
-            <Button type="submit" variant="primary" size="md" fullWidth>
-              Link Member Account
-            </Button>
+          <div className="pt-4 flex justify-end gap-2">
+            <Button variant="outline" size="sm" type="button" onClick={() => setIsAddGuardianModalOpen(false)}>Cancel</Button>
+            <Button variant="primary" size="sm" type="submit">Authorize Guardian</Button>
           </div>
         </form>
       </Modal>
 
-      {/* Record Preview Modal */}
-      <DocumentPreviewModal
-        record={previewRecord}
-        isOpen={!!previewRecord}
-        onClose={() => setPreviewRecord(null)}
-      />
+      {/* Invite Caregiver Modal */}
+      <Modal isOpen={isAddCaregiverModalOpen} onClose={() => setIsAddCaregiverModalOpen(false)} title="Invite Healthcare Caregiver">
+        <form onSubmit={handleInviteCaregiver} className="space-y-4">
+          <Input label="Caregiver Name" isRequired value={caregiverName} onChange={(e) => setCaregiverName(e.target.value)} placeholder="e.g. Nurse Anita Deshmukh" />
+          <Input label="Caregiver Email Address" type="email" isRequired value={caregiverEmail} onChange={(e) => setCaregiverEmail(e.target.value)} placeholder="caregiver@domain.com" />
+          <Select
+            label="Caregiver Role"
+            value={caregiverRole}
+            onChange={(e) => setCaregiverRole(e.target.value as any)}
+            options={[
+              { value: 'Nurse', label: 'Registered Nurse' },
+              { value: 'Family Caregiver', label: 'Family Caregiver' },
+              { value: 'Home Health Aide', label: 'Home Health Aide' },
+            ]}
+          />
+          <div className="pt-4 flex justify-end gap-2">
+            <Button variant="outline" size="sm" type="button" onClick={() => setIsAddCaregiverModalOpen(false)}>Cancel</Button>
+            <Button variant="primary" size="sm" type="submit" leftIcon={<Send className="w-3.5 h-3.5" />}>Send Invitation</Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 };

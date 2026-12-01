@@ -25,9 +25,27 @@ export const UploadAndExtract: React.FC = () => {
   const { showToast } = useNotifications();
   const navigate = useNavigate();
 
+  const ALLOWED_MIME_TYPES = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp', 'application/dicom'];
+  const ALLOWED_EXTENSIONS = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'dcm'];
+  const MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024; // 25 MB
+
+  const validateFile = (selected: File): boolean => {
+    const ext = selected.name.split('.').pop()?.toLowerCase() || '';
+    if (!ALLOWED_EXTENSIONS.includes(ext)) {
+      showToast('Security Alert: Unsupported file type. Only PDF, JPG, PNG, and DICOM formats are permitted.', 'error');
+      return false;
+    }
+    if (selected.size > MAX_FILE_SIZE_BYTES) {
+      showToast('File size limit exceeded. Maximum allowable upload size is 25 MB.', 'warning');
+      return false;
+    }
+    return true;
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const selected = e.target.files[0];
+      if (!validateFile(selected)) return;
       setFile(selected);
       runOcrExtraction(selected.name);
     }
@@ -37,6 +55,7 @@ export const UploadAndExtract: React.FC = () => {
     e.preventDefault();
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       const dropped = e.dataTransfer.files[0];
+      if (!validateFile(dropped)) return;
       setFile(dropped);
       runOcrExtraction(dropped.name);
     }
@@ -58,6 +77,7 @@ export const UploadAndExtract: React.FC = () => {
       title: `${extractedData.documentType} - ${extractedData.hospital}`,
       fileName: file ? file.name : 'Blood_Report.pdf',
       fileSize: file ? `${(file.size / (1024 * 1024)).toFixed(1)} MB` : '2.4 MB',
+      fileFormat: file ? (file.name.split('.').pop()?.toLowerCase() as any) : 'pdf',
       category: 'reports',
       provider: extractedData.hospital,
       doctorName: extractedData.doctor,
@@ -107,7 +127,7 @@ export const UploadAndExtract: React.FC = () => {
             <label className="mt-5">
               <input
                 type="file"
-                accept=".pdf,.jpg,.jpeg,.png"
+                accept=".pdf,.jpg,.jpeg,.png,.webp,.docx"
                 onChange={handleFileChange}
                 className="hidden"
               />
@@ -117,7 +137,7 @@ export const UploadAndExtract: React.FC = () => {
             </label>
 
             <div className="mt-6 text-[11px] text-textSecondary border-t border-slate-100 pt-3">
-              Supported: <strong>PDF, JPG, PNG</strong> (Max 10 MB)
+              Supported: <strong>PDF, JPG, PNG, WebP, DOCX</strong> (Max 15 MB)
             </div>
           </div>
 

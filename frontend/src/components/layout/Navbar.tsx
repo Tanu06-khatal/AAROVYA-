@@ -15,7 +15,6 @@ import {
   FolderLock,
   Microscope,
   Stethoscope,
-  Heart,
 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { BrandLogo } from '../common/BrandLogo';
@@ -63,71 +62,38 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
     };
   }, []);
 
-  const roleLabels: Record<UserRole, { label: string; badge: string; icon: React.ReactNode }> = {
+  const roleLabels: Record<UserRole, { label: string }> = {
     patient: {
       label: 'Patient Portal',
-      badge: 'bg-emerald-50 text-emerald-800 border-emerald-200',
-      icon: <Heart className="w-3.5 h-3.5 text-emerald-600" />,
     },
     doctor: {
       label: 'Doctor Workspace',
-      badge: 'bg-sky-50 text-sky-800 border-sky-200',
-      icon: <Stethoscope className="w-3.5 h-3.5 text-sky-600" />,
     },
     laboratory: {
       label: 'Diagnostics Hub',
-      badge: 'bg-amber-50 text-amber-800 border-amber-200',
-      icon: <Microscope className="w-3.5 h-3.5 text-amber-600" />,
     },
     admin: {
       label: 'Admin Console',
-      badge: 'bg-blue-100 text-blue-900 border-blue-300 font-bold',
-      icon: <ShieldCheck className="w-3.5 h-3.5 text-blue-600" />,
     },
   };
 
-  const currentRoleMeta = roleLabels[role] || roleLabels.patient;
-
   return (
-    <header className="sticky top-0 z-40 bg-surface/95 backdrop-blur-md border-b border-borderLight h-16 flex items-center px-4 sm:px-6 lg:px-8 justify-between select-none shadow-xs w-full transition-colors flex-shrink-0">
+    <header className="sticky top-0 z-40 bg-surface/95 backdrop-blur-md border-b border-borderLight h-[68px] sm:h-[76px] lg:h-[88px] xl:h-[92px] flex items-center px-4 sm:px-6 lg:px-8 justify-between select-none shadow-xs w-full transition-colors flex-shrink-0">
       {/* Left: Mobile hamburger & Official Brand Logo */}
       <div className="flex items-center gap-3 sm:gap-4">
         <button
           onClick={onToggleSidebar}
-          className="p-2 -ml-2 rounded-xl text-textSecondary hover:text-navy hover:bg-slate-100 lg:hidden focus:outline-none focus:ring-2 focus:ring-primary/20"
+          className="p-2 -ml-2 rounded-xl text-textSecondary hover:text-navy hover:bg-slate-100 lg:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           aria-label="Toggle navigation menu"
         >
-          <Menu className="w-5 h-5" />
+          <Menu className="w-5 h-5" aria-hidden="true" />
         </button>
 
         <BrandLogo
-          size="sm"
+          size="navbar"
           showSubtitle={false}
           linkTo={role === 'patient' ? '/patient/dashboard' : `/${role}/dashboard`}
         />
-
-        {/* Current Active Role Badge / Identification */}
-        {role === 'admin' ? (
-          <div className="hidden sm:flex flex-col border-l border-slate-200 pl-3">
-            <div className="flex items-center gap-2">
-              <span className="font-extrabold text-navy text-xs sm:text-sm tracking-tight">Admin Console</span>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200 flex items-center gap-1">
-                <ShieldCheck className="w-3 h-3 text-blue-600" />
-                Clearance Level 5
-              </span>
-            </div>
-            <span className="text-[10px] text-textSecondary font-medium hidden md:inline truncate max-w-xs">
-              National Health Grid Governance & Telemetry
-            </span>
-          </div>
-        ) : (
-          <div className="hidden sm:flex items-center gap-2 border-l border-slate-200 pl-3">
-            <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${currentRoleMeta.badge}`}>
-              {currentRoleMeta.icon}
-              <span>{currentRoleMeta.label}</span>
-            </span>
-          </div>
-        )}
       </div>
 
       {/* Right Actions: Role Quick Pills, Notifications, User Profile */}
@@ -156,14 +122,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onToggleSidebar }) => {
           <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-medium text-amber-800">
             <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
             <span>NABL Diagnostic Hub: <strong className="font-bold">Ready</strong></span>
-          </div>
-        )}
-
-        {/* Admin: Quick Telemetry Pill */}
-        {role === 'admin' && (
-          <div className="hidden xl:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Grid Status: <strong className="text-emerald-700 font-bold">Operational</strong></span>
           </div>
         )}
 

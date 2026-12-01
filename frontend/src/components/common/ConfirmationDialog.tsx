@@ -28,14 +28,14 @@ export const ConfirmationDialog: React.FC<ConfirmationDialogProps> = ({
 }) => {
   return (
     <Modal isOpen={isOpen} onClose={onClose} maxWidth="sm" showCloseButton={false}>
-      <div className="text-center pt-2 pb-1">
+      <div className="text-center pt-2 pb-1" role="alertdialog" aria-labelledby="dialog-title" aria-describedby="dialog-msg">
         <div className={`mx-auto w-12 h-12 rounded-2xl flex items-center justify-center mb-3.5 ${
           variant === 'danger' ? 'bg-rose-100 text-danger' : 'bg-amber-100 text-warning'
         }`}>
-          <AlertCircle className="w-6 h-6" />
+          <AlertCircle className="w-6 h-6" aria-hidden="true" />
         </div>
-        <h3 className="text-base sm:text-lg font-bold text-navy">{title}</h3>
-        <p className="mt-1.5 text-xs sm:text-sm text-textSecondary">{message}</p>
+        <h3 id="dialog-title" className="text-base sm:text-lg font-bold text-navy">{title}</h3>
+        <p id="dialog-msg" className="mt-1.5 text-xs sm:text-sm text-textSecondary">{message}</p>
 
         <div className="mt-6 flex items-center justify-center gap-3">
           <Button variant="outline" size="sm" onClick={onClose} disabled={isLoading} className="flex-1">
