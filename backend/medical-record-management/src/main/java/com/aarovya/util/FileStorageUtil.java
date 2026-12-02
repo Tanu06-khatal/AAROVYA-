@@ -1,4 +1,3 @@
-
 package com.aarovya.util;
 
 import java.io.IOException;
@@ -16,116 +15,151 @@ import com.aarovya.exception.ResourceNotFoundException;
 @Component
 public class FileStorageUtil {
 
-	private final Path storageLocation;
+    private final Path storageLocation;
 
-	public FileStorageUtil(Path fileStorageLocation) {
-		this.storageLocation = fileStorageLocation;
+    public FileStorageUtil(Path fileStorageLocation) {
+        this.storageLocation = fileStorageLocation;
 
-		try {
-			Files.createDirectories(this.storageLocation);
-		} catch (IOException e) {
-			throw new RuntimeException("Could not create storage directory", e);
-		}
-	}
+        try {
+            Files.createDirectories(this.storageLocation);
+        } catch (IOException e) {
+            throw new RuntimeException(
+                    "Could not create storage directory", e);
+        }
+    }
 
-	private void validateFileContent(MultipartFile file, String extension) {
+    public String storeFile(MultipartFile file) {
 
-		try (InputStream inputStream = file.getInputStream()) {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("File is empty");
+        }
 
-			byte[] header = inputStream.readNBytes(8);
+        String originalFileName = Path.of(
+                file.getOriginalFilename() == null
+                        ? "document"
+                        : file.getOriginalFilename())
+                .getFileName().toString();
 
-			boolean valid = false;
+        String extension = "";
 
-			if (extension.equals(".pdf")) {
+        int dotIndex = originalFileName.lastIndexOf('.');
 
-				valid = header.length >= 5 && header[0] == 0x25 && header[1] == 0x50 && header[2] == 0x44
-						&& header[3] == 0x46 && header[4] == 0x2D;
+        if (dotIndex >= 0) {
+            extension = originalFileName.substring(dotIndex)
+                    .toLowerCase(Locale.ROOT);
+        }
 
-			} else if (extension.equals(".jpg") || extension.equals(".jpeg")) {
+        if (!extension.equals(".pdf")
+                && !extension.equals(".jpg")
+                && !extension.equals(".jpeg")
+                && !extension.equals(".png")) {
 
-				valid = header.length >= 3 && header[0] == (byte) 0xFF && header[1] == (byte) 0xD8
-						&& header[2] == (byte) 0xFF;
+            throw new IllegalArgumentException(
+                    "Unsupported file extension");
+        }
 
-			} else if (extension.equals(".png")) {
+        validateFileContent(file, extension);
 
-				valid = header.length >= 8 && header[0] == (byte) 0x89 && header[1] == 0x50 && header[2] == 0x4E
-						&& header[3] == 0x47 && header[4] == 0x0D && header[5] == 0x0A && header[6] == 0x1A
-						&& header[7] == 0x0A;
-			}
+        String storedFileName = UUID.randomUUID() + extension;
 
-			if (!valid) {
-				throw new IllegalArgumentException("File content does not match its extension");
-			}
+        Path targetPath = storageLocation
+                .resolve(storedFileName).normalize();
 
-		} catch (IOException e) {
-			throw new RuntimeException("Could not validate file content", e);
-		}
-	}
+        if (!targetPath.startsWith(storageLocation)) {
+            throw new IllegalArgumentException("Invalid file path");
+        }
 
-	public String storeFile(MultipartFile file) {
+        try (InputStream inputStream = file.getInputStream()) {
 
-		if (file == null || file.isEmpty()) {
-			throw new IllegalArgumentException("File is empty");
-		}
+            Files.copy(inputStream, targetPath);
 
-		String originalFileName = Path.of(file.getOriginalFilename() == null ? "document" : file.getOriginalFilename())
-				.getFileName().toString();
+            return targetPath.toString();
 
-		String extension = "";
+        } catch (IOException e) {
+            throw new RuntimeException("Could not store file", e);
+        }
+    }
 
-		int dotIndex = originalFileName.lastIndexOf('.');
+    private void validateFileContent(
+            MultipartFile file, String extension) {
 
-		if (dotIndex >= 0) {
-			if (!extension.equals(".pdf") && !extension.equals(".jpg") && !extension.equals(".jpeg")
-					&& !extension.equals(".png")) {
+        try (InputStream inputStream = file.getInputStream()) {
 
-				throw new IllegalArgumentException("Unsupported file extension");
-			}
-			extension = originalFileName.substring(dotIndex).toLowerCase(Locale.ROOT);
-		}
+            byte[] header = inputStream.readNBytes(8);
 
-		validateFileContent(file, extension);
+            boolean valid = false;
 
-		String storedFileName = UUID.randomUUID() + extension;
-		Path targetPath = storageLocation.resolve(storedFileName).normalize();
+            if (extension.equals(".pdf")) {
 
-		if (!targetPath.startsWith(storageLocation)) {
-			throw new IllegalArgumentException("Invalid file path");
-		}
+                valid = header.length >= 5
+                        && header[0] == 0x25
+                        && header[1] == 0x50
+                        && header[2] == 0x44
+                        && header[3] == 0x46
+                        && header[4] == 0x2D;
 
-		try (InputStream inputStream = file.getInputStream()) {
+            } else if (extension.equals(".jpg")
+                    || extension.equals(".jpeg")) {
 
-			Files.copy(inputStream, targetPath);
-			return targetPath.toString();
+                valid = header.length >= 3
+                        && header[0] == (byte) 0xFF
+                        && header[1] == (byte) 0xD8
+                        && header[2] == (byte) 0xFF;
 
-		} catch (IOException e) {
-			throw new RuntimeException("Could not store file", e);
-		}
-	}
+            } else if (extension.equals(".png")) {
 
-	public byte[] loadFile(String storagePath) {
+                valid = header.length >= 8
+                        && header[0] == (byte) 0x89
+                        && header[1] == 0x50
+                        && header[2] == 0x4E
+                        && header[3] == 0x47
+                        && header[4] == 0x0D
+                        && header[5] == 0x0A
+                        && header[6] == 0x1A
+                        && header[7] == 0x0A;
+            }
 
-		try {
-			Path filePath = Path.of(storagePath).toAbsolutePath().normalize();
+            if (!valid) {
+                throw new IllegalArgumentException(
+                        "File content does not match its extension");
+            }
 
-			if (!filePath.startsWith(storageLocation)) {
-				throw new IllegalArgumentException("Invalid file path");
-			}
+        } catch (IOException e) {
+            throw new RuntimeException(
+                    "Could not validate file content", e);
+        }
+    }
 
-			if (!Files.isRegularFile(filePath)) {
-				throw new ResourceNotFoundException("File not found");
-			}
+    public byte[] loadFile(String storagePath) {
 
-			Path realPath = filePath.toRealPath();
+        try {
+            Path filePath = Path.of(storagePath)
+                    .toAbsolutePath().normalize();
 
-			if (!realPath.startsWith(storageLocation.toRealPath())) {
-				throw new IllegalArgumentException("Invalid file path");
-			}
+            if (!filePath.startsWith(storageLocation)) {
+                throw new IllegalArgumentException(
+                        "Invalid file path");
+            }
 
-			return Files.readAllBytes(realPath);
+            if (!Files.isRegularFile(filePath)) {
+                throw new ResourceNotFoundException(
+                        "File not found");
+            }
 
-		} catch (IOException e) {
-			throw new RuntimeException("Could not read file", e);
-		}
-	}
+            Path realPath = filePath.toRealPath();
+
+            if (!realPath.startsWith(
+                    storageLocation.toRealPath())) {
+
+                throw new IllegalArgumentException(
+                        "Invalid file path");
+            }
+
+            return Files.readAllBytes(realPath);
+
+        } catch (IOException e) {
+            throw new RuntimeException(
+                    "Could not read file", e);
+        }
+    }
 }
