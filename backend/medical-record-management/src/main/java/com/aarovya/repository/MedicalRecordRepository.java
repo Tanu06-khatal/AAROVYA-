@@ -2,11 +2,11 @@ package com.aarovya.repository;
 
 import java.util.List;
 import java.util.Optional;
-
+import org.springframework.stereotype.Repository;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.aarovya.entities.MedicalRecord;
-
+@Repository
 public interface MedicalRecordRepository
         extends JpaRepository<MedicalRecord, Long> {
 
@@ -21,4 +21,7 @@ public interface MedicalRecordRepository
 
     Optional<MedicalRecord> findByMedicalRecordIdAndStatusNot(
             Long recordId, String status);
+    Optional<MedicalRecord>
+    findByMedicalRecordIdAndPatientProfile_PatientProfileIdAndStatusNot(
+        Long recordId, Long patientId, String status);
 }

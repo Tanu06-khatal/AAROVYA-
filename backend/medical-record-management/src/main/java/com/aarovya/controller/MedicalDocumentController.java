@@ -1,60 +1,68 @@
 
 package com.aarovya.controller;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import lombok.RequiredArgsConstructor;
-
+import com.aarovya.dto.response.DocumentDownloadResponse;
 import com.aarovya.dto.response.MedicalDocumentResponse;
 import com.aarovya.service.MedicalDocumentService;
 
 @RestController
 @RequestMapping("/api/medical-documents")
-@RequiredArgsConstructor
+
 public class MedicalDocumentController {
 
-    private final MedicalDocumentService documentService;
+	public MedicalDocumentController(MedicalDocumentService documentService) {
+		super();
+		this.documentService = documentService;
+	}
 
-    @PostMapping(
-        value = "/upload/{recordId}",
-        consumes = MediaType.MULTIPART_FORM_DATA_VALUE
-    )
-    public ResponseEntity<MedicalDocumentResponse> uploadDocument(
-            @PathVariable Long recordId,
-            @RequestParam("file") MultipartFile file) {
+	private final MedicalDocumentService documentService;
 
-        return ResponseEntity.ok(
-                documentService.uploadDocument(recordId, file));
-    }
+	@PostMapping(value = "/upload/{recordId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	public ResponseEntity<MedicalDocumentResponse> uploadDocument(@PathVariable Long recordId,
+			@RequestParam("file") MultipartFile file) {
 
-    @GetMapping("/record/{recordId}")
-    public ResponseEntity<List<MedicalDocumentResponse>> getDocuments(
-            @PathVariable Long recordId) {
+		return ResponseEntity.status(HttpStatus.CREATED).body(documentService.uploadDocument(recordId, file));
+	}
 
-        return ResponseEntity.ok(
-                documentService.getDocumentsByRecordId(recordId));
-    }
+	@GetMapping("/record/{recordId}")
+	public ResponseEntity<List<MedicalDocumentResponse>> getDocuments(@PathVariable Long recordId) {
 
-    @GetMapping("/{documentId}/download")
-    public ResponseEntity<ByteArrayResource> downloadDocument(
-            @PathVariable Long documentId) {
+		return ResponseEntity.ok(documentService.getDocumentsByRecordId(recordId));
+	}
 
-        byte[] data = documentService.downloadDocument(documentId);
+	@GetMapping("/{documentId}/download")
+	public ResponseEntity<ByteArrayResource> downloadDocument(@PathVariable Long documentId) {
 
-        ByteArrayResource resource = new ByteArrayResource(data);
+		DocumentDownloadResponse response = documentService.downloadDocument(documentId);
 
-        return ResponseEntity.ok()
-                .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .header(HttpHeaders.CONTENT_DISPOSITION,
-                        "attachment; filename=\"document-" + documentId + "\"")
-                .contentLength(data.length)
-                .body(resource);
-    }
+		ByteArrayResource resource = new ByteArrayResource(response.getData());
+
+		String fileName = response.getFileName().replace("/", "_").replace("\\", "_").replace("\r", "_").replace("\n",
+				"_");
+
+		ContentDisposition disposition = ContentDisposition.attachment().filename(fileName, StandardCharsets.UTF_8)
+				.build();
+
+		return ResponseEntity.ok().contentType(MediaType.parseMediaType(response.getContentType()))
+				.header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString()).cacheControl(CacheControl.noStore())
+				.contentLength(response.getData().length).body(resource);
+	}
 }

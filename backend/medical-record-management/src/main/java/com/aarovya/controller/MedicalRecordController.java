@@ -9,7 +9,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import lombok.RequiredArgsConstructor;
+
 
 import com.aarovya.dto.request.CreateMedicalRecordRequest;
 import com.aarovya.dto.request.UpdateMedicalRecordRequest;
@@ -19,10 +19,15 @@ import com.aarovya.service.MedicalRecordService;
 
 @RestController
 @RequestMapping("/api/medical-records")
-@RequiredArgsConstructor
+
 public class MedicalRecordController {
 
-    private final MedicalRecordService medicalRecordService;
+    public MedicalRecordController(MedicalRecordService medicalRecordService) {
+		super();
+		this.medicalRecordService = medicalRecordService;
+	}
+
+	private final MedicalRecordService medicalRecordService;
 
     // Create a medical record
     @PostMapping

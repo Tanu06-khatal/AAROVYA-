@@ -3,12 +3,11 @@ package com.aarovya.service.impl;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import lombok.RequiredArgsConstructor;
 
 import com.aarovya.dto.request.RecordVerificationRequest;
 import com.aarovya.dto.response.RecordVerificationResponse;
@@ -20,78 +19,68 @@ import com.aarovya.repository.RecordVerificationRepository;
 import com.aarovya.service.RecordVerificationService;
 
 @Service
-@RequiredArgsConstructor
+
 @Transactional
-public class RecordVerificationServiceImpl
-        implements RecordVerificationService {
+public class RecordVerificationServiceImpl implements RecordVerificationService {
 
-    private final RecordVerificationRepository verificationRepository;
-    private final MedicalRecordRepository recordRepository;
+	public RecordVerificationServiceImpl(RecordVerificationRepository verificationRepository,
+			MedicalRecordRepository recordRepository) {
+		super();
+		this.verificationRepository = verificationRepository;
+		this.recordRepository = recordRepository;
+	}
 
-    private static final Set<String> ALLOWED_STATUSES =
-            Set.of("VERIFIED", "REJECTED");
+	private final RecordVerificationRepository verificationRepository;
+	private final MedicalRecordRepository recordRepository;
 
-    @Override
-    public RecordVerificationResponse verifyMedicalRecord(
-            Long recordId, RecordVerificationRequest request) {
+	private static final Set<String> ALLOWED_STATUSES = Set.of("VERIFIED", "REJECTED");
 
-        MedicalRecord record = recordRepository
-                .findByMedicalRecordIdAndStatusNot(recordId, "DELETED")
-                .orElseThrow(() ->
-                        new ResourceNotFoundException("Medical record not found"));
+	@Override
+	public RecordVerificationResponse verifyMedicalRecord(Long recordId, RecordVerificationRequest request) {
 
-        String status = request.getVerificationStatus()
-                .trim().toUpperCase();
+		MedicalRecord record = recordRepository.findByMedicalRecordIdAndStatusNot(recordId, "DELETED")
+				.orElseThrow(() -> new ResourceNotFoundException("Medical record not found"));
 
-        if (!ALLOWED_STATUSES.contains(status)) {
-            throw new IllegalArgumentException(
-                    "Status must be VERIFIED or REJECTED");
-        }
+		String status = request.getVerificationStatus().trim().toUpperCase(Locale.ROOT);
 
-        RecordVerification verification = new RecordVerification();
-        verification.setVerificationStatus(status);
-        verification.setVerifiedByRole(
-                request.getVerifiedByRole().trim().toUpperCase());
-        verification.setVerifiedByUserId(request.getVerifiedByUserId());
-        verification.setRemarks(request.getRemarks());
-        verification.setMedicalRecord(record);
-        verification.setVerifiedAt(LocalDateTime.now());
+		if (!ALLOWED_STATUSES.contains(status)) {
+			throw new IllegalArgumentException("Status must be VERIFIED or REJECTED");
+		}
 
-        return toResponse(verificationRepository.save(verification));
-    }
+		RecordVerification verification = new RecordVerification();
+		verification.setVerificationStatus(status);
+		verification.setVerifiedByRole(request.getVerifiedByRole().trim().toUpperCase());
+		verification.setVerifiedByUserId(request.getVerifiedByUserId());
+		verification.setRemarks(request.getRemarks());
+		verification.setMedicalRecord(record);
+		verification.setVerifiedAt(LocalDateTime.now());
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<RecordVerificationResponse> getVerificationsByRecordId(
-            Long recordId) {
+		return toResponse(verificationRepository.save(verification));
+	}
 
-        if (!recordRepository.existsById(recordId)) {
-            throw new ResourceNotFoundException("Medical record not found");
-        }
+	@Override
+	@Transactional(readOnly = true)
+	public List<RecordVerificationResponse> getVerificationsByRecordId(Long recordId) {
 
-        return verificationRepository
-                .findByMedicalRecord_MedicalRecordId(recordId)
-                .stream()
-                .map(this::toResponse)
-                .toList();
-    }
+		recordRepository.findByMedicalRecordIdAndStatusNot(recordId, "DELETED")
+				.orElseThrow(() -> new ResourceNotFoundException("Medical record not found"));
 
-    private RecordVerificationResponse toResponse(
-            RecordVerification verification) {
+		return verificationRepository.findByMedicalRecord_MedicalRecordIdOrderByVerificationIdDesc(recordId).stream()
+				.map(this::toResponse).toList();
+	}
 
-        RecordVerificationResponse response =
-                new RecordVerificationResponse();
+	private RecordVerificationResponse toResponse(RecordVerification verification) {
 
-        response.setVerificationId(verification.getVerificationId());
-        response.setVerificationStatus(
-                verification.getVerificationStatus());
-        response.setVerifiedByRole(verification.getVerifiedByRole());
-        response.setVerifiedByUserId(verification.getVerifiedByUserId());
-        response.setRemarks(verification.getRemarks());
-        response.setMedicalRecordId(
-                verification.getMedicalRecord().getMedicalRecordId());
-        response.setVerifiedAt(verification.getVerifiedAt());
+		RecordVerificationResponse response = new RecordVerificationResponse();
 
-        return response;
-    }
+		response.setVerificationId(verification.getVerificationId());
+		response.setVerificationStatus(verification.getVerificationStatus());
+		response.setVerifiedByRole(verification.getVerifiedByRole());
+		response.setVerifiedByUserId(verification.getVerifiedByUserId());
+		response.setRemarks(verification.getRemarks());
+		response.setMedicalRecordId(verification.getMedicalRecord().getMedicalRecordId());
+		response.setVerifiedAt(verification.getVerifiedAt());
+
+		return response;
+	}
 }

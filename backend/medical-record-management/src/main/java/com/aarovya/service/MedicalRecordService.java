@@ -8,18 +8,15 @@ import com.aarovya.dto.response.MedicalRecordResponse;
 
 public interface MedicalRecordService {
 
-    MedicalRecordResponse createMedicalRecord(
-            CreateMedicalRecordRequest request);
+	MedicalRecordResponse createMedicalRecord(CreateMedicalRecordRequest request);
 
-    List<MedicalRecordResponse> getAllMedicalRecords();
+	List<MedicalRecordResponse> getAllMedicalRecords();
 
-    MedicalRecordResponse getMedicalRecordById(Long recordId);
+	MedicalRecordResponse getMedicalRecordById(Long recordId);
 
-    List<MedicalRecordResponse> getMedicalRecordsByPatientId(Long patientId);
+	List<MedicalRecordResponse> getMedicalRecordsByPatientId(Long patientId);
 
-    MedicalRecordResponse updateMedicalRecord(
-            Long recordId,
-            UpdateMedicalRecordRequest request);
+	MedicalRecordResponse updateMedicalRecord(Long recordId, UpdateMedicalRecordRequest request);
 
-    void deleteMedicalRecord(Long recordId);
+	void deleteMedicalRecord(Long recordId);
 }

@@ -10,11 +10,10 @@ import org.springframework.web.bind.annotation.RestController;
 import com.aarovya.entities.RecordCategory;
 import com.aarovya.repository.RecordCategoryRepository;
 
-import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/record-categories")
-@RequiredArgsConstructor
+
 public class RecordCategoryController {
 
     private final RecordCategoryRepository categoryRepository;
@@ -23,4 +22,9 @@ public class RecordCategoryController {
     public List<RecordCategory> getActiveCategories() {
         return categoryRepository.findByActiveTrue();
     }
+
+	public RecordCategoryController(RecordCategoryRepository categoryRepository) {
+		super();
+		this.categoryRepository = categoryRepository;
+	}
 }
