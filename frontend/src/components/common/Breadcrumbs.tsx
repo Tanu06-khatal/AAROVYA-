@@ -37,7 +37,7 @@ export const Breadcrumbs: React.FC<BreadcrumbsProps> = ({
 
           return (
             <li key={`${item.label}-${index}`} className="flex items-center space-x-1.5">
-              <ChevronRight className="w-3 h-3 text-slate-400 flex-shrink-0" aria-hidden="true" />
+              <ChevronRight className="w-3 h-3 text-textMuted flex-shrink-0" aria-hidden="true" />
               {isLast || !item.href ? (
                 <span
                   className="font-semibold text-navy truncate max-w-[180px] sm:max-w-xs"

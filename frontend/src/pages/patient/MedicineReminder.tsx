@@ -181,7 +181,7 @@ export const MedicineReminder: React.FC = () => {
       </div>
 
       {/* Primary Navigation Tabs */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-borderLight text-xs">
+      <div className="bg-surface border-[1.5px] border-borderLight rounded-2xl p-1.5 shadow-card flex items-center gap-1.5 overflow-x-auto hide-scrollbar text-xs sm:text-sm">
         {[
           { id: 'active', label: `Active Regimen (${activeMeds.length})`, icon: Pill },
           { id: 'history', label: `Medication History (${historyMeds.length})`, icon: History },
@@ -195,13 +195,13 @@ export const MedicineReminder: React.FC = () => {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id as any)}
-              className={`flex items-center gap-2 px-3.5 py-2.5 rounded-xl font-bold transition-all whitespace-nowrap ${
+              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl font-semibold border transition-all whitespace-nowrap ${
                 isActive
-                  ? 'bg-primary text-white shadow-xs'
-                  : 'bg-white text-textSecondary hover:text-navy hover:bg-slate-100'
+                  ? 'bg-primary text-white border-primary shadow-xs font-bold'
+                  : 'bg-surfaceElevated text-textPrimary border-borderLight/90 hover:bg-primary-50 hover:border-primary/40 hover:text-primary'
               }`}
             >
-              <Icon className="w-3.5 h-3.5" />
+              <Icon className={`w-4 h-4 ${isActive ? 'text-white' : 'text-primary'}`} />
               <span>{tab.label}</span>
             </button>
           );
@@ -209,15 +209,15 @@ export const MedicineReminder: React.FC = () => {
       </div>
 
       {/* Safety Notice regarding AI Prescriptions */}
-      <div className="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-navy flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-primary flex-shrink-0" />
+      <div className="p-4 rounded-2xl bg-sky-50/90 border-2 border-sky-200 border-l-4 border-l-sky-600 text-[13px] text-textPrimary flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <ShieldCheck className="w-5 h-5 text-sky-700 flex-shrink-0" />
           <span>
-            <strong>Clinical Safety Guarantee:</strong> All prescriptions are clinician-authorized. AI is strictly prohibited from prescribing or modifying pharmaceutical dosages.
+            <strong>Doctor-Authorized Prescriptions:</strong> All medicine schedules come from your doctor. Always check with your doctor before changing a dose.
           </span>
         </div>
-        <span className="text-[11px] font-semibold text-primary hidden md:inline">
-          Rule: Missing reports are never assumed as missed
+        <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-white border border-sky-200 text-sky-800 hidden md:inline flex-shrink-0">
+          Dose Tracking Active
         </span>
       </div>
 
@@ -229,27 +229,29 @@ export const MedicineReminder: React.FC = () => {
           {activeMeds.map((med) => (
             <div
               key={med.id}
-              className="bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-4"
+              className={`bg-white rounded-2xl border-2 border-borderLight border-l-4 ${
+                med.refillAlertActive ? 'border-l-amber-500' : 'border-l-emerald-600'
+              } p-6 shadow-card hover:shadow-elevated transition-all space-y-4`}
             >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-borderLight gap-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 border-b border-borderLight gap-3">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-11 h-11 rounded-2xl bg-sky-100 text-primary flex items-center justify-center font-bold flex-shrink-0">
+                  <div className="w-12 h-12 rounded-2xl bg-sky-50 border-2 border-sky-200 text-sky-700 flex items-center justify-center font-bold flex-shrink-0">
                     <Pill className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
-                      <h4 className="font-extrabold text-navy text-base">{med.name}</h4>
-                      <span className="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-800">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h4 className="font-bold text-textPrimary text-base">{med.name}</h4>
+                      <span className="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800">
                         {med.strength}
                       </span>
                       {med.refillAlertActive && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-danger border border-rose-200">
+                        <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-300">
                           Low Stock: Refill Soon
                         </span>
                       )}
                     </div>
-                    <p className="text-xs text-textSecondary mt-0.5">
-                      Generic: <strong>{med.genericName}</strong> • Prescribed by {med.prescribingDoctor} ({med.prescribingHospital})
+                    <p className="text-[13px] text-textSecondary mt-0.5">
+                      Generic: <strong className="text-textPrimary">{med.genericName}</strong> • Prescribed by {med.prescribingDoctor} ({med.prescribingHospital})
                     </p>
                   </div>
                 </div>
@@ -258,18 +260,18 @@ export const MedicineReminder: React.FC = () => {
                   <Button
                     variant="outline"
                     size="sm"
-                    leftIcon={<BookOpen className="w-3.5 h-3.5" />}
+                    leftIcon={<BookOpen className="w-3.5 h-3.5 text-sky-700" />}
                     onClick={() => setEducationMed(med)}
-                    className="text-xs"
+                    className="text-xs bg-sky-50 border-sky-200 text-sky-900 hover:bg-sky-100 font-semibold"
                   >
                     Drug Info
                   </Button>
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
-                    leftIcon={<AlertCircle className="w-3.5 h-3.5 text-amber-600" />}
+                    leftIcon={<AlertCircle className="w-3.5 h-3.5 text-amber-700" />}
                     onClick={() => setConcernMed(med)}
-                    className="text-xs text-amber-800 hover:bg-amber-50"
+                    className="text-xs bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100 font-semibold"
                   >
                     Log Concern
                   </Button>
@@ -277,21 +279,33 @@ export const MedicineReminder: React.FC = () => {
               </div>
 
               {/* Schedules & Dose Reporting Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                {med.schedules.map((sch, idx) => (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                {med.schedules.map((sch, idx) => {
+                  const isNight = sch.slotName.toLowerCase().includes('night') || sch.slotName.toLowerCase().includes('evening');
+                  return (
                   <div
                     key={idx}
-                    className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col justify-between space-y-3"
+                    className={`p-4 rounded-2xl border-2 border-l-4 flex flex-col justify-between space-y-3 ${
+                      isNight
+                        ? 'bg-indigo-50/45 border-indigo-200 border-l-indigo-600'
+                        : 'bg-amber-50/45 border-amber-200 border-l-amber-500'
+                    }`}
                   >
                     <div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-navy">{sch.slotName} Dose</span>
-                        <span className="text-xs font-extrabold text-primary flex items-center gap-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-bold text-textPrimary">{sch.slotName} Dose</span>
+                        <span
+                          className={`text-xs font-bold px-2.5 py-0.5 rounded-full border flex items-center gap-1 ${
+                            isNight
+                              ? 'bg-white border-indigo-200 text-indigo-800'
+                              : 'bg-white border-amber-200 text-amber-800'
+                          }`}
+                        >
                           <Clock className="w-3.5 h-3.5" /> {sch.time}
                         </span>
                       </div>
-                      <p className="text-[11px] text-textSecondary mt-1 capitalize">
-                        Instructions: <strong>{sch.mealRelation.replace('_', ' ')}</strong>
+                      <p className="text-xs text-textSecondary mt-1.5 capitalize">
+                        Instructions: <strong className="text-textPrimary">{sch.mealRelation.replace('_', ' ')}</strong>
                       </p>
                     </div>
 
@@ -300,12 +314,13 @@ export const MedicineReminder: React.FC = () => {
                       size="sm"
                       fullWidth
                       onClick={() => handleOpenDoseReport(med, sch.time)}
-                      className="text-xs"
+                      className="text-xs font-bold"
                     >
                       Report Dose State
                     </Button>
                   </div>
-                ))}
+                  );
+                })}
               </div>
 
               {/* Recent Patient-Reported Logs for this medicine */}

@@ -126,15 +126,16 @@ export const HealthAnalytics: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 p-1 bg-slate-100 rounded-xl text-xs font-bold">
+          <div className="flex items-center gap-1.5 p-1.5 bg-surfaceElevated border border-borderLight rounded-xl text-xs font-bold">
             {(['systolic', 'bloodSugar', 'weight', 'heartRate'] as const).map((m) => (
               <button
                 key={m}
+                type="button"
                 onClick={() => setSelectedMetric(m)}
-                className={`px-3 py-1.5 rounded-lg transition-all capitalize ${
+                className={`px-3 py-1.5 rounded-lg border transition-all capitalize ${
                   selectedMetric === m
-                    ? 'bg-white text-primary shadow-xs'
-                    : 'text-textSecondary hover:text-navy'
+                    ? 'bg-primary text-white border-primary shadow-xs'
+                    : 'bg-surface text-textSecondary border-borderLight/70 hover:text-primary hover:bg-primary-50'
                 }`}
               >
                 {m === 'systolic' ? 'BP' : m === 'bloodSugar' ? 'Sugar' : m}

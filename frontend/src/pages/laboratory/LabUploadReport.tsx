@@ -182,16 +182,16 @@ export const LabUploadReport: React.FC = () => {
   return (
     <div className="space-y-6 w-full">
       <PageHeader
-        title="Diagnostic Result Entry, Validation & Publication"
-        subtitle="Qualified sign-off, Health Locker publication, report amendments, and mandatory critical value handling"
+        title="Result Entry & Upload"
+        subtitle="Enter assay results, attach supporting files, and queue for pathologist verification"
         showBack
         backTo="/laboratory/dashboard"
       />
 
       {/* Select Report to Validate */}
-      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-borderLight shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+      <div className="bg-surface p-4 sm:p-5 rounded-2xl border-2 border-primary/30 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-3">
-          <span className="font-bold text-navy uppercase tracking-wider text-[11px]">Select Active Workorder:</span>
+          <span className="font-bold text-navy uppercase tracking-wider text-sm font-semibold">Select Active Workorder:</span>
           <select
             value={selectedReportId}
             onChange={(e) => setSelectedReportId(e.target.value)}
@@ -249,24 +249,24 @@ export const LabUploadReport: React.FC = () => {
       )}
 
       {/* Main Validation Card */}
-      <div className="bg-white rounded-3xl border border-borderLight p-6 sm:p-8 shadow-card space-y-6">
+      <div className="bg-surface rounded-3xl border-2 border-borderLight p-6 sm:p-8 shadow-card space-y-6">
         {/* Patient and Sample Meta */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pb-4 border-b border-borderLight text-xs">
           <div>
-            <span className="text-[10px] text-textSecondary uppercase font-bold block">Patient Identity</span>
-            <span className="font-bold text-navy text-sm">{activeReport.patientName}</span>
+            <span className="text-xs text-textSecondary uppercase font-bold block">Patient Identity</span>
+            <span className="font-bold text-navy text-base">{activeReport.patientName}</span>
             <span className="text-textSecondary block font-mono text-[11px]">{activeReport.patientAbha}</span>
           </div>
 
           <div>
-            <span className="text-[10px] text-textSecondary uppercase font-bold block">Investigation & Department</span>
-            <span className="font-bold text-navy text-sm">{activeReport.testName}</span>
+            <span className="text-xs text-textSecondary uppercase font-bold block">Investigation & Department</span>
+            <span className="font-bold text-navy text-base">{activeReport.testName}</span>
             <span className="text-primary font-semibold block text-[11px]">{activeReport.category}</span>
           </div>
 
           <div>
-            <span className="text-[10px] text-textSecondary uppercase font-bold block">Referring Physician</span>
-            <span className="font-bold text-navy text-sm">{activeReport.referringDoctor}</span>
+            <span className="text-xs text-textSecondary uppercase font-bold block">Referring Physician</span>
+            <span className="font-bold text-navy text-base">{activeReport.referringDoctor}</span>
             <span className="text-textSecondary block text-[11px]">Testing Tech: {activeReport.technicianName}</span>
           </div>
         </div>
@@ -275,7 +275,7 @@ export const LabUploadReport: React.FC = () => {
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <div>
-              <h4 className="font-extrabold text-navy text-sm uppercase tracking-wider">
+              <h4 className="font-extrabold text-navy text-base uppercase tracking-wider">
                 Assay Results & Reference Ranges
               </h4>
               <p className="text-[11px] text-textSecondary">
@@ -302,14 +302,14 @@ export const LabUploadReport: React.FC = () => {
                 key={param.parameterId || idx}
                 className={`p-3.5 rounded-2xl border grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs items-center ${
                   param.status === 'critical'
-                    ? 'bg-rose-50/70 border-rose-300'
+                    ? 'bg-rose-50/70 border-rose-300 ring-1 ring-rose-300'
                     : param.status === 'high' || param.status === 'low'
                     ? 'bg-amber-50/50 border-amber-200'
-                    : 'bg-slate-50/50 border-slate-200'
+                    : 'bg-background border-slate-200'
                 }`}
               >
                 <div className="sm:col-span-4">
-                  <label className="text-[10px] font-bold text-navy block">Parameter Name</label>
+                  <label className="text-xs font-bold text-navy block">Parameter Name</label>
                   <input
                     type="text"
                     disabled={isPublished}
@@ -320,7 +320,7 @@ export const LabUploadReport: React.FC = () => {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="text-[10px] font-bold text-navy block">Observed Value</label>
+                  <label className="text-xs font-bold text-navy block">Observed Value</label>
                   <input
                     type="text"
                     disabled={isPublished}
@@ -331,7 +331,7 @@ export const LabUploadReport: React.FC = () => {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="text-[10px] font-bold text-navy block">Units</label>
+                  <label className="text-xs font-bold text-navy block">Units</label>
                   <input
                     type="text"
                     disabled={isPublished}
@@ -342,7 +342,7 @@ export const LabUploadReport: React.FC = () => {
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="text-[10px] font-bold text-navy block">Biological Reference</label>
+                  <label className="text-xs font-bold text-navy block">Biological Reference</label>
                   <input
                     type="text"
                     disabled={isPublished}

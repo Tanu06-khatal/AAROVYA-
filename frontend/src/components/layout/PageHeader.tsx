@@ -33,33 +33,38 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   };
 
   return (
-    <div className="flex flex-col gap-2.5 pb-5 mb-5 border-b border-borderLight w-full">
+    <section className="bg-gradient-to-r from-primary-50 via-white to-primary-100/55 rounded-2xl border-[1.5px] border-primary/30 border-l-4 border-l-primary px-5 py-4 shadow-card w-full mb-5">
       {breadcrumbs && breadcrumbs.length > 0 && (
-        <Breadcrumbs items={breadcrumbs} className="mb-1" />
+        <Breadcrumbs items={breadcrumbs} className="mb-2" />
       )}
 
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="flex items-start gap-3">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+        <div className="flex items-start gap-3 min-w-0">
           {showBack && (
             <button
+              type="button"
               onClick={handleBack}
-              className="p-2 -ml-2 rounded-xl text-textSecondary hover:text-navy hover:bg-slate-100 transition-colors flex-shrink-0 mt-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="p-2 -ml-1 rounded-xl text-primary hover:text-white !bg-white hover:!bg-primary border-[1.5px] border-primary/35 transition-colors flex-shrink-0 mt-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-2xs"
               aria-label="Go back"
             >
-              <ArrowLeft className="w-5 h-5" />
+              <ArrowLeft className="w-4 h-4" />
             </button>
           )}
-          <div>
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h1 className="text-2xl sm:text-[28px] font-extrabold text-navy tracking-tight leading-tight">{title}</h1>
-              {badge}
-            </div>
-            {subtitle && <p className="text-xs sm:text-sm text-textSecondary mt-1 leading-relaxed">{subtitle}</p>}
+          <div className="space-y-1 min-w-0">
+            {badge && <div className="flex items-center gap-2 flex-wrap">{badge}</div>}
+            <h1 className="type-main-title text-textPrimary tracking-tight">{title}</h1>
+            {subtitle && (
+              <p className="text-sm text-textSecondary leading-[1.5] max-w-3xl">
+                {subtitle}
+              </p>
+            )}
           </div>
         </div>
 
-        {action && <div className="flex items-center gap-2.5 self-start sm:self-auto">{action}</div>}
+        {action && (
+          <div className="flex flex-wrap items-center gap-2.5 flex-shrink-0">{action}</div>
+        )}
       </div>
-    </div>
+    </section>
   );
 };

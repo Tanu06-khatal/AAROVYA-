@@ -222,7 +222,7 @@ export const AdminSidebar: React.FC<{ onCloseMobile?: () => void; isDrawer?: boo
       <div className="p-3.5 border-t border-sidebar-border bg-black/15 text-[11px] text-slate-400 flex items-center justify-between flex-shrink-0">
         <div>
           <p className="font-semibold text-slate-200 text-xs">AAROVYA Health Grid</p>
-          <p className="text-[10px] text-slate-400">ABDM & HIPAA Level 5</p>
+          <p className="text-[10px] text-slate-400">Health Governance Platform</p>
         </div>
         <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" title="System Status: Nominal" />
       </div>

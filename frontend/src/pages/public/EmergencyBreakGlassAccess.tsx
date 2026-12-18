@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Button } from '../../components/common/Button';
-import { Badge } from '../../components/common/Badge';
 import { BrandLogo } from '../../components/common/BrandLogo';
+import { LanguageSelector } from '../../components/common/LanguageSelector';
 import {
   ShieldAlert,
   AlertTriangle,
@@ -97,69 +97,77 @@ export const EmergencyBreakGlassAccess: React.FC = () => {
   const secondsLeft = timeRemainingSeconds % 60;
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 flex flex-col justify-between p-4 sm:p-8">
+    <div className="min-h-screen bg-background text-textPrimary flex flex-col justify-between p-4 sm:p-8">
       {/* Top Banner */}
-      <div className="max-w-4xl w-full mx-auto flex items-center justify-between pb-6 border-b border-slate-800">
-        <BrandLogo size="md" linkTo="/" />
-        <div className="flex items-center gap-2">
-          <span className="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse" />
-          <span className="text-xs font-mono font-bold tracking-wider text-rose-400 uppercase">
-            ABDM Emergency Break-Glass Gateway
-          </span>
+      <div className="max-w-4xl w-full mx-auto flex flex-wrap items-center justify-between gap-4 pb-5 border-b-2 border-borderLight">
+        <BrandLogo size="lg" linkTo="/" />
+        <div className="flex items-center gap-3">
+          <LanguageSelector compact={true} />
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-rose-50 border border-rose-300">
+            <span className="w-2.5 h-2.5 rounded-full bg-rose-600 animate-pulse" />
+            <span className="text-xs font-bold tracking-wide text-rose-700 uppercase">
+              Emergency Responder Portal
+            </span>
+          </div>
         </div>
       </div>
 
-      <div className="max-w-4xl w-full mx-auto my-8">
+      <div className="max-w-4xl w-full mx-auto my-6">
         {/* ========================================================
-            VIEW 1: BREAK-GLASS VERIFICATION GATE
+            VIEW 1: EMERGENCY RESPONDER VERIFICATION GATE
         ======================================================== */}
         {viewState === 'break_glass_prompt' && (
-          <div className="bg-slate-800/90 border border-slate-700 rounded-3xl p-6 sm:p-10 shadow-2xl space-y-6">
-            <div className="flex items-center gap-4 border-b border-slate-700/80 pb-5">
-              <div className="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center flex-shrink-0 border border-rose-500/30">
+          <div className="bg-surface border-2 border-borderLight border-t-4 border-t-emergency rounded-2xl p-6 sm:p-8 shadow-elevated space-y-6">
+            <div className="flex items-start gap-4 border-b border-borderLight pb-5">
+              <div className="w-12 h-12 rounded-2xl bg-rose-50 text-emergency flex items-center justify-center flex-shrink-0 border border-rose-200">
                 <ShieldAlert className="w-6 h-6" />
               </div>
               <div>
-                <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-                  Emergency Trauma Break-Glass Authorization
+                <h1 className="text-xl sm:text-2xl font-extrabold text-textPrimary tracking-tight">
+                  Emergency Access Verification
                 </h1>
-                <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
-                  Possession of the QR code is NOT authorization. All access is cryptographically audited and logged in the citizen's permanent record.
+                <p className="text-sm text-textSecondary mt-1">
+                  Scanning the QR code requires responder verification before viewing emergency patient information. All access is recorded in the patient&apos;s audit log.
                 </p>
               </div>
             </div>
 
             {errorMessage && (
-              <div className="p-4 bg-rose-950/50 border border-rose-800 rounded-2xl text-rose-300 text-xs flex items-center gap-3">
-                <AlertCircle className="w-5 h-5 flex-shrink-0 text-rose-400" />
+              <div className="p-4 bg-rose-50 border border-rose-300 rounded-xl text-rose-800 text-sm flex items-center gap-3 font-medium">
+                <AlertCircle className="w-5 h-5 flex-shrink-0 text-emergency" />
                 <span>{errorMessage}</span>
               </div>
             )}
 
-            <form onSubmit={handleExecuteBreakGlass} className="space-y-5 text-xs">
-              <div className="p-3.5 bg-slate-900/60 rounded-2xl border border-slate-700 font-mono text-[11px] text-slate-300 flex items-center justify-between">
-                <span>Opaque Scanned Token: <strong className="text-rose-400">{urlToken}</strong></span>
-                <span className="text-emerald-400">Cryptographically Encrypted</span>
+            <form onSubmit={handleExecuteBreakGlass} className="space-y-5 text-sm">
+              <div className="p-3.5 bg-background rounded-xl border-2 border-borderLight font-mono text-xs text-textSecondary flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  Scanned Token: <strong className="text-emergency">{urlToken}</strong>
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-sans font-bold">
+                  Protected Session
+                </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="font-bold text-slate-300 block mb-1">Clinician / Paramedic Full Name</label>
+                  <label className="type-form-label block mb-1.5">Clinician / Paramedic Name</label>
                   <input
                     type="text"
                     required
                     value={clinicianName}
                     onChange={(e) => setClinicianName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-semibold focus:border-rose-500 transition-colors"
+                    placeholder="Enter responder full name"
+                    className="aarovya-input px-3.5 font-semibold"
                   />
                 </div>
 
                 <div>
-                  <label className="font-bold text-slate-300 block mb-1">Clinical Emergency Role</label>
+                  <label className="type-form-label block mb-1.5">Emergency Role</label>
                   <select
                     value={clinicianRole}
                     onChange={(e) => setClinicianRole(e.target.value as any)}
-                    className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-semibold focus:border-rose-500 transition-colors"
+                    className="aarovya-input px-3.5 font-semibold"
                   >
                     <option value="ER Physician">ER Physician</option>
                     <option value="Paramedic">Emergency Paramedic (EMS)</option>
@@ -171,90 +179,90 @@ export const EmergencyBreakGlassAccess: React.FC = () => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="font-bold text-slate-300 block mb-1">Medical Registration / Paramedic ID</label>
+                  <label className="type-form-label block mb-1.5">Medical Registration / Paramedic ID</label>
                   <input
                     type="text"
                     required
                     value={registrationNumber}
                     onChange={(e) => setRegistrationNumber(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono focus:border-rose-500 transition-colors"
+                    placeholder="Enter registration ID"
+                    className="aarovya-input px-3.5 font-mono"
                   />
                 </div>
 
                 <div>
-                  <label className="font-bold text-slate-300 block mb-1">Emergency Hospital / Facility / Unit</label>
+                  <label className="type-form-label block mb-1.5">Hospital / Ambulance Unit</label>
                   <input
                     type="text"
                     required
                     value={organizationName}
                     onChange={(e) => setOrganizationName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-semibold focus:border-rose-500 transition-colors"
+                    placeholder="Enter hospital or unit name"
+                    className="aarovya-input px-3.5 font-semibold"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="font-bold text-slate-300 block mb-1">
-                  Explicit Clinical Justification (Mandatory Clinical Reason)
+                <label className="type-form-label block mb-1.5">
+                  Reason for Emergency Access
                 </label>
                 <textarea
                   rows={3}
                   required
                   value={explicitJustification}
                   onChange={(e) => setExplicitJustification(e.target.value)}
-                  placeholder="Detail patient trauma status, emergency diagnosis, or immediate danger to life..."
-                  className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-medium focus:border-rose-500 transition-colors"
+                  placeholder="Describe the patient's emergency condition..."
+                  className="aarovya-input px-3.5 py-2.5"
                 />
               </div>
 
               <div>
-                <label className="font-bold text-slate-300 block mb-1 flex items-center justify-between">
-                  <span>Step-Up Break-Glass MFA Passcode</span>
-                  <span className="text-[10px] text-slate-400">Demo Code: <strong>749210</strong></span>
+                <label className="type-form-label mb-1.5 block">
+                  <span>Responder Verification Code</span>
                 </label>
                 <input
                   type="password"
                   required
                   value={mfaOtp}
                   onChange={(e) => setMfaOtp(e.target.value)}
-                  placeholder="Enter 6-digit MFA OTP..."
-                  className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono tracking-widest text-sm focus:border-rose-500 transition-colors"
+                  placeholder="Enter 6-digit verification code"
+                  className="aarovya-input px-3.5 font-mono tracking-widest"
                 />
               </div>
 
-              {/* Legal Break-Glass Attestation */}
-              <div className="p-4 bg-rose-950/30 border border-rose-900/60 rounded-2xl space-y-2">
+              {/* Legal Emergency Attestation */}
+              <div className="p-4 bg-rose-50/70 border-2 border-rose-200 rounded-xl space-y-2">
                 <label className="flex items-start gap-3 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={legalAttestation}
                     onChange={(e) => setLegalAttestation(e.target.checked)}
-                    className="mt-1 rounded text-rose-500"
+                    className="mt-1 rounded text-emergency h-4 w-4 cursor-pointer"
                   />
-                  <span className="text-[11px] text-slate-300 leading-relaxed font-medium">
-                    I solemnly attest under the National ABDM Data Governance Framework that this emergency access is strictly required to preserve human life or mitigate imminent acute bodily trauma. I understand that improper or unauthorized access is a statutory criminal offense subject to legal prosecution.
+                  <span className="text-xs text-textPrimary leading-relaxed font-medium">
+                    I confirm that emergency access is strictly required to treat this patient and protect life. Improper or unauthorized access is recorded and subject to review.
                   </span>
                 </label>
               </div>
 
-              <div className="pt-2 flex items-center justify-between">
+              <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant="outline"
                   onClick={() => navigate('/')}
-                  className="text-slate-400 hover:text-white"
                 >
                   Cancel
                 </Button>
 
                 <Button
                   type="submit"
-                  variant="primary"
+                  variant="danger"
                   size="lg"
-                  className="bg-rose-600 hover:bg-rose-700 text-white font-extrabold border-0 shadow-lg shadow-rose-900/40"
+                  className="font-bold"
                   leftIcon={<KeyRound className="w-4 h-4" />}
                 >
-                  Authorize Break-Glass Emergency Access
+                  Verify &amp; View Emergency Profile
                 </Button>
               </div>
             </form>
@@ -262,106 +270,101 @@ export const EmergencyBreakGlassAccess: React.FC = () => {
         )}
 
         {/* ========================================================
-            VIEW 2: ACCESS GRANTED — MINIMUM-NECESSARY EMERGENCY DATASET
+            VIEW 2: ACCESS GRANTED — EMERGENCY DATASET
         ======================================================== */}
         {viewState === 'granted' && session && disclosedProfile && (
           <div className="space-y-6">
-            {/* Countdown and Emergency Session Banner */}
-            <div className="p-5 bg-rose-600 text-white rounded-3xl shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="p-5 bg-emergency text-white rounded-2xl shadow-elevated flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center font-bold">
+                <div className="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center font-bold">
                   <Clock className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="font-black text-lg">Emergency Break-Glass Session Active</h3>
+                  <h3 className="font-bold text-lg">Emergency Session Active</h3>
                   <p className="text-xs text-rose-100">
-                    Clinician: <strong>{session.clinicianName}</strong> ({session.registrationNumber}) • Read-Only
+                    Responder: <strong>{session.clinicianName}</strong> ({session.registrationNumber}) · Read-Only
                   </p>
                 </div>
               </div>
 
-              <div className="text-right bg-white/10 px-4 py-2 rounded-2xl border border-white/20 self-start sm:self-auto">
-                <span className="text-[10px] uppercase font-bold text-rose-200 block">Session Auto-Expiry</span>
+              <div className="text-right bg-white/15 px-4 py-2 rounded-xl border border-white/25 self-start sm:self-auto">
+                <span className="text-[11px] uppercase font-bold text-rose-100 block">Session Auto-Expiry</span>
                 <span className="font-mono text-xl font-extrabold">
                   {minutesLeft}:{secondsLeft < 10 ? `0${secondsLeft}` : secondsLeft}
                 </span>
               </div>
             </div>
 
-            {/* Minimum-Necessary Disclosed Clinical Snapshot */}
-            <div className="bg-slate-800 border border-slate-700 rounded-3xl p-6 sm:p-8 space-y-6">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-700">
+            <div className="bg-surface border-2 border-borderLight rounded-2xl p-6 sm:p-8 space-y-6 shadow-card">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-borderLight">
                 <div>
-                  <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
-                    Disclosed Emergency Profile
+                  <h4 className="text-xs font-bold text-textSecondary uppercase tracking-wider">
+                    Emergency Patient Profile
                   </h4>
-                  <h2 className="text-xl font-black text-white mt-0.5">{session.patientNameMasked}</h2>
+                  <h2 className="text-xl font-bold text-textPrimary mt-0.5">{session.patientNameMasked}</h2>
                 </div>
-                <span className="text-[11px] font-mono text-slate-400 bg-slate-900 px-3 py-1 rounded-xl border border-slate-700">
+                <span className="text-xs font-mono text-textSecondary bg-background px-3 py-1.5 rounded-lg border border-borderLight">
                   Audit ID: {session.sessionId}
                 </span>
               </div>
 
-              {/* Vitals Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-4 bg-slate-900 rounded-2xl border border-slate-700 text-center space-y-1">
-                  <span className="text-[10px] font-bold text-rose-400 uppercase tracking-wider block">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                <div className="p-4 bg-rose-50/70 rounded-xl border-2 border-rose-200 border-t-4 border-t-rose-600 text-center space-y-1">
+                  <span className="text-xs font-bold text-rose-800 uppercase tracking-wider block">
                     Blood Group
                   </span>
-                  <span className="text-2xl font-black text-white block">{disclosedProfile.bloodGroup}</span>
-                  <span className="text-[10px] text-slate-400">Universal Compatible</span>
+                  <span className="text-2xl font-extrabold text-emergency block">{disclosedProfile.bloodGroup}</span>
+                  <span className="text-xs text-rose-700">Donor Compatible</span>
                 </div>
 
-                <div className="p-4 bg-slate-900 rounded-2xl border border-slate-700 text-center space-y-1">
-                  <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wider block">
-                    Severe Allergies
+                <div className="p-4 bg-amber-50/70 rounded-xl border-2 border-amber-200 border-t-4 border-t-amber-500 text-center space-y-1">
+                  <span className="text-xs font-bold text-amber-800 uppercase tracking-wider block">
+                    Allergies
                   </span>
-                  <span className="text-xs font-bold text-amber-300 block">
+                  <span className="text-sm font-bold text-amber-950 block">
                     {Array.isArray(disclosedProfile.allergies) ? disclosedProfile.allergies.join(', ') : disclosedProfile.allergies}
                   </span>
-                  <span className="text-[10px] text-slate-400">Anaphylaxis Precaution</span>
+                  <span className="text-xs text-amber-700">Allergy Alert</span>
                 </div>
 
-                <div className="p-4 bg-slate-900 rounded-2xl border border-slate-700 text-center space-y-1">
-                  <span className="text-[10px] font-bold text-sky-400 uppercase tracking-wider block">
-                    Chronic Conditions
+                <div className="p-4 bg-sky-50/70 rounded-xl border-2 border-sky-200 border-t-4 border-t-sky-600 text-center space-y-1">
+                  <span className="text-xs font-bold text-sky-800 uppercase tracking-wider block">
+                    Conditions
                   </span>
-                  <span className="text-xs font-bold text-sky-300 block">
+                  <span className="text-sm font-bold text-sky-950 block">
                     {Array.isArray(disclosedProfile.conditions) ? disclosedProfile.conditions.join(', ') : disclosedProfile.conditions}
                   </span>
-                  <span className="text-[10px] text-slate-400">Respiratory Management</span>
+                  <span className="text-xs text-sky-700">Ongoing Care</span>
                 </div>
               </div>
 
-              {/* Active Emergency Medications */}
-              <div className="space-y-2 text-xs">
-                <span className="font-bold text-slate-300 text-[11px] uppercase tracking-wider block">
-                  Active Pharmaceuticals (Cardiac / Vasoactive)
+              <div className="space-y-2 text-sm">
+                <span className="font-bold text-textPrimary text-xs uppercase tracking-wider block">
+                  Active Medications
                 </span>
-                <div className="p-3 bg-slate-900 rounded-2xl border border-slate-700 flex flex-wrap gap-2">
+                <div className="p-3.5 bg-background rounded-xl border border-borderLight flex flex-wrap gap-2">
                   {disclosedProfile.medications.map((m: string, i: number) => (
-                    <span key={i} className="px-3 py-1 bg-slate-800 text-white rounded-lg border border-slate-600 font-semibold">
+                    <span key={i} className="px-3 py-1 bg-sky-50 text-sky-900 rounded-lg border border-sky-200 font-semibold text-xs">
                       {m}
                     </span>
                   ))}
                 </div>
               </div>
 
-              {/* Next of Kin Emergency Contacts */}
               <div className="space-y-3">
-                <span className="font-bold text-slate-300 text-[11px] uppercase tracking-wider block">
-                  Immediate Family Contacts (Next of Kin)
+                <span className="font-bold text-textPrimary text-xs uppercase tracking-wider block">
+                  Emergency Contacts
                 </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                   {disclosedProfile.emergencyContacts.map((c: any, i: number) => (
-                    <div key={i} className="p-3.5 bg-slate-900 rounded-2xl border border-slate-700 flex items-center justify-between">
+                    <div key={i} className="p-3.5 bg-background rounded-xl border-2 border-borderLight border-l-4 border-l-emerald-600 flex items-center justify-between gap-3">
                       <div>
-                        <span className="font-bold text-white block">{c.name} ({c.relationship})</span>
-                        <span className="text-slate-400 font-mono text-[11px]">{c.phone}</span>
+                        <span className="font-bold text-textPrimary block">{c.name} ({c.relationship})</span>
+                        <span className="text-textSecondary font-mono text-xs">{c.phone}</span>
                       </div>
                       <a
                         href={`tel:${c.phone}`}
-                        className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl flex items-center gap-1.5"
+                        className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center gap-1.5"
                       >
                         <Phone className="w-3.5 h-3.5" /> Call
                       </a>
@@ -370,19 +373,17 @@ export const EmergencyBreakGlassAccess: React.FC = () => {
                 </div>
               </div>
 
-              {/* Paramedic Notes */}
-              <div className="p-3.5 bg-slate-900 rounded-2xl border border-slate-700 text-xs text-slate-300 space-y-1">
-                <strong className="text-white">Special Paramedic Instructions: </strong>
+              <div className="p-3.5 bg-amber-50/60 rounded-xl border border-amber-200 text-sm text-textPrimary space-y-1">
+                <strong>Emergency Notes: </strong>
                 <span>{disclosedProfile.emergencyNotes}</span>
               </div>
 
-              <div className="pt-4 border-t border-slate-700 flex items-center justify-between text-xs text-slate-400">
+              <div className="pt-4 border-t border-borderLight flex flex-wrap items-center justify-between gap-3 text-xs text-textSecondary">
                 <span>Access Scope: {session.grantedScope.join(' • ')}</span>
                 <Button
                   size="sm"
                   variant="outline"
                   onClick={() => setViewState('break_glass_prompt')}
-                  className="text-slate-300 border-slate-600 hover:bg-slate-700"
                 >
                   End Emergency Session
                 </Button>
@@ -392,13 +393,13 @@ export const EmergencyBreakGlassAccess: React.FC = () => {
         )}
 
         {/* ========================================================
-            VIEW 3: ACCESS DENIED (REVOKED / INVALID TOKEN)
+            VIEW 3: ACCESS DENIED
         ======================================================== */}
         {viewState === 'denied' && (
-          <div className="bg-slate-800 border border-rose-900 rounded-3xl p-8 text-center space-y-4 max-w-lg mx-auto">
-            <XCircle className="w-16 h-16 text-rose-500 mx-auto" />
-            <h2 className="text-xl font-black text-white">Emergency Access Denied</h2>
-            <p className="text-xs text-slate-300 leading-relaxed">
+          <div className="bg-surface border-2 border-rose-300 rounded-2xl p-8 text-center space-y-4 max-w-lg mx-auto shadow-card">
+            <XCircle className="w-14 h-14 text-emergency mx-auto" />
+            <h2 className="text-xl font-bold text-textPrimary">Emergency Access Denied</h2>
+            <p className="text-sm text-textSecondary leading-relaxed">
               {errorMessage || 'The emergency token has been rotated, revoked, or failed verification.'}
             </p>
             <div className="pt-2">
@@ -406,9 +407,8 @@ export const EmergencyBreakGlassAccess: React.FC = () => {
                 variant="outline"
                 size="sm"
                 onClick={() => setViewState('break_glass_prompt')}
-                className="text-slate-300 border-slate-600"
               >
-                Retry with Valid Credentials
+                Retry Verification
               </Button>
             </div>
           </div>
@@ -416,8 +416,8 @@ export const EmergencyBreakGlassAccess: React.FC = () => {
       </div>
 
       {/* Footer */}
-      <div className="max-w-4xl w-full mx-auto text-center text-xs text-slate-500 pt-6 border-t border-slate-800">
-        AAROVYA Emergency Trauma Break-Glass Architecture • Compliant with ABDM & ISO 27799 Emergency Healthcare Standards
+      <div className="max-w-4xl w-full mx-auto text-center text-xs text-textSecondary pt-5 border-t border-borderLight">
+        AAROVYA Emergency Access Portal — Authorized Healthcare Use Only
       </div>
     </div>
   );

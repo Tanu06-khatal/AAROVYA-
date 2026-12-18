@@ -31,15 +31,15 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
       maxWidth="2xl"
     >
       <div className="space-y-4">
-        {/* Verification Status Banner */}
-        <div className="p-3.5 rounded-xl bg-slate-50 border border-borderLight flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-white border border-slate-200 text-primary">
+        {/* Verification Status Header Banner */}
+        <div className="p-4 rounded-xl bg-primary-50/70 border-2 border-primary/25 border-l-4 border-l-primary flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-white border border-primary/20 text-primary shadow-2xs">
               <FileText className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-navy text-sm">{record.fileName}</span>
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-bold text-textPrimary text-[15px]">{record.fileName}</span>
                 <Badge variant={record.verificationStatus} size="sm">
                   {record.verificationStatus === 'provider_verified'
                     ? 'Provider Verified'
@@ -48,7 +48,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
                     : 'Pending Verification'}
                 </Badge>
               </div>
-              <p className="text-xs text-textSecondary mt-0.5">
+              <p className="text-[13px] text-textSecondary mt-0.5">
                 {record.provider} {record.verificationDate && `• Verified on ${record.verificationDate}`}
               </p>
             </div>
@@ -80,11 +80,11 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex border-b border-borderLight text-xs font-semibold gap-4">
+        <div className="flex border-b border-borderLight text-[13.5px] font-semibold gap-5">
           <button
             onClick={() => setActiveTab('preview')}
             className={`pb-2.5 transition-colors relative ${
-              activeTab === 'preview' ? 'text-primary border-b-2 border-primary' : 'text-textSecondary hover:text-navy'
+              activeTab === 'preview' ? 'text-primary border-b-2 border-primary font-bold' : 'text-textSecondary hover:text-textPrimary'
             }`}
           >
             Clinical Preview
@@ -93,78 +93,89 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
             <button
               onClick={() => setActiveTab('extracted')}
               className={`pb-2.5 transition-colors relative ${
-                activeTab === 'extracted' ? 'text-primary border-b-2 border-primary' : 'text-textSecondary hover:text-navy'
+                activeTab === 'extracted' ? 'text-primary border-b-2 border-primary font-bold' : 'text-textSecondary hover:text-textPrimary'
               }`}
             >
-              OCR / AI Extracted Data
+              Extracted Details
             </button>
           )}
           <button
             onClick={() => setActiveTab('timeline')}
             className={`pb-2.5 transition-colors relative ${
-              activeTab === 'timeline' ? 'text-primary border-b-2 border-primary' : 'text-textSecondary hover:text-navy'
+              activeTab === 'timeline' ? 'text-primary border-b-2 border-primary font-bold' : 'text-textSecondary hover:text-textPrimary'
             }`}
           >
-            Verification Audit History
+            Verification History
           </button>
         </div>
 
         {/* Tab 1: Clinical Preview Content */}
         {activeTab === 'preview' && (
           <div className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-white p-3.5 rounded-xl border border-borderLight">
-              <div>
-                <span className="text-textSecondary">Document Category</span>
-                <p className="font-semibold text-navy capitalize">{record.category}</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13.5px]">
+              <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200">
+                <span className="text-xs font-semibold text-emerald-800 block">Category</span>
+                <p className="font-bold text-textPrimary capitalize mt-0.5">{record.category}</p>
               </div>
-              <div>
-                <span className="text-textSecondary">Uploaded Date</span>
-                <p className="font-semibold text-navy">{record.uploadDate}</p>
+              <div className="p-3 rounded-xl bg-sky-50/60 border border-sky-200">
+                <span className="text-xs font-semibold text-sky-800 block">Uploaded Date</span>
+                <p className="font-bold text-textPrimary mt-0.5">{record.uploadDate}</p>
               </div>
-              <div>
-                <span className="text-textSecondary">Healthcare Facility / Provider</span>
-                <p className="font-semibold text-navy">{record.provider}</p>
+              <div className="p-3 rounded-xl bg-amber-50/60 border border-amber-200">
+                <span className="text-xs font-semibold text-amber-800 block">Hospital / Provider</span>
+                <p className="font-bold text-textPrimary mt-0.5">{record.provider}</p>
               </div>
-              <div>
-                <span className="text-textSecondary">Attending Clinician</span>
-                <p className="font-semibold text-navy">{record.doctorName || 'Not specified'}</p>
+              <div className="p-3 rounded-xl bg-violet-50/60 border border-violet-200">
+                <span className="text-xs font-semibold text-violet-800 block">Doctor Name</span>
+                <p className="font-bold text-textPrimary mt-0.5">{record.doctorName || 'Not specified'}</p>
               </div>
             </div>
 
-            {/* Simulated Clinical Report Sheet View */}
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 font-mono text-xs text-slate-800 space-y-3">
-              <div className="border-b border-slate-200 pb-3 flex justify-between items-center text-xs">
+            {/* Clinical Report Sheet View */}
+            <div className="bg-white border-2 border-borderLight border-t-4 border-t-emerald-600 rounded-2xl p-5 text-[13px] text-slate-800 space-y-3.5 shadow-xs">
+              <div className="border-b border-borderLight pb-3 flex justify-between items-center gap-3">
                 <div>
-                  <span className="font-bold text-navy text-sm font-sans block">{record.provider}</span>
-                  <span className="text-[11px] text-textSecondary font-sans">NABL & NABH Accredited Digital Medical Record</span>
+                  <span className="font-bold text-textPrimary text-base block">{record.provider}</span>
+                  <span className="text-xs text-textSecondary">Verified Medical Report Summary</span>
                 </div>
-                <div className="text-right">
-                  <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded font-sans">DIGITALLY SIGNED</span>
-                  <p className="text-[10px] text-textSecondary mt-0.5">{record.uploadDate}</p>
+                <div className="text-right flex-shrink-0">
+                  <span className="text-xs font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full">
+                    Verified Record
+                  </span>
+                  <p className="text-xs text-textSecondary mt-1">{record.uploadDate}</p>
                 </div>
               </div>
 
               {record.extractedDetails?.testResults ? (
-                <div className="space-y-2">
-                  <div className="grid grid-cols-4 font-bold text-[11px] border-b border-slate-200 pb-1 font-sans text-navy">
-                    <span>Investigation</span>
+                <div className="space-y-1.5">
+                  <div className="grid grid-cols-4 font-bold text-xs uppercase tracking-wide bg-background px-3 py-2 rounded-lg border border-borderLight text-textPrimary">
+                    <span>Test Parameter</span>
                     <span className="text-center">Result</span>
-                    <span className="text-center">Reference Unit</span>
-                    <span className="text-right">Bio Range</span>
+                    <span className="text-center">Unit</span>
+                    <span className="text-right">Normal Range</span>
                   </div>
                   {record.extractedDetails.testResults.map((t, idx) => (
-                    <div key={idx} className="grid grid-cols-4 text-[11px] items-center py-0.5 font-sans">
-                      <span className="font-medium text-navy">{t.parameter}</span>
-                      <span className="text-center font-bold text-emerald-700">{t.value}</span>
-                      <span className="text-center text-slate-500">{t.unit}</span>
-                      <span className="text-right text-slate-500">{t.range}</span>
+                    <div
+                      key={idx}
+                      className={`grid grid-cols-4 text-[13px] items-center px-3 py-2 rounded-lg ${
+                        idx % 2 === 1 ? 'bg-background/70' : 'bg-white'
+                      }`}
+                    >
+                      <span className="font-semibold text-textPrimary">{t.parameter}</span>
+                      <span className="text-center">
+                        <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 font-bold text-emerald-800">
+                          {t.value}
+                        </span>
+                      </span>
+                      <span className="text-center text-textSecondary font-medium">{t.unit}</span>
+                      <span className="text-right text-textSecondary font-medium">{t.range}</span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <div className="py-8 text-center text-textSecondary font-sans">
+                <div className="py-8 text-center text-textSecondary">
                   <FileText className="w-10 h-10 mx-auto text-slate-300 mb-2" />
-                  <p className="font-medium">Document content indexed and encrypted securely in AAROVYA Locker.</p>
+                  <p className="font-medium">Document stored safely in your Health Locker.</p>
                 </div>
               )}
             </div>
@@ -210,7 +221,7 @@ export const DocumentPreviewModal: React.FC<DocumentPreviewModalProps> = ({
         {activeTab === 'timeline' && (
           <div className="p-4 bg-white rounded-xl border border-borderLight">
             <h4 className="text-xs font-bold uppercase tracking-wider text-textSecondary mb-4">
-              Cryptographic Verification Audit Trail
+              Verification History
             </h4>
             <div className="space-y-4">
               {(record.verificationTimeline || [

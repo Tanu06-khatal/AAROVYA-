@@ -6,7 +6,7 @@ export interface BrandLogoProps {
   size?: 'sm' | 'md' | 'lg' | 'xl' | 'auth' | 'navbar';
   showSubtitle?: boolean;
   linkTo?: string;
-  textColor?: string;
+  surface?: 'light' | 'dark';
 }
 
 export const BrandLogo: React.FC<BrandLogoProps> = ({
@@ -14,23 +14,30 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
   size = 'auth',
   showSubtitle = false,
   linkTo = '/',
+  surface = 'light',
 }) => {
   const sizeStyles: Record<string, string> = {
-    sm: 'h-9 max-h-9',
-    md: 'h-11 max-h-11',
+    sm: 'h-11 max-h-12',
+    md: 'h-12 max-h-14',
     navbar: 'navbar-brand-logo',
-    lg: 'h-14 max-h-14 sm:h-16 sm:max-h-16',
-    xl: 'h-20 max-h-20',
+    lg: 'h-14 max-h-16 sm:h-16',
+    xl: 'h-16 sm:h-20 max-h-24',
     auth: 'brand-logo',
   };
 
   const selectedSizeClass = sizeStyles[size] || 'brand-logo';
 
   const imageElement = (
-    <div className={`inline-flex items-center select-none ${className}`}>
+    <div
+      className={`brand-logo-wrap inline-flex items-center select-none ${
+        surface === 'dark'
+          ? 'bg-white/95 px-3 py-1.5 rounded-xl shadow-sm border border-white/30'
+          : ''
+      } ${className}`}
+    >
       <img
         src="/assets/aarovya-logo.png"
-        alt="AAROVYA — Digital Health Locker"
+        alt="AAROVYA — Unified Digital Health Locker"
         className={`${selectedSizeClass} w-auto object-contain transition-transform duration-150`}
         style={{
           aspectRatio: 'auto',
@@ -40,7 +47,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         }}
       />
       {showSubtitle && (
-        <span className="sr-only">AAROVYA — Intelligent Digital Health Locker</span>
+        <span className="sr-only">AAROVYA — Unified Digital Health Locker</span>
       )}
     </div>
   );
@@ -49,7 +56,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
     return (
       <Link
         to={linkTo}
-        className="inline-flex items-center hover:opacity-95 transition-opacity focus:outline-none focus:ring-2 focus:ring-primary/20 rounded-xl"
+        className="inline-flex items-center hover:opacity-95 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-xl"
         title="AAROVYA Home"
       >
         {imageElement}

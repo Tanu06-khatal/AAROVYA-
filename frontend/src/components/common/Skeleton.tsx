@@ -15,7 +15,7 @@ export const Skeleton: React.FC<SkeletonProps> = ({
   className = '',
   count = 1,
 }) => {
-  const baseClasses = 'animate-pulse bg-slate-200/80 rounded-xl';
+  const baseClasses = 'animate-pulse bg-primary-100 rounded-xl';
 
   const variantStyles = {
     text: 'h-4 w-full rounded-md',
@@ -32,15 +32,15 @@ export const Skeleton: React.FC<SkeletonProps> = ({
         {items.map((_, i) => (
           <div key={i} className={`bg-white border border-borderLight rounded-3xl p-6 shadow-card space-y-4 ${className}`}>
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-slate-200 animate-pulse" />
+              <div className="w-10 h-10 rounded-2xl bg-primary-100 animate-pulse" />
               <div className="space-y-2 flex-1">
-                <div className="h-4 bg-slate-200 rounded w-1/3 animate-pulse" />
-                <div className="h-3 bg-slate-100 rounded w-1/4 animate-pulse" />
+                <div className="h-4 bg-primary-100 rounded w-1/3 animate-pulse" />
+                <div className="h-3 bg-primary-50 rounded w-1/4 animate-pulse" />
               </div>
             </div>
             <div className="space-y-2">
-              <div className="h-3 bg-slate-100 rounded w-full animate-pulse" />
-              <div className="h-3 bg-slate-100 rounded w-4/5 animate-pulse" />
+              <div className="h-3 bg-primary-50 rounded w-full animate-pulse" />
+              <div className="h-3 bg-primary-50 rounded w-4/5 animate-pulse" />
             </div>
           </div>
         ))}

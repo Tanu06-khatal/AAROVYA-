@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { PageHeader } from '../../components/layout/PageHeader';
+import React, { useState, useMemo } from 'react';
+import { useLocation } from 'react-router-dom';
 import { SearchBar } from '../../components/common/SearchBar';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
@@ -24,55 +24,121 @@ import {
   ChevronRight,
   Download,
   Eye,
-  Lock,
-  FileSpreadsheet,
-  CheckCircle2,
   Scale,
   Archive,
   Trash2,
-  FileText,
-  AlertTriangle,
-  RotateCcw,
-  Key,
+  CheckCircle2,
+  XCircle,
+  Lock,
 } from 'lucide-react';
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  PieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+} from 'recharts';
+
+const getInitials = (name: string): string => {
+  const cleaned = name.replace(/^(Dr\.|Mr\.|Ms\.|Mrs\.)\s+/i, '').trim();
+  const parts = cleaned.split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'SY';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[1][0]).toUpperCase();
+};
+
+const getRoleBadgeClass = (role: string): string => {
+  const r = role.toLowerCase();
+  if (r.includes('patient')) return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+  if (r.includes('doctor')) return 'bg-sky-50 text-sky-800 border-sky-200';
+  if (r.includes('lab')) return 'bg-amber-50 text-amber-800 border-amber-200';
+  if (r.includes('admin')) return 'bg-violet-50 text-violet-800 border-violet-200';
+  return 'bg-slate-100 text-slate-700 border-slate-200';
+};
+
+interface RingGaugeProps {
+  percentage: number;
+  strokeColor: string;
+  trackColor: string;
+}
+
+const RingGauge: React.FC<RingGaugeProps> = ({ percentage, strokeColor, trackColor }) => {
+  const clamped = Math.max(0, Math.min(100, Math.round(percentage)));
+  const radius = 20;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (clamped / 100) * circumference;
+
+  return (
+    <div className="relative w-12 h-12 flex items-center justify-center flex-shrink-0">
+      <svg className="w-12 h-12 -rotate-90" viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r={radius} fill="none" stroke={trackColor} strokeWidth="5" />
+        <circle
+          cx="24"
+          cy="24"
+          r={radius}
+          fill="none"
+          stroke={strokeColor}
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+        />
+      </svg>
+      <span className="absolute text-[11px] font-bold text-textPrimary tabular-nums">
+        {clamped}%
+      </span>
+    </div>
+  );
+};
 
 export const AdminAuditLogs: React.FC = () => {
   const { showToast } = useNotifications();
+  const location = useLocation();
+  const isSecurityView = location.pathname === '/admin/security';
 
-  // Tab State
-  const [activeTab, setActiveTab] = useState<'audit' | 'retention' | 'legal-holds' | 'disposal'>('audit');
+  const [activeTab, setActiveTab] = useState<'audit' | 'retention' | 'legal-holds' | 'disposal'>(
+    'audit'
+  );
 
-  // Module 9: Audit Logs State
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedRole, setSelectedRole] = useState<string>('All');
   const [selectedAction, setSelectedAction] = useState<string>('All');
   const [currentPage, setCurrentPage] = useState(1);
   const [inspectingLog, setInspectingLog] = useState<AuditLogItem | null>(null);
 
-  // Module 9: Legal Holds State
   const [legalHolds, setLegalHolds] = useState<LegalHoldRecord[]>(mockLegalHolds);
   const [retentionPolicies] = useState<RetentionPolicyRecord[]>(mockRetentionPolicies);
   const [disposalCerts] = useState<CryptographicDisposalCert[]>(mockCryptographicDisposalCerts);
 
-  // New Legal Hold Form State
   const [isNewHoldModalOpen, setIsNewHoldModalOpen] = useState(false);
   const [newHoldCourtRef, setNewHoldCourtRef] = useState('');
   const [newHoldEntityId, setNewHoldEntityId] = useState('');
-  const [newHoldEntityType, setNewHoldEntityType] = useState<'Patient' | 'Doctor' | 'Laboratory' | 'Hospital Facility'>('Doctor');
+  const [newHoldEntityType, setNewHoldEntityType] = useState<
+    'Patient' | 'Doctor' | 'Laboratory' | 'Hospital Facility'
+  >('Doctor');
   const [newHoldReason, setNewHoldReason] = useState('');
   const [newHoldFrozenCount, setNewHoldFrozenCount] = useState(10);
 
   const pageSize = 7;
 
-  const filteredLogs = mockAuditLogs.filter((log) => {
-    const matchesSearch =
-      log.user.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      log.details.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (log.ipAddress && log.ipAddress.toLowerCase().includes(searchTerm.toLowerCase()));
-    const matchesRole = selectedRole === 'All' || log.role === selectedRole;
-    const matchesAction = selectedAction === 'All' || log.action === selectedAction;
-    return matchesSearch && matchesRole && matchesAction;
-  });
+  const filteredLogs = useMemo(
+    () =>
+      mockAuditLogs.filter((log) => {
+        const matchesSearch =
+          log.user.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          log.details.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          (log.ipAddress && log.ipAddress.toLowerCase().includes(searchTerm.toLowerCase()));
+        const matchesRole = selectedRole === 'All' || log.role === selectedRole;
+        const matchesAction = selectedAction === 'All' || log.action === selectedAction;
+        return matchesSearch && matchesRole && matchesAction;
+      }),
+    [searchTerm, selectedRole, selectedAction]
+  );
 
   const totalPages = Math.max(1, Math.ceil(filteredLogs.length / pageSize));
   const currentLogs = filteredLogs.slice((currentPage - 1) * pageSize, currentPage * pageSize);
@@ -86,9 +152,57 @@ export const AdminAuditLogs: React.FC = () => {
     Login: 'neutral',
   };
 
+  const activeHoldCount = legalHolds.filter((h) => h.status === 'Active Frozen').length;
+  const authorizedEventCount = mockAuditLogs.filter(
+    (l) => l.action === 'Verify' || l.action === 'Share' || l.action === 'Upload'
+  ).length;
+  const authorizedSharePct =
+    mockAuditLogs.length > 0 ? (authorizedEventCount / mockAuditLogs.length) * 100 : 0;
+
+  const actionChartData = useMemo(() => {
+    const palette: Record<string, string> = {
+      View: '#2563EB',
+      Share: '#16A34A',
+      Upload: '#0891B2',
+      Verify: '#7C3AED',
+      Revoke: '#DC2626',
+      Login: '#F59E0B',
+    };
+    const counts: Record<string, number> = {};
+    mockAuditLogs.forEach((l) => {
+      counts[l.action] = (counts[l.action] || 0) + 1;
+    });
+    return Object.keys(palette)
+      .filter((k) => counts[k])
+      .map((action) => ({
+        action,
+        count: counts[action] || 0,
+        color: palette[action],
+      }));
+  }, []);
+
+  const roleChartData = useMemo(() => {
+    const rolePalette: Record<string, string> = {
+      Patient: '#16A34A',
+      Doctor: '#2563EB',
+      Laboratory: '#EA580C',
+      Admin: '#7C3AED',
+      System: '#0891B2',
+    };
+    const counts: Record<string, number> = {};
+    mockAuditLogs.forEach((l) => {
+      counts[l.role] = (counts[l.role] || 0) + 1;
+    });
+    return Object.entries(counts).map(([role, count]) => ({
+      name: role,
+      value: count,
+      color: rolePalette[role] || '#64748B',
+    }));
+  }, []);
+
   const handleExportCSV = () => {
     try {
-      const headers = ['Log ID', 'Timestamp', 'User', 'Role', 'Action', 'Details', 'IP Address', 'Digital Signature'];
+      const headers = ['Log ID', 'Timestamp', 'User', 'Role', 'Action', 'Details', 'IP Address'];
       const rows = filteredLogs.map((l) => [
         l.id,
         l.timestamp,
@@ -96,18 +210,22 @@ export const AdminAuditLogs: React.FC = () => {
         l.role,
         l.action,
         `"${l.details.replace(/"/g, '""')}"`,
-        l.ipAddress || '192.168.1.1',
-        'SHA256:VERIFIED_MERKLE_ROOT',
+        l.ipAddress || '—',
       ]);
-      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+      const csvContent =
+        'data:text/csv;charset=utf-8,' +
+        [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
       const encodedUri = encodeURI(csvContent);
       const link = document.createElement('a');
       link.setAttribute('href', encodedUri);
-      link.setAttribute('download', `AAROVYA_Audit_Trail_${new Date().toISOString().slice(0, 10)}.csv`);
+      link.setAttribute(
+        'download',
+        `AAROVYA_Audit_Trail_${new Date().toISOString().slice(0, 10)}.csv`
+      );
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      showToast('Audit trail exported successfully as signed CSV for ABDM & ISO-27001 regulatory compliance', 'success');
+      showToast('Audit log CSV exported successfully.', 'success');
     } catch {
       showToast('Failed to export CSV. Please try again.', 'error');
     }
@@ -117,7 +235,7 @@ export const AdminAuditLogs: React.FC = () => {
     try {
       const updated = await AdminGovernanceService.releaseLegalHold(holdId);
       setLegalHolds((prev) => prev.map((h) => (h.id === updated.id ? updated : h)));
-      showToast(`Legal hold ${updated.id} released. Retention auto-disposal schedule restored.`, 'info');
+      showToast(`Legal hold ${updated.id} released.`, 'info');
     } catch {
       showToast('Failed to release legal hold.', 'error');
     }
@@ -125,7 +243,7 @@ export const AdminAuditLogs: React.FC = () => {
 
   const handleCreateLegalHold = async () => {
     if (!newHoldCourtRef.trim() || !newHoldEntityId.trim() || !newHoldReason.trim()) {
-      showToast('Please provide court reference, entity identifier, and judicial reason.', 'error');
+      showToast('Please provide reference ID, target entity ID, and reason.', 'error');
       return;
     }
     try {
@@ -135,126 +253,283 @@ export const AdminAuditLogs: React.FC = () => {
         custodianEntityType: newHoldEntityType,
         reason: newHoldReason,
         recordsFrozenCount: Number(newHoldFrozenCount) || 1,
-        issuedByOfficer: 'Dr. Rajesh Varma (Clearance Level 5)',
+        issuedByOfficer: 'System Administrator',
       });
       setLegalHolds((prev) => [newHold, ...prev]);
       setIsNewHoldModalOpen(false);
       setNewHoldCourtRef('');
       setNewHoldEntityId('');
       setNewHoldReason('');
-      showToast(`Statutory legal hold attached: ${newHold.id}. Records frozen.`, 'success');
+      showToast(`Legal hold attached: ${newHold.id}.`, 'success');
     } catch {
       showToast('Failed to create legal hold.', 'error');
     }
   };
 
   return (
-    <div className="space-y-6 w-full">
-      <PageHeader
-        title="Audit, Retention & Legal Governance"
-        subtitle="Cryptographically sealed Merkle ledger, statutory retention periods, judicial legal holds, and NIST SP 800-88 certified disposal"
-        action={
-          <Button
-            variant="outline"
-            size="sm"
-            leftIcon={<Download className="w-4 h-4" />}
-            onClick={handleExportCSV}
-          >
-            Export Signed Audit Trail (CSV)
-          </Button>
-        }
-      />
+    <div className="space-y-5 w-full">
+      {/* 1. Executive Header Card */}
+      <section className="bg-surface rounded-2xl border-[1.5px] border-border border-l-4 border-l-primary px-5 py-4 shadow-xs">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary-50 text-primary text-xs font-semibold border border-primary/20">
+              {isSecurityView ? (
+                <Lock className="w-3.5 h-3.5" aria-hidden="true" />
+              ) : (
+                <Activity className="w-3.5 h-3.5" aria-hidden="true" />
+              )}
+              {isSecurityView ? 'Security Governance' : 'Audit Trail'}
+            </span>
+            <h1 className="type-main-title text-textPrimary">
+              {isSecurityView
+                ? 'Security Monitoring & Compliance Controls'
+                : 'Audit Logs & Retention Governance'}
+            </h1>
+            <p className="text-sm text-textSecondary max-w-2xl">
+              Review platform access events, data retention policies, legal holds, and sanitization records.
+            </p>
+          </div>
 
-      {/* Security Telemetry Metric Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        <div className="p-4 rounded-2xl bg-white border border-borderLight shadow-sm space-y-1">
-          <span className="text-xs font-semibold text-textSecondary">Recorded Events</span>
-          <p className="text-2xl font-black text-navy">{mockAuditLogs.length}</p>
-          <span className="text-[11px] text-slate-500">Immutable ledger entries</span>
-        </div>
-        <div className="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200/80 shadow-sm space-y-1">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-emerald-800">Ledger Hash Integrity</span>
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
+          <div className="flex flex-wrap items-center gap-2.5 flex-shrink-0">
+            <Button
+              variant="primary"
+              size="md"
+              leftIcon={<Download className="w-4 h-4" />}
+              onClick={handleExportCSV}
+            >
+              Export Audit CSV
+            </Button>
           </div>
-          <p className="text-2xl font-black text-emerald-900">100% Valid</p>
-          <span className="text-[11px] text-emerald-700">SHA-256 Merkle Tamper-Proof</span>
         </div>
-        <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 shadow-sm space-y-1">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-amber-800">Active Legal Holds</span>
-            <Scale className="w-4 h-4 text-amber-600" />
+      </section>
+
+      {/* 2. Vibrant Multi-Color KPI + Gauge Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="relative overflow-hidden rounded-2xl p-4 text-white bg-gradient-to-br from-[#6D28D9] via-[#7C3AED] to-[#8B5CF6] shadow-card">
+          <div className="pointer-events-none absolute -right-4 -top-4 w-16 h-16 rounded-full bg-white/15" />
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <p className="text-xs font-semibold text-violet-100">Recorded Events</p>
+              <p className="text-3xl font-extrabold mt-1 tabular-nums">{mockAuditLogs.length}</p>
+            </div>
+            <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
+              <Activity className="w-4 h-4 text-white" aria-hidden="true" />
+            </div>
           </div>
-          <p className="text-2xl font-black text-amber-900">
-            {legalHolds.filter((h) => h.status === 'Active Frozen').length}
-          </p>
-          <span className="text-[11px] text-amber-700">Records frozen by court</span>
+          <p className="text-[11.5px] text-violet-100 mt-2">Platform audit entries</p>
         </div>
-        <div className="p-4 rounded-2xl bg-purple-50/60 border border-purple-200/80 shadow-sm space-y-1">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-purple-800">Retention Schedules</span>
-            <Archive className="w-4 h-4 text-purple-600" />
+
+        <div className="relative overflow-hidden rounded-2xl p-4 text-white bg-gradient-to-br from-[#1D4ED8] via-[#2563EB] to-[#4F46E5] shadow-card">
+          <div className="pointer-events-none absolute -right-4 -top-4 w-16 h-16 rounded-full bg-white/15" />
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <p className="text-xs font-semibold text-blue-100">Retention Rules</p>
+              <p className="text-3xl font-extrabold mt-1 tabular-nums">
+                {retentionPolicies.length}
+              </p>
+            </div>
+            <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
+              <Archive className="w-4 h-4 text-white" aria-hidden="true" />
+            </div>
           </div>
-          <p className="text-2xl font-black text-purple-900">{retentionPolicies.length} Categories</p>
-          <span className="text-[11px] text-purple-700">DPDP Act & Clinical Est.</span>
+          <p className="text-[11.5px] text-blue-100 mt-2">Configured categories</p>
+        </div>
+
+        <div className="relative overflow-hidden rounded-2xl p-4 text-white bg-gradient-to-br from-[#EA580C] via-[#F97316] to-[#F59E0B] shadow-card">
+          <div className="pointer-events-none absolute -right-4 -top-4 w-16 h-16 rounded-full bg-white/15" />
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <p className="text-xs font-semibold text-amber-50">Active Legal Holds</p>
+              <p className="text-3xl font-extrabold mt-1 tabular-nums">{activeHoldCount}</p>
+            </div>
+            <div className="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
+              <Scale className="w-4 h-4 text-white" aria-hidden="true" />
+            </div>
+          </div>
+          <p className="text-[11.5px] text-amber-50 mt-2">Protected from auto-purge</p>
+        </div>
+
+        <div className="rounded-2xl p-4 bg-surface border-[1.5px] border-border shadow-xs flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold text-textSecondary">Verified Actions</p>
+            <p className="text-xl font-bold text-emerald-700 mt-1 tabular-nums">
+              {authorizedEventCount} Events
+            </p>
+            <p className="text-[11.5px] text-textMuted mt-0.5">Verify, upload &amp; share</p>
+          </div>
+          <RingGauge
+            percentage={authorizedSharePct}
+            strokeColor="#16A34A"
+            trackColor="#DCFCE7"
+          />
+        </div>
+
+        <div className="rounded-2xl p-4 bg-surface border-[1.5px] border-border shadow-xs flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold text-textSecondary">Disposal Records</p>
+            <p className="text-xl font-bold text-primary mt-1 tabular-nums">
+              {disposalCerts.length} Certs
+            </p>
+            <p className="text-[11.5px] text-textMuted mt-0.5">Logged sanitization</p>
+          </div>
+          <div className="w-11 h-11 rounded-xl bg-violet-50 border border-violet-200 flex items-center justify-center text-primary">
+            <ShieldCheck className="w-5 h-5" aria-hidden="true" />
+          </div>
         </div>
       </div>
 
-      {/* Tabs Switcher */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 border-b border-borderLight">
+      {/* 3. Visual Audit Analytics Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <section className="lg:col-span-6 aarovya-card p-5 space-y-3">
+          <div className="pb-2.5 border-b border-borderLight">
+            <h2 className="type-card-heading">Events by Action Type</h2>
+            <p className="type-card-desc">Color-coded breakdown across recorded audit logs</p>
+          </div>
+          <div className="h-44 w-full">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={actionChartData} margin={{ top: 8, right: 12, left: -20, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                <XAxis dataKey="action" stroke="#475569" fontSize={11} tickLine={false} />
+                <YAxis stroke="#475569" fontSize={11} tickLine={false} allowDecimals={false} />
+                <Tooltip
+                  cursor={{ fill: '#F5F3FA' }}
+                  contentStyle={{
+                    backgroundColor: '#FFFFFF',
+                    borderRadius: '10px',
+                    border: '1px solid #DAD2E8',
+                    fontSize: '12px',
+                  }}
+                />
+                <Bar dataKey="count" name="Events" radius={[8, 8, 0, 0]} maxBarSize={36}>
+                  {actionChartData.map((entry) => (
+                    <Cell key={entry.action} fill={entry.color} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </section>
+
+        <section className="lg:col-span-6 aarovya-card p-5 flex flex-col justify-between gap-3">
+          <div className="pb-2.5 border-b border-borderLight">
+            <h2 className="type-card-heading">Audit Activity by Actor Role</h2>
+            <p className="type-card-desc">Distribution across portal and system identities</p>
+          </div>
+
+          <div className="flex items-center gap-6 my-auto">
+            <div className="relative w-36 h-36 flex-shrink-0">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={roleChartData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={42}
+                    outerRadius={62}
+                    paddingAngle={roleChartData.length > 1 ? 4 : 0}
+                    dataKey="value"
+                    stroke="none"
+                  >
+                    {roleChartData.map((entry) => (
+                      <Cell key={entry.name} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    contentStyle={{
+                      backgroundColor: '#FFFFFF',
+                      borderRadius: '10px',
+                      border: '1px solid #DAD2E8',
+                      fontSize: '12px',
+                    }}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-lg font-extrabold text-textPrimary tabular-nums leading-none">
+                  {mockAuditLogs.length}
+                </span>
+                <span className="text-[11px] font-medium text-textMuted mt-0.5">Logs</span>
+              </div>
+            </div>
+
+            <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5 min-w-0">
+              {roleChartData.map((item) => (
+                <div
+                  key={item.name}
+                  className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-inputSurface border border-border text-xs"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className="w-2.5 h-2.5 rounded-full flex-shrink-0"
+                      style={{ backgroundColor: item.color }}
+                    />
+                    <span className="font-semibold text-textSecondary truncate">{item.name}</span>
+                  </div>
+                  <span className="font-bold text-textPrimary tabular-nums">{item.value}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      {/* 4. Segmented Tab Switcher */}
+      <div className="bg-surface border-[1.5px] border-borderLight rounded-2xl p-1.5 shadow-card inline-flex items-center gap-1.5 overflow-x-auto hide-scrollbar max-w-full">
         {[
-          { id: 'audit', label: 'Tamper-Evident Ledger', icon: <Activity className="w-4 h-4" /> },
-          { id: 'retention', label: 'Statutory Retention Policies', icon: <Archive className="w-4 h-4" /> },
-          { id: 'legal-holds', label: 'Judicial Legal Holds', icon: <Scale className="w-4 h-4" /> },
-          { id: 'disposal', label: 'NIST Disposal Certificates', icon: <Trash2 className="w-4 h-4" /> },
-        ].map((tab) => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id as any)}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all ${
-              activeTab === tab.id
-                ? 'bg-navy text-white shadow-sm'
-                : 'bg-white text-navy hover:bg-slate-100 border border-borderLight'
-            }`}
-          >
-            {tab.icon}
-            <span>{tab.label}</span>
-          </button>
-        ))}
+          { id: 'audit', label: 'Access & Activity Ledger', icon: <Activity className="w-4 h-4" /> },
+          { id: 'retention', label: 'Retention Policies', icon: <Archive className="w-4 h-4" /> },
+          { id: 'legal-holds', label: 'Legal Holds', icon: <Scale className="w-4 h-4" /> },
+          { id: 'disposal', label: 'Disposal Certificates', icon: <Trash2 className="w-4 h-4" /> },
+        ].map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id as typeof activeTab)}
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold border whitespace-nowrap transition-all ${
+                isActive
+                  ? 'bg-[#6D28D9] text-white border-[#6D28D9] shadow-xs font-bold'
+                  : 'bg-surfaceElevated text-textPrimary border-borderLight/90 hover:text-primary hover:bg-primary-50 hover:border-primary/40'
+              }`}
+            >
+              <span className={isActive ? 'text-white' : 'text-primary'}>{tab.icon}</span>
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* ======================================================== */}
-      {/* TAB 1: TAMPER-EVIDENT ACCESS & PRIVILEGE LEDGER          */}
-      {/* ======================================================== */}
+      {/* TAB 1: AUDIT LEDGER */}
       {activeTab === 'audit' && (
-        <div className="space-y-6">
-          {/* Filter and Search Controls */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-borderLight shadow-sm">
+        <div className="space-y-5">
+          <div className="aarovya-card p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
             <SearchBar
               value={searchTerm}
               onChange={(val) => {
                 setSearchTerm(val);
                 setCurrentPage(1);
               }}
-              placeholder="Search by user, record title, or IP address..."
-              className="w-full sm:w-88"
+              placeholder="Search by user, event details, or IP address..."
+              className="w-full sm:w-96"
             />
 
-            <div className="flex items-center gap-2 w-full sm:w-auto">
+            <div className="flex items-center gap-2.5 flex-wrap">
               <select
                 value={selectedRole}
                 onChange={(e) => {
                   setSelectedRole(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="px-3 py-2 text-xs bg-slate-50 border border-borderLight rounded-xl text-navy font-semibold focus:outline-none"
+                aria-label="Filter by role"
+                className="min-h-[40px] px-3.5 py-2 text-xs bg-inputSurface border-[1.5px] border-borderStrong/80 rounded-xl text-textPrimary font-semibold focus:bg-white focus:border-primary focus:outline-none"
               >
                 <option value="All">All Roles</option>
                 <option value="Patient">Patient</option>
                 <option value="Doctor">Doctor</option>
                 <option value="Admin">Administrator</option>
                 <option value="Laboratory">Laboratory</option>
-                <option value="System">System Engine</option>
+                <option value="System">System</option>
               </select>
 
               <select
@@ -263,7 +538,8 @@ export const AdminAuditLogs: React.FC = () => {
                   setSelectedAction(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="px-3 py-2 text-xs bg-slate-50 border border-borderLight rounded-xl text-navy font-semibold focus:outline-none"
+                aria-label="Filter by action"
+                className="min-h-[40px] px-3.5 py-2 text-xs bg-inputSurface border-[1.5px] border-borderStrong/80 rounded-xl text-textPrimary font-semibold focus:bg-white focus:border-primary focus:outline-none"
               >
                 <option value="All">All Actions</option>
                 <option value="View">View</option>
@@ -276,56 +552,74 @@ export const AdminAuditLogs: React.FC = () => {
             </div>
           </div>
 
-          {/* Audit Logs Table */}
-          <div className="bg-white rounded-3xl border border-borderLight shadow-card overflow-hidden">
+          <div className="aarovya-card overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse text-xs">
+              <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-borderLight bg-slate-50/70 text-textSecondary uppercase font-extrabold tracking-wider text-[11px]">
-                    <th className="py-3 px-4">Timestamp & ID</th>
-                    <th className="py-3 px-4">User & Role</th>
-                    <th className="py-3 px-4">IP / Node</th>
-                    <th className="py-3 px-4">Action</th>
-                    <th className="py-3 px-4">Details</th>
-                    <th className="py-3 px-4 text-right">Verification</th>
+                  <tr className="border-b border-border bg-inputSurface text-textSecondary font-semibold text-xs">
+                    <th className="py-3.5 px-4">Timestamp &amp; ID</th>
+                    <th className="py-3.5 px-4">Actor &amp; Role</th>
+                    <th className="py-3.5 px-4">Source IP</th>
+                    <th className="py-3.5 px-4">Action</th>
+                    <th className="py-3.5 px-4">Event Details</th>
+                    <th className="py-3.5 px-4 text-right">Details</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-borderLight">
                   {currentLogs.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-textSecondary">
+                      <td colSpan={6} className="py-8 text-center text-textSecondary text-sm">
                         No audit records matched your filter criteria.
                       </td>
                     </tr>
                   ) : (
                     currentLogs.map((log) => (
-                      <tr key={log.id} className="hover:bg-slate-50/80 transition-colors">
+                      <tr key={log.id} className="hover:bg-primary-50/40 transition-colors">
                         <td className="py-3.5 px-4 whitespace-nowrap">
-                          <span className="font-semibold text-navy block">{log.timestamp}</span>
-                          <span className="text-[10px] text-textSecondary font-mono">{log.id}</span>
+                          <span className="font-semibold text-textPrimary block text-xs">
+                            {log.timestamp}
+                          </span>
+                          <span className="text-[11px] text-textMuted font-mono">{log.id}</span>
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">
-                          <span className="font-bold text-navy block">{log.user}</span>
-                          <span className="text-[10px] text-primary">{log.role}</span>
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-8 h-8 rounded-full bg-primary-50 border border-primary/20 text-primary font-bold text-xs flex items-center justify-center flex-shrink-0">
+                              {getInitials(log.user)}
+                            </div>
+                            <div>
+                              <span className="font-semibold text-textPrimary block text-xs">
+                                {log.user}
+                              </span>
+                              <span
+                                className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold border mt-0.5 ${getRoleBadgeClass(
+                                  log.role
+                                )}`}
+                              >
+                                {log.role}
+                              </span>
+                            </div>
+                          </div>
                         </td>
-                        <td className="py-3.5 px-4 whitespace-nowrap text-textSecondary font-mono">
-                          {log.ipAddress || '192.168.1.104'}
+                        <td className="py-3.5 px-4 whitespace-nowrap text-xs text-textSecondary font-mono">
+                          {log.ipAddress || '—'}
                         </td>
                         <td className="py-3.5 px-4 whitespace-nowrap">
                           <Badge variant={actionColors[log.action] || 'neutral'} size="sm">
                             {log.action}
                           </Badge>
                         </td>
-                        <td className="py-3.5 px-4 text-textSecondary font-medium max-w-md truncate">
+                        <td className="py-3.5 px-4 text-xs text-textSecondary max-w-md truncate">
                           {log.details}
                         </td>
                         <td className="py-3.5 px-4 text-right whitespace-nowrap">
-                          <button
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            leftIcon={<Eye className="w-3.5 h-3.5 text-primary" />}
                             onClick={() => setInspectingLog(log)}
-                            className="px-2.5 py-1 text-xs font-bold text-blue-600 hover:bg-blue-50 rounded-lg transition-colors inline-flex items-center gap-1"
                           >
-                            <Eye className="w-3.5 h-3.5" /> Details
-                          </button>
+                            View
+                          </Button>
                         </td>
                       </tr>
                     ))
@@ -334,18 +628,19 @@ export const AdminAuditLogs: React.FC = () => {
               </table>
             </div>
 
-            {/* Pagination Controls */}
             <div className="p-4 border-t border-borderLight flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-textSecondary">
               <span>
                 Showing {filteredLogs.length > 0 ? (currentPage - 1) * pageSize + 1 : 0} to{' '}
-                {Math.min(currentPage * pageSize, filteredLogs.length)} of {filteredLogs.length} audit entries
+                {Math.min(currentPage * pageSize, filteredLogs.length)} of {filteredLogs.length}{' '}
+                entries
               </span>
 
               <div className="flex items-center gap-1.5">
                 <button
+                  type="button"
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={currentPage === 1}
-                  className="p-1.5 rounded-lg border border-borderLight hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                  className="p-1.5 rounded-lg border border-border bg-inputSurface hover:bg-white disabled:opacity-40 disabled:pointer-events-none transition-colors"
                   aria-label="Previous Page"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -354,11 +649,12 @@ export const AdminAuditLogs: React.FC = () => {
                 {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
                   <button
                     key={page}
+                    type="button"
                     onClick={() => setCurrentPage(page)}
                     className={`px-3 py-1 rounded-lg font-bold transition-all ${
                       currentPage === page
-                        ? 'bg-primary text-white shadow-sm'
-                        : 'border border-borderLight hover:bg-slate-50 text-navy'
+                        ? 'bg-[#6D28D9] text-white shadow-xs'
+                        : 'border border-border bg-inputSurface hover:bg-white text-textPrimary'
                     }`}
                   >
                     {page}
@@ -366,9 +662,10 @@ export const AdminAuditLogs: React.FC = () => {
                 ))}
 
                 <button
+                  type="button"
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   disabled={currentPage === totalPages}
-                  className="p-1.5 rounded-lg border border-borderLight hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                  className="p-1.5 rounded-lg border border-border bg-inputSurface hover:bg-white disabled:opacity-40 disabled:pointer-events-none transition-colors"
                   aria-label="Next Page"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -379,75 +676,72 @@ export const AdminAuditLogs: React.FC = () => {
         </div>
       )}
 
-      {/* ======================================================== */}
-      {/* TAB 2: STATUTORY DATA RETENTION POLICIES                 */}
-      {/* ======================================================== */}
+      {/* TAB 2: RETENTION POLICIES */}
       {activeTab === 'retention' && (
-        <div className="space-y-6">
-          <div className="bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-4">
-            <h4 className="text-sm font-black text-navy uppercase tracking-wider flex items-center gap-2">
-              <Archive className="w-4 h-4 text-primary" /> Statutory Data Lifecycle & Retention Guidelines
-            </h4>
-            <p className="text-xs text-textSecondary">
-              Preserves required audit and clinical evidence in compliance with the Clinical Establishments Act, DPDP Act 2023, and Income Tax rules.
+        <div className="aarovya-card p-5 sm:p-6 space-y-4">
+          <div className="pb-3 border-b border-borderLight">
+            <h2 className="type-section-heading">Data Lifecycle &amp; Retention Policies</h2>
+            <p className="type-card-desc mt-0.5">
+              Configured retention durations and hold rules across health data categories.
             </p>
+          </div>
 
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-textSecondary uppercase tracking-wider font-bold border-b border-borderLight">
-                  <tr>
-                    <th className="px-4 py-3 rounded-l-xl">Data Category</th>
-                    <th className="px-4 py-3">Statutory Duration</th>
-                    <th className="px-4 py-3">Legal Basis & Mandate</th>
-                    <th className="px-4 py-3">Auto-Purge Mode</th>
-                    <th className="px-4 py-3 text-right rounded-r-xl">Legal Holds</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-borderLight font-medium">
-                  {retentionPolicies.map((pol) => (
-                    <tr key={pol.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="px-4 py-3.5 font-bold text-navy">{pol.dataCategory}</td>
-                      <td className="px-4 py-3.5">
-                        <span className="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-blue-50 text-blue-800 border border-blue-200">
-                          {pol.retentionPeriodYears} Years
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-inputSurface text-textSecondary text-xs font-semibold border-y border-border">
+                <tr>
+                  <th className="px-4 py-3">Data Category</th>
+                  <th className="px-4 py-3">Duration</th>
+                  <th className="px-4 py-3">Legal Basis</th>
+                  <th className="px-4 py-3">Purge Mode</th>
+                  <th className="px-4 py-3 text-right">Active Holds</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-borderLight">
+                {retentionPolicies.map((pol) => (
+                  <tr key={pol.id} className="hover:bg-primary-50/40 transition-colors">
+                    <td className="px-4 py-3.5 font-semibold text-textPrimary">
+                      {pol.dataCategory}
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200">
+                        {pol.retentionPeriodYears} Years
+                      </span>
+                    </td>
+                    <td className="px-4 py-3.5 text-xs text-textSecondary max-w-sm leading-relaxed">
+                      {pol.legalBasis}
+                    </td>
+                    <td className="px-4 py-3.5 font-mono text-xs text-textPrimary">
+                      {pol.autoPurgeMode}
+                    </td>
+                    <td className="px-4 py-3.5 text-right">
+                      {pol.activeLegalHoldsCount > 0 ? (
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                          {pol.activeLegalHoldsCount} Hold Active
                         </span>
-                      </td>
-                      <td className="px-4 py-3.5 text-textSecondary max-w-sm leading-relaxed">
-                        {pol.legalBasis}
-                      </td>
-                      <td className="px-4 py-3.5 font-mono text-[11px] text-navy">
-                        {pol.autoPurgeMode}
-                      </td>
-                      <td className="px-4 py-3.5 text-right">
-                        {pol.activeLegalHoldsCount > 0 ? (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                            {pol.activeLegalHoldsCount} Hold Active
-                          </span>
-                        ) : (
-                          <span className="text-slate-400 text-[11px]">None</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                      ) : (
+                        <span className="text-textMuted text-xs">None</span>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </div>
       )}
 
-      {/* ======================================================== */}
-      {/* TAB 3: JUDICIAL LEGAL HOLDS                              */}
-      {/* ======================================================== */}
+      {/* TAB 3: LEGAL HOLDS */}
       {activeTab === 'legal-holds' && (
-        <div className="space-y-6">
-          <div className="p-6 rounded-3xl bg-white border border-borderLight shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="space-y-5">
+          <div className="aarovya-card p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <h4 className="text-base font-black text-navy flex items-center gap-2">
-                <Scale className="w-5 h-5 text-amber-600" /> Active Judicial & Regulatory Legal Holds
-              </h4>
-              <p className="text-xs text-textSecondary mt-0.5">
-                Freezes automatic data destruction schedules for records subject to ongoing subpoenas, criminal inquiries, or malpractice claims.
+              <h2 className="type-section-heading flex items-center gap-2">
+                <Scale className="w-5 h-5 text-amber-600" aria-hidden="true" />
+                <span>Active Legal &amp; Regulatory Holds</span>
+              </h2>
+              <p className="type-card-desc mt-0.5">
+                Suspends automated retention purging for records subject to official review or notice.
               </p>
             </div>
             <Button
@@ -462,52 +756,59 @@ export const AdminAuditLogs: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {legalHolds.map((h) => (
-              <div key={h.id} className="p-5 rounded-2xl bg-white border border-borderLight shadow-card space-y-3 flex flex-col justify-between">
+              <div key={h.id} className="aarovya-card p-5 space-y-3 flex flex-col justify-between">
                 <div className="space-y-2">
-                  <div className="flex items-start justify-between">
+                  <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="text-xs font-mono font-bold text-textSecondary">{h.id}</span>
-                      <h5 className="text-sm font-black text-navy mt-0.5">{h.courtOrAgencyReference}</h5>
+                      <span className="text-xs font-mono font-bold text-primary">{h.id}</span>
+                      <h3 className="text-base font-bold text-textPrimary mt-0.5">
+                        {h.courtOrAgencyReference}
+                      </h3>
                     </div>
                     <span
-                      className={`px-2.5 py-0.5 rounded-full text-[10px] font-black ${
+                      className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
                         h.status === 'Active Frozen'
-                          ? 'bg-rose-50 text-rose-800 border border-rose-200 animate-pulse'
-                          : 'bg-slate-100 text-slate-700'
+                          ? 'bg-rose-50 text-rose-800 border-rose-200'
+                          : 'bg-slate-100 text-slate-700 border-slate-200'
                       }`}
                     >
-                      {h.status.toUpperCase()}
+                      {h.status}
                     </span>
                   </div>
 
-                  <p className="text-xs text-textSecondary leading-relaxed">{h.reason}</p>
+                  <p className="text-sm text-textSecondary leading-relaxed">{h.reason}</p>
 
-                  <div className="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs space-y-1">
+                  <div className="bg-inputSurface p-3 rounded-xl border border-border text-xs space-y-1.5">
                     <div className="flex justify-between">
                       <span className="text-textSecondary">Target Custodian:</span>
-                      <span className="font-mono font-bold text-navy">{h.custodianEntityType} ({h.custodianEntityId})</span>
+                      <span className="font-mono font-bold text-textPrimary">
+                        {h.custodianEntityType} ({h.custodianEntityId})
+                      </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-textSecondary">Records Frozen:</span>
-                      <span className="font-bold text-rose-700">{h.recordsFrozenCount} Health Vault Records</span>
+                      <span className="text-textSecondary">Frozen Records:</span>
+                      <span className="font-bold text-rose-700">
+                        {h.recordsFrozenCount} Records
+                      </span>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-textSecondary">Issued By:</span>
-                      <span className="text-navy">{h.issuedByOfficer}</span>
+                      <span className="text-textPrimary font-medium">{h.issuedByOfficer}</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="pt-3 border-t border-borderLight flex items-center justify-between">
-                  <span className="text-[11px] text-textSecondary font-mono">Issued: {h.issuedDate}</span>
+                  <span className="text-xs text-textSecondary font-mono">
+                    Issued: {h.issuedDate}
+                  </span>
                   {h.status === 'Active Frozen' && (
                     <Button
                       variant="outline"
                       size="sm"
-                      className="text-amber-800 border-amber-200 hover:bg-amber-50"
                       onClick={() => handleReleaseLegalHold(h.id)}
                     >
-                      Release Legal Hold
+                      Release Hold
                     </Button>
                   )}
                 </div>
@@ -517,126 +818,119 @@ export const AdminAuditLogs: React.FC = () => {
         </div>
       )}
 
-      {/* ======================================================== */}
-      {/* TAB 4: NIST SP 800-88 DISPOSAL CERTIFICATES              */}
-      {/* ======================================================== */}
+      {/* TAB 4: DISPOSAL CERTIFICATES */}
       {activeTab === 'disposal' && (
-        <div className="space-y-6">
-          <div className="bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-4">
-            <h4 className="text-sm font-black text-navy uppercase tracking-wider flex items-center gap-2">
-              <Trash2 className="w-4 h-4 text-primary" /> NIST SP 800-88 Cryptographic Sanitization Certificates
-            </h4>
-            <p className="text-xs text-textSecondary">
-              Immutable disposal proofs recording certified cryptographic shredding of expired accounts and clinical documents upon expiration of statutory retention.
+        <div className="aarovya-card p-5 sm:p-6 space-y-4">
+          <div className="pb-3 border-b border-borderLight">
+            <h2 className="type-section-heading">Data Sanitization Records</h2>
+            <p className="type-card-desc mt-0.5">
+              Recorded certificates for expired accounts and clinical files sanitized after retention expiry.
             </p>
+          </div>
 
-            <div className="space-y-3">
-              {disposalCerts.map((cert) => (
-                <div key={cert.disposalId} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-navy text-xs">{cert.disposalId}</span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
-                        Sanitized & Certified
-                      </span>
-                    </div>
-                    <p className="text-xs text-textSecondary">Method: <strong>{cert.method}</strong></p>
-                    <p className="text-[10px] text-slate-500 font-mono">
-                      Wipe Proof SHA256: {cert.sha256VerificationHash}
-                    </p>
-                    <p className="text-[11px] text-textSecondary">
-                      Records Purged: <strong>{cert.recordsDisposedCount}</strong> · Verified by: {cert.disposalOfficer1} & {cert.disposalOfficer2}
-                    </p>
+          <div className="space-y-3">
+            {disposalCerts.map((cert) => (
+              <div
+                key={cert.disposalId}
+                className="p-4 rounded-xl bg-inputSurface border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono font-bold text-textPrimary text-xs">
+                      {cert.disposalId}
+                    </span>
+                    <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                      Certified
+                    </span>
                   </div>
-
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    leftIcon={<Download className="w-3.5 h-3.5" />}
-                    onClick={() => showToast(`Downloaded attested PDF Certificate for ${cert.disposalId}`, 'success')}
-                  >
-                    Download Certificate PDF
-                  </Button>
+                  <p className="text-xs text-textSecondary">
+                    Method: <strong className="text-textPrimary">{cert.method}</strong>
+                  </p>
+                  <p className="text-xs text-textSecondary">
+                    Records Purged: <strong>{cert.recordsDisposedCount}</strong> · Verified by:{' '}
+                    {cert.disposalOfficer1} &amp; {cert.disposalOfficer2}
+                  </p>
                 </div>
-              ))}
-            </div>
+
+                <Button
+                  variant="outline"
+                  size="sm"
+                  leftIcon={<Download className="w-3.5 h-3.5" />}
+                  onClick={() =>
+                    showToast(`Downloaded certificate record ${cert.disposalId}`, 'success')
+                  }
+                >
+                  Download Record
+                </Button>
+              </div>
+            ))}
           </div>
         </div>
       )}
 
-      {/* ======================================================== */}
-      {/* AUDIT LOG DETAILS MODAL                                  */}
-      {/* ======================================================== */}
+      {/* AUDIT DETAILS MODAL */}
       {inspectingLog && (
-        <div className="fixed inset-0 z-50 bg-navy/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 space-y-5 shadow-2xl border border-borderLight animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-surface rounded-2xl border-2 border-primary/40 max-w-xl w-full p-6 sm:p-7 space-y-5 shadow-2xl">
             <div className="flex items-start justify-between border-b border-borderLight pb-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                    Event ID: {inspectingLog.id}
+                  <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary-50 text-primary border border-primary/20">
+                    Event {inspectingLog.id}
                   </span>
                   <Badge variant={actionColors[inspectingLog.action] || 'neutral'} size="sm">
                     {inspectingLog.action}
                   </Badge>
                 </div>
-                <h3 className="text-lg font-black text-navy mt-1.5">Audit Trail Verification</h3>
-                <p className="text-xs text-textSecondary mt-0.5">Timestamp: {inspectingLog.timestamp}</p>
+                <h3 className="type-modal-heading mt-1.5">Audit Entry Details</h3>
+                <p className="text-xs text-textSecondary mt-0.5">
+                  Timestamp: {inspectingLog.timestamp}
+                </p>
               </div>
               <button
+                type="button"
                 onClick={() => setInspectingLog(null)}
-                className="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-navy hover:bg-slate-200 flex items-center justify-center font-bold"
+                aria-label="Close modal"
+                className="w-8 h-8 rounded-full bg-inputSurface text-textSecondary hover:text-textPrimary border border-border flex items-center justify-center"
               >
-                ✕
+                <XCircle className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="space-y-3">
-              <div className="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                <div>
-                  <span className="text-slate-500 font-medium">Actor / User:</span>
-                  <p className="font-bold text-navy text-sm mt-0.5">{inspectingLog.user}</p>
-                </div>
-                <div>
-                  <span className="text-slate-500 font-medium">Role:</span>
-                  <p className="font-semibold text-navy mt-0.5">{inspectingLog.role}</p>
-                </div>
-                <div>
-                  <span className="text-slate-500 font-medium">IP Address / Gateway:</span>
-                  <p className="font-mono font-semibold text-navy mt-0.5">{inspectingLog.ipAddress || '192.168.1.104'}</p>
-                </div>
-                <div>
-                  <span className="text-slate-500 font-medium">Verification Status:</span>
-                  <p className="font-extrabold text-emerald-700 mt-0.5 flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Authenticated
-                  </p>
-                </div>
-              </div>
-
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-inputSurface p-4 rounded-xl border border-border">
               <div>
-                <span className="text-xs font-extrabold uppercase tracking-wider text-textSecondary block mb-1">
-                  Full Action Payload
-                </span>
-                <p className="text-xs sm:text-sm text-textSecondary bg-white p-3.5 rounded-xl border border-borderLight leading-relaxed">
-                  {inspectingLog.details}
+                <span className="text-textSecondary font-medium">Actor / User:</span>
+                <p className="font-bold text-textPrimary text-sm mt-0.5">{inspectingLog.user}</p>
+              </div>
+              <div>
+                <span className="text-textSecondary font-medium">Role:</span>
+                <p className="font-semibold text-textPrimary mt-0.5">{inspectingLog.role}</p>
+              </div>
+              <div>
+                <span className="text-textSecondary font-medium">Source IP:</span>
+                <p className="font-mono font-semibold text-textPrimary mt-0.5">
+                  {inspectingLog.ipAddress || '—'}
                 </p>
               </div>
-
-              <div className="p-3 bg-blue-50/60 rounded-xl border border-blue-200 text-[11px] text-blue-900 space-y-1">
-                <span className="font-bold block">Cryptographic Immutability Validation:</span>
-                <p className="font-mono text-[10px] text-blue-800 break-all">
-                  SHA256: 8f9b2d87e14a22c501f78bb0912cb8491c3d0ef095034612d91bb328ad17e29a
+              <div>
+                <span className="text-textSecondary font-medium">Event Status:</span>
+                <p className="font-bold text-emerald-700 mt-0.5 flex items-center gap-1">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Recorded
                 </p>
-                <p className="text-[10px] text-blue-700">Tamper-proof signature verified against national root certificate.</p>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-borderLight">
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => setInspectingLog(null)}
-              >
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-textSecondary block mb-1.5">
+                Event Description
+              </span>
+              <p className="text-sm text-textPrimary bg-inputSurface p-3.5 rounded-xl border border-border leading-relaxed">
+                {inspectingLog.details}
+              </p>
+            </div>
+
+            <div className="flex justify-end pt-3 border-t border-borderLight">
+              <Button variant="primary" size="sm" onClick={() => setInspectingLog(null)}>
                 Close Entry
               </Button>
             </div>
@@ -644,44 +938,46 @@ export const AdminAuditLogs: React.FC = () => {
         </div>
       )}
 
-      {/* ======================================================== */}
-      {/* ATTACH LEGAL HOLD MODAL                                  */}
-      {/* ======================================================== */}
+      {/* ATTACH LEGAL HOLD MODAL */}
       {isNewHoldModalOpen && (
-        <div className="fixed inset-0 z-50 bg-navy/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-4 shadow-2xl border border-borderLight animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 bg-slate-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-surface rounded-2xl border-2 border-primary/40 max-w-lg w-full p-6 sm:p-7 space-y-4 shadow-2xl">
             <div className="flex items-start justify-between border-b border-borderLight pb-3">
               <div>
-                <h3 className="text-lg font-black text-navy">Attach Statutory Legal Hold</h3>
-                <p className="text-xs text-textSecondary">Freeze automated disposal and lock clinical evidence</p>
+                <h3 className="type-modal-heading">Attach Legal Hold</h3>
+                <p className="text-xs text-textSecondary">
+                  Suspend automatic disposal for affected records
+                </p>
               </div>
               <button
+                type="button"
                 onClick={() => setIsNewHoldModalOpen(false)}
-                className="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:text-navy hover:bg-slate-200 flex items-center justify-center font-bold"
+                aria-label="Close modal"
+                className="w-8 h-8 rounded-full bg-inputSurface text-textSecondary hover:text-textPrimary border border-border flex items-center justify-center"
               >
-                ✕
+                <XCircle className="w-4 h-4" />
               </button>
             </div>
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="font-bold text-navy block mb-1">Court / Agency Reference:</label>
+                <label className="type-form-label block mb-1">Court / Agency Reference</label>
                 <input
                   type="text"
                   value={newHoldCourtRef}
                   onChange={(e) => setNewHoldCourtRef(e.target.value)}
                   placeholder="e.g. HC/BOM/MED-NEGL/2026/891"
-                  className="w-full p-2.5 rounded-xl border border-borderLight text-xs text-navy"
+                  className="aarovya-input pl-3.5 pr-3.5"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="font-bold text-navy block mb-1">Target Entity Type:</label>
+                  <label className="type-form-label block mb-1">Entity Type</label>
                   <select
                     value={newHoldEntityType}
-                    onChange={(e) => setNewHoldEntityType(e.target.value as any)}
-                    className="w-full p-2.5 rounded-xl border border-borderLight text-xs text-navy bg-white"
+                    onChange={(e) => setNewHoldEntityType(e.target.value as typeof newHoldEntityType)}
+                    className="aarovya-input pl-3 pr-3"
                   >
                     <option value="Doctor">Doctor</option>
                     <option value="Laboratory">Laboratory</option>
@@ -690,36 +986,36 @@ export const AdminAuditLogs: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="font-bold text-navy block mb-1">Target Identifier:</label>
+                  <label className="type-form-label block mb-1">Target Entity ID</label>
                   <input
                     type="text"
                     value={newHoldEntityId}
                     onChange={(e) => setNewHoldEntityId(e.target.value)}
-                    placeholder="e.g. doc-9941-unauth"
-                    className="w-full p-2.5 rounded-xl border border-borderLight text-xs text-navy"
+                    placeholder="e.g. doc-9941"
+                    className="aarovya-input pl-3.5 pr-3.5"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="font-bold text-navy block mb-1">Judicial Reason / Subpoena Details:</label>
+                <label className="type-form-label block mb-1">Reason / Order Summary</label>
                 <textarea
                   value={newHoldReason}
                   onChange={(e) => setNewHoldReason(e.target.value)}
                   rows={2}
-                  placeholder="State investigation scope, medical board inquiry number, or court orders."
-                  className="w-full p-2.5 rounded-xl border border-borderLight text-xs text-navy"
+                  placeholder="State investigation or agency reference..."
+                  className="w-full p-3 rounded-xl border-[1.5px] border-borderStrong/80 bg-inputSurface focus:bg-white text-sm text-textPrimary"
                 />
               </div>
 
               <div>
-                <label className="font-bold text-navy block mb-1">Records to Freeze:</label>
+                <label className="type-form-label block mb-1">Records to Freeze</label>
                 <input
                   type="number"
                   value={newHoldFrozenCount}
                   onChange={(e) => setNewHoldFrozenCount(Number(e.target.value))}
                   min={1}
-                  className="w-full p-2.5 rounded-xl border border-borderLight text-xs text-navy"
+                  className="aarovya-input pl-3.5 pr-3.5"
                 />
               </div>
             </div>
@@ -738,7 +1034,7 @@ export const AdminAuditLogs: React.FC = () => {
                 leftIcon={<Scale className="w-3.5 h-3.5" />}
                 onClick={handleCreateLegalHold}
               >
-                Inscribe Legal Freeze
+                Apply Legal Hold
               </Button>
             </div>
           </div>

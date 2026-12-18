@@ -3,6 +3,7 @@ import { PageHeader } from '../../components/layout/PageHeader';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { Modal } from '../../components/common/Modal';
+import { GradientKpiCard, GaugeKpiCard } from '../../components/common/ExecutiveStats';
 import {
   Calendar,
   Clock,
@@ -117,63 +118,109 @@ export const DoctorAppointments: React.FC = () => {
 
   return (
     <div className="space-y-6 w-full">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <PageHeader
-          title="Clinical Appointment Schedule"
-          subtitle="Manage OPD in-person visits and asynchronous telemedicine consultations with collision guardrails"
+      <PageHeader
+        title="Clinical Appointment Schedule"
+        subtitle="Manage OPD in-person visits and asynchronous telemedicine consultations"
+        action={
+          <Button
+            variant="primary"
+            size="md"
+            leftIcon={<Plus className="w-4 h-4" />}
+            onClick={handleOpenNewBooking}
+          >
+            Book Clinical Slot
+          </Button>
+        }
+      />
+
+      {/* Appointment Metrics Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <GradientKpiCard
+          tone="blue"
+          title="Total Scheduled"
+          value={appointments.length}
+          subtitle="All clinical slots"
+          icon={<Calendar className="w-4 h-4 text-white" aria-hidden="true" />}
         />
-        <Button
-          variant="primary"
-          size="sm"
-          leftIcon={<Plus className="w-4 h-4" />}
-          onClick={handleOpenNewBooking}
-          className="self-start sm:self-auto"
-        >
-          Book Clinical Slot
-        </Button>
+        <GradientKpiCard
+          tone="teal"
+          title="In-Person OPD"
+          value={appointments.filter((a) => a.mode === 'in_person').length}
+          subtitle="Clinic visits"
+          icon={<Stethoscope className="w-4 h-4 text-white" aria-hidden="true" />}
+        />
+        <GradientKpiCard
+          tone="indigo"
+          title="Telemedicine"
+          value={appointments.filter((a) => a.mode === 'async_telemedicine').length}
+          subtitle="Remote reviews"
+          icon={<Clock className="w-4 h-4 text-white" aria-hidden="true" />}
+        />
+        <GaugeKpiCard
+          title="Completed Visits"
+          valueText={`${appointments.filter((a) => a.status === 'completed').length} Done`}
+          subtitle={`${appointments.length} total visits`}
+          percentage={
+            appointments.length > 0
+              ? (appointments.filter((a) => a.status === 'completed').length / appointments.length) *
+                100
+              : 0
+          }
+          strokeColor="#0369A1"
+          trackColor="#E0F2FE"
+          valueColorClass="text-primary"
+        />
       </div>
 
       {/* Filter and Mode Control Bar */}
-      <div className="bg-white rounded-2xl border border-borderLight p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div className="!bg-white rounded-2xl border-[1.5px] border-borderLight border-t-[3px] border-t-primary p-4 shadow-card flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-bold text-navy flex items-center gap-1.5 mr-2">
-            <Filter className="w-3.5 h-3.5 text-primary" /> Filter Mode:
+          <span className="font-bold text-navy flex items-center gap-1.5 mr-1">
+            <Filter className="w-4 h-4 text-primary" /> Filter Mode:
           </span>
-          <button
-            type="button"
-            onClick={() => setFilterMode('all')}
-            className={`px-3 py-1.5 rounded-xl font-bold transition-all ${
-              filterMode === 'all' ? 'bg-primary text-white shadow-xs' : 'bg-slate-100 text-textSecondary hover:bg-slate-200'
-            }`}
-          >
-            All Modes ({appointments.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterMode('in_person')}
-            className={`px-3 py-1.5 rounded-xl font-bold transition-all ${
-              filterMode === 'in_person' ? 'bg-primary text-white shadow-xs' : 'bg-slate-100 text-textSecondary hover:bg-slate-200'
-            }`}
-          >
-            In-Person OPD ({appointments.filter((a) => a.mode === 'in_person').length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilterMode('async_telemedicine')}
-            className={`px-3 py-1.5 rounded-xl font-bold transition-all ${
-              filterMode === 'async_telemedicine' ? 'bg-primary text-white shadow-xs' : 'bg-slate-100 text-textSecondary hover:bg-slate-200'
-            }`}
-          >
-            Async Telemedicine ({appointments.filter((a) => a.mode === 'async_telemedicine').length})
-          </button>
+          <div className="inline-flex flex-wrap items-center gap-1.5 p-1 bg-surfaceElevated border border-borderLight rounded-xl">
+            <button
+              type="button"
+              onClick={() => setFilterMode('all')}
+              className={`px-3 py-1.5 rounded-lg font-semibold border transition-all ${
+                filterMode === 'all'
+                  ? 'bg-primary text-white border-primary shadow-xs font-bold'
+                  : 'bg-white border-borderLight text-textPrimary hover:bg-primary-50 hover:text-primary'
+              }`}
+            >
+              All Modes ({appointments.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterMode('in_person')}
+              className={`px-3 py-1.5 rounded-lg font-semibold border transition-all ${
+                filterMode === 'in_person'
+                  ? 'bg-primary text-white border-primary shadow-xs font-bold'
+                  : 'bg-white border-borderLight text-textPrimary hover:bg-primary-50 hover:text-primary'
+              }`}
+            >
+              In-Person OPD ({appointments.filter((a) => a.mode === 'in_person').length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setFilterMode('async_telemedicine')}
+              className={`px-3 py-1.5 rounded-lg font-semibold border transition-all ${
+                filterMode === 'async_telemedicine'
+                  ? 'bg-primary text-white border-primary shadow-xs font-bold'
+                  : 'bg-white border-borderLight text-textPrimary hover:bg-primary-50 hover:text-primary'
+              }`}
+            >
+              Async Telemedicine ({appointments.filter((a) => a.mode === 'async_telemedicine').length})
+            </button>
+          </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-textSecondary font-medium">Status:</span>
+          <span className="text-textSecondary font-semibold text-xs">Status:</span>
           <select
             value={filterStatus}
             onChange={(e) => setFilterStatus(e.target.value)}
-            className="px-2.5 py-1.5 bg-slate-50 border border-borderLight rounded-xl text-navy font-semibold"
+            className="px-3 py-2 !bg-white border-[1.5px] border-borderStrong rounded-xl text-navy font-semibold text-xs sm:text-sm"
           >
             <option value="all">All Statuses</option>
             <option value="scheduled">Scheduled</option>
@@ -187,55 +234,73 @@ export const DoctorAppointments: React.FC = () => {
       {/* Appointment Cards List */}
       <div className="space-y-3.5">
         {filteredAppointments.length === 0 ? (
-          <div className="p-8 text-center bg-white rounded-3xl border border-borderLight text-textSecondary text-sm">
+          <div className="p-8 text-center !bg-white rounded-2xl border-[1.5px] border-borderLight text-textSecondary text-sm">
             No appointments match the selected filter criteria.
           </div>
         ) : (
-          filteredAppointments.map((apt) => (
+          filteredAppointments.map((apt) => {
+            const cardBorder =
+              apt.status === 'completed'
+                ? 'border-emerald-200 border-l-emerald-600 hover:border-emerald-400'
+                : apt.status === 'in_waiting'
+                ? 'border-amber-200 border-l-amber-500 hover:border-amber-400'
+                : apt.status === 'rescheduled'
+                ? 'border-violet-200 border-l-violet-600 hover:border-violet-400'
+                : 'border-sky-200 border-l-sky-600 hover:border-sky-400';
+            const statusPill =
+              apt.status === 'completed'
+                ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                : apt.status === 'in_waiting'
+                ? 'bg-amber-100 text-amber-800 border-amber-200'
+                : apt.status === 'rescheduled'
+                ? 'bg-violet-100 text-violet-800 border-violet-200'
+                : 'bg-sky-100 text-sky-800 border-sky-200';
+            return (
             <div
               key={apt.id}
-              className="bg-white rounded-3xl border border-borderLight p-5 sm:p-6 shadow-card hover:shadow-card-hover transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+              className={`!bg-white rounded-2xl border-[1.5px] border-l-4 ${cardBorder} p-5 sm:p-6 shadow-card hover:shadow-elevated transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-4`}
             >
               <div className="flex items-start sm:items-center gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-sky-100 text-sky-800 font-bold flex items-center justify-center text-sm flex-shrink-0 border border-sky-200">
-                  <User className="w-5 h-5" />
+                <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0369A1] to-[#0284C7] text-white font-bold flex items-center justify-center text-sm flex-shrink-0 shadow-sm">
+                  {apt.patientName.split(' ').map((n: string) => n[0]).join('').slice(0,2).toUpperCase()}
                 </div>
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h4 className="font-bold text-navy text-base">{apt.patientName}</h4>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-50 text-danger border border-rose-200">
+                    <h4 className="font-bold text-textPrimary text-[16px]">{apt.patientName}</h4>
+                    <span className="text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-rose-50 text-danger border border-rose-200">
                       {apt.bloodGroup}
                     </span>
-                    <span className="text-[11px] font-mono text-textSecondary bg-slate-100 px-2 py-0.5 rounded-md">
+                    <span className="text-[11px] font-mono text-textSecondary bg-surfaceElevated border border-borderLight px-2 py-0.5 rounded-md">
                       {apt.patientAbha}
                     </span>
                     <span
-                      className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                      className={`text-[10.5px] font-bold px-2.5 py-0.5 rounded-full border ${
                         apt.mode === 'in_person'
-                          ? 'bg-blue-50 text-blue-700 border border-blue-200'
-                          : 'bg-purple-50 text-purple-700 border border-purple-200'
+                          ? 'bg-sky-50 text-sky-800 border-sky-200'
+                          : 'bg-violet-50 text-violet-800 border-violet-200'
                       }`}
                     >
                       {apt.mode === 'in_person' ? 'In-Person OPD' : 'Async Telemedicine'}
                     </span>
+                    <span className={`text-[10.5px] font-bold px-2.5 py-0.5 rounded-full border capitalize ${statusPill}`}>
+                      {apt.status.replace('_', ' ')}
+                    </span>
                   </div>
 
-                  <p className="text-xs text-textSecondary max-w-2xl">{apt.chiefComplaint}</p>
+                  <p className="text-[13px] text-textSecondary max-w-2xl">{apt.chiefComplaint}</p>
 
-                  <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-primary pt-1">
-                    <span className="flex items-center gap-1 text-navy font-bold">
+                  <div className="flex flex-wrap items-center gap-3 text-[13px] font-semibold text-primary pt-1">
+                    <span className="flex items-center gap-1 text-textPrimary font-bold">
                       <Calendar className="w-3.5 h-3.5 text-primary" /> {apt.date}
                     </span>
                     <span>•</span>
-                    <span className="flex items-center gap-1 text-navy font-bold">
+                    <span className="flex items-center gap-1 text-textPrimary font-bold">
                       <Clock className="w-3.5 h-3.5 text-primary" /> {apt.timeSlot}
                     </span>
                     <span>•</span>
-                    <span className="flex items-center gap-1 text-slate-500 font-normal">
-                      <Phone className="w-3.5 h-3.5" /> {apt.patientPhone}
+                    <span className="flex items-center gap-1 text-textSecondary font-medium">
+                      <Phone className="w-3.5 h-3.5 text-emerald-600" /> {apt.patientPhone}
                     </span>
-                    <span>•</span>
-                    <span className="text-emerald-700 font-bold capitalize">{apt.status.replace('_', ' ')}</span>
                   </div>
                 </div>
               </div>
@@ -260,7 +325,8 @@ export const DoctorAppointments: React.FC = () => {
                 </Button>
               </div>
             </div>
-          ))
+            );
+          })
         )}
       </div>
 

@@ -1,5 +1,4 @@
 import React from 'react';
-import { ShieldCheck, Activity, Lock } from 'lucide-react';
 
 export const AdminFooter: React.FC = () => {
   return (
@@ -15,22 +14,8 @@ export const AdminFooter: React.FC = () => {
         </span>
       </div>
 
-      {/* Center: Compliance Badges (Desktop) */}
-      <div className="hidden lg:flex items-center gap-3 text-slate-500">
-        <span className="flex items-center gap-1 font-medium">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-          ABDM Certified
-        </span>
-        <span className="text-slate-300">•</span>
-        <span className="flex items-center gap-1 font-medium">
-          <Lock className="w-3.5 h-3.5 text-blue-600" />
-          AES-256-GCM Vault
-        </span>
-        <span className="text-slate-300">•</span>
-        <span className="font-medium">
-          HIPAA & DPDP Compliant
-        </span>
-      </div>
+      {/* Center: Factual Security Note (Desktop) */}
+      <span className="hidden lg:flex text-slate-500 text-xs font-medium">AES-256 Encrypted · Access Audit Logged</span>
 
       {/* Right: Telemetry & Version */}
       <div className="flex items-center gap-3 flex-shrink-0">

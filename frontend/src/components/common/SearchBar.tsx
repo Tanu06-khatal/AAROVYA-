@@ -28,7 +28,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           aria-label={placeholder}
-          className="w-full pl-10 pr-9 py-2 sm:py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy placeholder:text-textSecondary/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus:border-primary transition-all shadow-sm"
+          className="w-full pl-10 pr-9 py-2 sm:py-2.5 text-xs sm:text-sm bg-surfaceElevated border-[1.5px] border-borderStrong rounded-xl text-textPrimary placeholder:text-textMuted focus:!bg-white focus:outline-none focus:ring-4 focus:ring-focusRing focus:border-primary transition-all shadow-2xs"
         />
         {value && (
           <button

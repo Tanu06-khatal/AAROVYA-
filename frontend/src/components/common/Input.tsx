@@ -26,7 +26,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     },
     ref
   ) => {
-    const inputId = id || (label ? `input-${label.toLowerCase().replace(/\s+/g, '-')}` : undefined);
+    const inputId = id || (label ? `input-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : undefined);
     const helperId = helperText ? `${inputId}-helper` : undefined;
     const errorId = error ? `${inputId}-error` : undefined;
 
@@ -35,16 +35,19 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-xs font-bold text-navy uppercase tracking-wider"
+            className="block text-[13.5px] font-semibold text-textPrimary leading-[1.4]"
           >
             {label}
             {isRequired && <span className="text-danger ml-0.5" aria-hidden="true">*</span>}
           </label>
         )}
 
-        <div className="relative rounded-xl shadow-xs">
+        <div className="relative rounded-lg">
           {leftIcon && (
-            <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-textSecondary" aria-hidden="true">
+            <div
+              className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-textMuted"
+              aria-hidden="true"
+            >
               {leftIcon}
             </div>
           )}
@@ -56,42 +59,42 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             aria-invalid={!!error}
             aria-describedby={error ? errorId : helperText ? helperId : undefined}
             className={`
-              w-full text-xs sm:text-sm bg-white border rounded-xl text-navy transition-all duration-150
-              placeholder:text-textSecondary/60 focus:outline-none focus:ring-2
-              disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed
+              w-full min-h-[44px] text-[15px] leading-[1.4] bg-inputSurface border-[1.5px] rounded-lg text-textPrimary transition-all duration-150 shadow-2xs
+              placeholder:text-textMuted placeholder:text-sm focus:bg-white focus:outline-none focus:ring-4
+              disabled:bg-slate-100 disabled:text-slate-500 disabled:border-slate-200 disabled:cursor-not-allowed
               ${leftIcon ? 'pl-10' : 'pl-3.5'}
               ${rightIcon || error ? 'pr-10' : 'pr-3.5'}
               py-2.5
               ${
                 error
-                  ? 'border-danger focus:border-danger focus:ring-danger/20 text-danger'
-                  : 'border-borderLight hover:border-slate-300 focus:border-primary focus:ring-primary/20'
+                  ? 'border-danger bg-rose-50/40 focus:border-danger focus:ring-danger/20'
+                  : 'border-borderStrong/80 hover:border-primary/70 focus:border-primary focus:ring-focusRing'
               }
               ${className}
             `}
             {...props}
           />
 
-          {error ? (
+          {error && !rightIcon ? (
             <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center pointer-events-none text-danger" aria-hidden="true">
               <AlertCircle className="w-4 h-4" />
             </div>
           ) : rightIcon ? (
-            <div className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-textSecondary">
+            <div className="absolute inset-y-0 right-0 pr-3 flex items-center text-textSecondary">
               {rightIcon}
             </div>
           ) : null}
         </div>
 
         {error && (
-          <p id={errorId} className="text-xs text-danger flex items-center gap-1 font-medium mt-1">
-            <span aria-hidden="true">●</span>
+          <p id={errorId} role="alert" className="text-[12.5px] leading-[1.4] text-danger flex items-center gap-1.5 font-medium mt-1">
+            <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" aria-hidden="true" />
             <span>{error}</span>
           </p>
         )}
 
         {!error && helperText && (
-          <p id={helperId} className="text-xs text-textSecondary mt-1">
+          <p id={helperId} className="text-xs text-textSecondary leading-[1.4] mt-1">
             {helperText}
           </p>
         )}

@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { useNotifications } from '../../context/NotificationContext';
 import { ConsentService } from '../../services/api';
+import { validateRequiredText } from '../../utils/validation';
 
 export const ConsentPrivacyCenter: React.FC = () => {
   const [consents, setConsents] = useState<ConsentRecord[]>(mockConsentRecords);
@@ -70,6 +71,12 @@ export const ConsentPrivacyCenter: React.FC = () => {
   };
 
   const handleCreateGrant = async () => {
+    const recRes = validateRequiredText(recipientName, 'Recipient name', 2, 120);
+    if (!recRes.valid) {
+      showToast(recRes.error || 'Recipient name is required.', 'error');
+      return;
+    }
+
     const selectedScopes: string[] = [];
     if (scopeRecords.reports) selectedScopes.push('Lab Reports');
     if (scopeRecords.prescriptions) selectedScopes.push('Prescriptions');
@@ -77,14 +84,24 @@ export const ConsentPrivacyCenter: React.FC = () => {
     if (scopeRecords.vitals) selectedScopes.push('Health Vitals');
     if (scopeRecords.insurance) selectedScopes.push('Insurance Claims');
 
+    if (selectedScopes.length === 0) {
+      showToast('Select at least one record category to share.', 'error');
+      return;
+    }
+
     const selectedActions: ('view' | 'download' | 'share' | 'extract_ai')[] = [];
     if (actionsAllowed.view) selectedActions.push('view');
     if (actionsAllowed.download) selectedActions.push('download');
     if (actionsAllowed.share) selectedActions.push('share');
     if (actionsAllowed.extract_ai) selectedActions.push('extract_ai');
 
+    if (selectedActions.length === 0) {
+      showToast('Select at least one permitted action.', 'error');
+      return;
+    }
+
     const newGrant = await ConsentService.createGrant({
-      entityName: recipientName.trim() || 'Medical Facility',
+      entityName: recipientName.trim(),
       entityRole: recipientRole,
       purpose: consentPurpose,
       accessItems: selectedScopes,
@@ -96,7 +113,7 @@ export const ConsentPrivacyCenter: React.FC = () => {
     setIsGrantPreviewOpen(false);
     setIsGrantModalOpen(false);
     setRecipientName('');
-    showToast(`Sovereign consent grant issued to ${newGrant.entityName}.`, 'success');
+    showToast(`Consent grant created for ${newGrant.entityName}.`, 'success');
   };
 
   const activeList = consents.filter(c => c.status === 'active');
@@ -115,8 +132,8 @@ export const ConsentPrivacyCenter: React.FC = () => {
   return (
     <div className="space-y-6 w-full">
       <PageHeader
-        title="Consent & Data Sovereignty Center"
-        subtitle="Manage granular patient consent grants, define allowed clinical scopes, and revoke access on demand"
+        title="Sharing & Consent Management"
+        subtitle="Manage who can view your records, set permitted actions, and revoke access anytime"
         action={
           <Button
             variant="primary"
@@ -128,6 +145,37 @@ export const ConsentPrivacyCenter: React.FC = () => {
           </Button>
         }
       />
+
+      {/* Summary Strip with Decorative Color-Coded Borders */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="p-4 rounded-2xl bg-white border-2 border-emerald-200 border-l-4 border-l-emerald-600 shadow-card flex items-center justify-between">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wide text-emerald-800 block">Active Grants</span>
+            <span className="text-2xl font-bold text-textPrimary mt-0.5 block">{activeList.length}</span>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center">
+            <ShieldCheck className="w-5 h-5" />
+          </div>
+        </div>
+        <div className="p-4 rounded-2xl bg-white border-2 border-amber-200 border-l-4 border-l-amber-500 shadow-card flex items-center justify-between">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wide text-amber-800 block">Expired Grants</span>
+            <span className="text-2xl font-bold text-textPrimary mt-0.5 block">{expiredList.length}</span>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center">
+            <Clock className="w-5 h-5" />
+          </div>
+        </div>
+        <div className="p-4 rounded-2xl bg-white border-2 border-rose-200 border-l-4 border-l-rose-600 shadow-card flex items-center justify-between">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wide text-rose-800 block">Revoked Grants</span>
+            <span className="text-2xl font-bold text-textPrimary mt-0.5 block">{revokedList.length}</span>
+          </div>
+          <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center justify-center">
+            <Trash2 className="w-5 h-5" />
+          </div>
+        </div>
+      </div>
 
       {/* Navigation Tabs */}
       <Tabs
@@ -147,68 +195,115 @@ export const ConsentPrivacyCenter: React.FC = () => {
       {activeTab === 'active' && (
         <div className="space-y-4">
           {activeList.length > 0 ? (
-            activeList.map((consent) => (
-              <div
-                key={consent.id}
-                className="bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-4"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <h4 className="font-extrabold text-navy text-base">{consent.entityName}</h4>
-                      <Badge variant="verified">Active Grant</Badge>
+            activeList.map((consent) => {
+              const isDoctor =
+                consent.entityRole.toLowerCase().includes('doctor') ||
+                consent.entityRole.toLowerCase().includes('cardio') ||
+                consent.entityRole.toLowerCase().includes('physician');
+              return (
+                <div
+                  key={consent.id}
+                  className={`bg-white rounded-2xl border-2 border-borderLight border-l-4 ${isDoctor ? 'border-l-sky-600' : 'border-l-orange-600'
+                    } p-6 shadow-card hover:shadow-elevated transition-all space-y-4`}
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="flex items-start gap-3.5">
+                      <div
+                        className={`w-11 h-11 rounded-xl border flex items-center justify-center flex-shrink-0 ${isDoctor
+                          ? 'bg-sky-50 border-sky-200 text-sky-700'
+                          : 'bg-orange-50 border-orange-200 text-orange-700'
+                          }`}
+                      >
+                        {isDoctor ? <UserCheck className="w-5 h-5" /> : <Building2 className="w-5 h-5" />}
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2.5 flex-wrap">
+                          <h4 className="font-bold text-textPrimary text-base">{consent.entityName}</h4>
+                          <Badge variant="verified">Active Grant</Badge>
+                        </div>
+                        <p className="text-[13px] text-textSecondary mt-0.5">
+                          {consent.entityRole} · Purpose: <strong className="text-textPrimary">{consent.purpose}</strong>
+                        </p>
+                      </div>
                     </div>
-                    <p className="text-xs text-textSecondary mt-0.5">{consent.entityRole} · Purpose: <strong className="text-navy">{consent.purpose}</strong></p>
-                  </div>
 
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setRevokeTarget(consent)}
-                    leftIcon={<Trash2 className="w-3.5 h-3.5 text-danger" />}
-                    className="text-danger hover:bg-rose-50 border-danger/30"
-                  >
-                    Revoke Immediately
-                  </Button>
-                </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setRevokeTarget(consent)}
+                      leftIcon={<Trash2 className="w-3.5 h-3.5 text-danger" />}
+                      className="text-danger hover:bg-rose-50 border-rose-300 font-semibold"
+                    >
+                      Revoke Immediately
+                    </Button>
+                  </div>
 
                 {/* Scope & Permitted Actions Details */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs pt-3 border-t border-borderLight">
-                  <div>
-                    <span className="font-bold text-navy text-[11px] uppercase tracking-wider block mb-1.5">Authorized Record Scope:</span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {consent.accessItems.map((item, idx) => (
-                        <span key={idx} className="bg-primary-50 text-primary font-bold px-2 py-0.5 rounded-md border border-borderLight text-[11px]">
-                          {item}
-                        </span>
-                      ))}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13px] pt-3.5 border-t border-borderLight">
+                  <div className="p-3.5 rounded-xl bg-emerald-50/40 border border-emerald-200">
+                    <span className="font-bold text-emerald-900 text-xs uppercase tracking-wider block mb-2">
+                      Authorized Record Scope
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {consent.accessItems.map((item, idx) => {
+                        const scopePillStyles = [
+                          'bg-emerald-50 text-emerald-800 border-emerald-200',
+                          'bg-sky-50 text-sky-800 border-sky-200',
+                          'bg-violet-50 text-violet-800 border-violet-200',
+                          'bg-amber-50 text-amber-800 border-amber-200',
+                        ];
+                        return (
+                          <span
+                            key={idx}
+                            className={`font-bold px-2.5 py-1 rounded-lg border text-xs ${scopePillStyles[idx % scopePillStyles.length]}`}
+                          >
+                            {item}
+                          </span>
+                        );
+                      })}
                     </div>
                   </div>
 
-                  <div>
-                    <span className="font-bold text-navy text-[11px] uppercase tracking-wider block mb-1.5">Permitted Actions:</span>
-                    <div className="flex flex-wrap gap-1.5">
-                      {(consent.permittedActions || ['view']).map((action, idx) => (
-                        <span key={idx} className="bg-slate-100 text-slate-700 font-semibold px-2 py-0.5 rounded-md text-[11px] capitalize">
-                          {action.replace('_', ' ')}
-                        </span>
-                      ))}
+                  <div className="p-3.5 rounded-xl bg-sky-50/40 border border-sky-200">
+                    <span className="font-bold text-sky-900 text-xs uppercase tracking-wider block mb-2">
+                      Permitted Actions
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {(consent.permittedActions || ['view']).map((action, idx) => {
+                        const actionStyles: Record<string, string> = {
+                          view: 'bg-sky-50 text-sky-800 border-sky-200',
+                          download: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+                          share: 'bg-amber-50 text-amber-800 border-amber-200',
+                          extract_ai: 'bg-teal-50 text-teal-800 border-teal-200',
+                        };
+                        return (
+                          <span
+                            key={idx}
+                            className={`font-bold px-2.5 py-1 rounded-lg border text-xs capitalize ${
+                              actionStyles[action] || 'bg-slate-50 text-slate-800 border-slate-200'
+                            }`}
+                          >
+                            {action.replace('_', ' ')}
+                          </span>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between text-[11px] text-textSecondary pt-2 border-t border-slate-100">
-                  <span>Issued: {consent.grantedDate}</span>
-                  <span className="flex items-center gap-1 font-semibold text-primary">
-                    <Clock className="w-3.5 h-3.5" />
+                <div className="flex items-center justify-between text-xs text-textSecondary pt-2.5 border-t border-borderLight">
+                  <span className="font-medium">Issued: <strong className="text-textPrimary">{consent.grantedDate}</strong></span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 font-semibold text-amber-900">
+                    <Clock className="w-3.5 h-3.5 text-amber-600" />
                     <span>Expires: {consent.expiresDate}</span>
                   </span>
                 </div>
               </div>
-            ))
+              );
+            })
           ) : (
-            <div className="p-12 text-center bg-white rounded-3xl border border-borderLight text-textSecondary text-xs">
-              No active third-party consent grants. Your medical data is strictly private.
+            <div className="p-12 text-center bg-white rounded-2xl border-2 border-borderLight text-textSecondary text-sm">
+              No active consent grants. Your medical records remain private until you share them.
             </div>
           )}
         </div>

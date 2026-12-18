@@ -10,7 +10,7 @@ import { NotFoundPage } from '../pages/public/NotFoundPage';
 import { UnauthorizedPage } from '../pages/public/UnauthorizedPage';
 import { EmergencyBreakGlassAccess } from '../pages/public/EmergencyBreakGlassAccess';
 
-// Auth Pages — Two-Level Architecture
+// Auth Pages
 import { AuthEntryPage } from '../pages/auth/AuthEntryPage';
 import { UserRolePage } from '../pages/auth/UserRolePage';
 import { LoginPage } from '../pages/auth/LoginPage';
@@ -20,7 +20,7 @@ import { AdminLoginPage } from '../pages/auth/AdminLoginPage';
 import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage';
 
-// Patient Pages (Modules 2 - 18, 21 - 28)
+// Patient Pages
 import { PatientDashboard } from '../pages/patient/PatientDashboard';
 import { HealthDocumentLocker } from '../pages/patient/HealthDocumentLocker';
 import { UploadAndExtract } from '../pages/patient/UploadAndExtract';
@@ -47,18 +47,19 @@ import { MedicalExpenseTracker } from '../pages/patient/MedicalExpenseTracker';
 import { HealthAnalytics } from '../pages/patient/HealthAnalytics';
 import { SettingsSecurity } from '../pages/patient/SettingsSecurity';
 
-// Doctor Pages (Module 19 & associated)
+// Doctor Pages
 import { DoctorDashboard } from '../pages/doctor/DoctorDashboard';
 import { DoctorAppointments } from '../pages/doctor/DoctorAppointments';
 import { DoctorPatientRecords } from '../pages/doctor/DoctorPatientRecords';
 import { DoctorPrescriptions } from '../pages/doctor/DoctorPrescriptions';
 
-// Laboratory Pages (Module 20 & associated)
+// Laboratory Pages
 import { LabDashboard } from '../pages/laboratory/LabDashboard';
 import { LabTestRequests } from '../pages/laboratory/LabTestRequests';
 import { LabUploadReport } from '../pages/laboratory/LabUploadReport';
+import { LabReportVerification } from '../pages/laboratory/LabReportVerification';
 
-// Admin Pages (Modules 29, 30 & associated)
+// Admin Pages
 import { AdminDashboard } from '../pages/admin/AdminDashboard';
 import { AdminUserVerification } from '../pages/admin/AdminUserVerification';
 import { AdminAuditLogs } from '../pages/admin/AdminAuditLogs';
@@ -72,45 +73,33 @@ export const AppRoutes: React.FC = () => {
       <Route path="/unauthorized" element={<UnauthorizedPage />} />
       <Route path="/emergency/access" element={<EmergencyBreakGlassAccess />} />
 
-      {/* ========================================================
-          TWO-LEVEL AUTHENTICATION ARCHITECTURE
-      ======================================================== */}
-
-      {/* Level 1: Access Type Selection (User vs Administrator) */}
+      {/* Authentication Routes */}
       <Route path="/auth" element={<AuthEntryPage />} />
-
-      {/* Level 2: User Role Selection (Patient / Doctor / Laboratory) */}
       <Route path="/auth/user/roles" element={<UserRolePage />} />
-
-      {/* Role-Specific Login */}
       <Route path="/auth/user/login/:role" element={<LoginPage />} />
-
-      {/* Role-Specific Registration */}
       <Route path="/auth/user/register/:role" element={<RegisterPage />} />
-
-      {/* Administrator Login (separate path, no role selection) */}
       <Route path="/auth/admin/login" element={<AdminLoginPage />} />
 
-      {/* ========================================================
-          LEGACY ROUTES — Redirect to new architecture
-      ======================================================== */}
+      {/* Legacy Auth Redirects */}
       <Route path="/login" element={<Navigate to="/auth" replace />} />
       <Route path="/register" element={<Navigate to="/auth/user/roles" replace />} />
       <Route path="/admin/login" element={<Navigate to="/auth/admin/login" replace />} />
 
-      {/* Shared Auth Utility Pages */}
+      {/* Shared Auth Utility Routes */}
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/profile/setup" element={<ProfileSetupPage />} />
       <Route path="/profile/edit" element={<ProfileSetupPage />} />
 
-      {/* Patient Portal Routes - Protected for Patients */}
+      {/* Patient Portal Routes — Strictly Protected for Patient Role */}
       <Route element={<ProtectedRoute allowedRoles={['patient']} />}>
         <Route path="/patient" element={<DashboardLayout />}>
           <Route index element={<Navigate to="/patient/dashboard" replace />} />
           <Route path="dashboard" element={<PatientDashboard />} />
+          <Route path="profile" element={<ProfileSetupPage />} />
           <Route path="health-locker" element={<HealthDocumentLocker />} />
           <Route path="upload-record" element={<UploadAndExtract />} />
+          <Route path="lab-reports" element={<DocumentVerification />} />
           <Route path="document-verification" element={<DocumentVerification />} />
           <Route path="share-records" element={<ShareRecords />} />
           <Route path="access-requests" element={<DoctorAccessRequests />} />
@@ -136,38 +125,60 @@ export const AppRoutes: React.FC = () => {
         </Route>
       </Route>
 
-      {/* Doctor Portal Routes - Protected for Doctors */}
+      {/* Doctor Portal Routes — Strictly Protected for Doctor Role */}
       <Route element={<ProtectedRoute allowedRoles={['doctor']} />}>
         <Route path="/doctor" element={<DashboardLayout />}>
           <Route index element={<Navigate to="/doctor/dashboard" replace />} />
           <Route path="dashboard" element={<DoctorDashboard />} />
+          <Route path="profile" element={<ProfileSetupPage />} />
           <Route path="appointments" element={<DoctorAppointments />} />
+          <Route path="schedule" element={<DoctorAppointments />} />
+          <Route path="consultations" element={<DoctorPrescriptions initialTab="async_messages" />} />
+          <Route path="authorized-patients" element={<DoctorPatientRecords />} />
           <Route path="patient-records" element={<DoctorPatientRecords />} />
-          <Route path="prescriptions" element={<DoctorPrescriptions />} />
-          <Route path="consultations" element={<DoctorPrescriptions />} />
+          <Route path="clinical-notes" element={<DoctorPrescriptions initialTab="soap" />} />
+          <Route path="prescriptions" element={<DoctorPrescriptions initialTab="rx" />} />
+          <Route path="diagnostic-orders" element={<DoctorPrescriptions initialTab="labs" />} />
+          <Route path="messages" element={<DoctorPrescriptions initialTab="async_messages" />} />
           <Route path="access-requests" element={<DoctorAccessRequests />} />
+          <Route path="settings" element={<SettingsSecurity />} />
         </Route>
       </Route>
 
-      {/* Laboratory Portal Routes - Protected for Laboratory Staff */}
+      {/* Laboratory Portal Routes — Strictly Protected for Laboratory Staff Role */}
       <Route element={<ProtectedRoute allowedRoles={['laboratory']} />}>
         <Route path="/laboratory" element={<DashboardLayout />}>
           <Route index element={<Navigate to="/laboratory/dashboard" replace />} />
           <Route path="dashboard" element={<LabDashboard />} />
-          <Route path="test-requests" element={<LabTestRequests />} />
+          <Route path="profile" element={<ProfileSetupPage />} />
+          <Route path="test-requests" element={<LabTestRequests initialTab="bookings" />} />
+          <Route path="pending-tests" element={<LabTestRequests initialTab="bookings" />} />
+          <Route path="in-progress" element={<LabTestRequests initialTab="specimens" />} />
           <Route path="upload-report" element={<LabUploadReport />} />
+          <Route path="report-verification" element={<LabReportVerification />} />
           <Route path="report-history" element={<LabUploadReport />} />
+          <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="verification" element={<LabDashboard />} />
+          <Route path="settings" element={<SettingsSecurity />} />
         </Route>
       </Route>
 
-      {/* Admin Console Routes - Strictly Protected for Authorized Administrators */}
+      {/* Administrator Console Routes — Strictly Protected for Admin Role */}
       <Route element={<ProtectedRoute allowedRoles={['admin']} />}>
-        <Route path="/admin" element={<DashboardLayout />}>
+        <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="dashboard" element={<AdminDashboard />} />
-          <Route path="verifications" element={<AdminUserVerification />} />
+          <Route path="users" element={<AdminUserVerification />} />
+          <Route path="patients" element={<AdminUserVerification initialMode="support" />} />
+          <Route path="doctors" element={<AdminUserVerification initialTypeFilter="Doctor" />} />
+          <Route path="laboratories" element={<AdminUserVerification initialTypeFilter="Laboratory" />} />
+          <Route path="verifications" element={<AdminUserVerification initialTypeFilter="Doctor" />} />
+          <Route path="lab-verifications" element={<AdminUserVerification initialTypeFilter="Laboratory" />} />
+          <Route path="accounts" element={<AdminUserVerification />} />
           <Route path="audit-logs" element={<AdminAuditLogs />} />
+          <Route path="security" element={<AdminAuditLogs />} />
           <Route path="settings" element={<AdminSettings />} />
+          <Route path="profile" element={<AdminSettings initialTab="profile" />} />
         </Route>
       </Route>
 

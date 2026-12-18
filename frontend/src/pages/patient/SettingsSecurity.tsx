@@ -9,7 +9,9 @@ import { Tabs } from '../../components/common/Tabs';
 import { ConfirmationDialog } from '../../components/common/ConfirmationDialog';
 import { useAuth } from '../../context/AuthContext';
 import { useNotifications } from '../../context/NotificationContext';
+import { useLanguage, AppLanguage } from '../../context/LanguageContext';
 import { PatientRightsService } from '../../services/api';
+import { validateEmail, validatePassword } from '../../utils/validation';
 import {
   mockGrievanceComplaints,
   mockDataExportRequests,
@@ -36,11 +38,14 @@ import {
   HelpCircle,
   Archive,
   CheckCircle2,
+  Globe,
 } from 'lucide-react';
 
 export const SettingsSecurity: React.FC = () => {
-  const { user, updateUserProfile } = useAuth();
+  const { user, role, updateUserProfile } = useAuth();
   const { showToast } = useNotifications();
+  const { language, setLanguage, t } = useLanguage();
+  const activeRole = role || user?.role || 'patient';
 
   const [activeTab, setActiveTab] = useState<'security' | 'export' | 'grievance' | 'lifecycle'>('security');
 
@@ -51,7 +56,7 @@ export const SettingsSecurity: React.FC = () => {
   );
   const [oldPassword, setOldPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
-  const [recoveryEmail, setRecoveryEmail] = useState(user?.recoveryEmail || 'recovery.patient1@gmail.com');
+  const [recoveryEmail, setRecoveryEmail] = useState(user?.recoveryEmail || '');
 
   // Complaints / Grievances State
   const [complaints, setComplaints] = useState<GrievanceComplaint[]>(mockGrievanceComplaints);
@@ -72,17 +77,33 @@ export const SettingsSecurity: React.FC = () => {
 
   const handlePasswordChange = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!oldPassword) {
+      showToast('Please enter your current password.', 'error');
+      return;
+    }
+    const newPassRes = validatePassword(newPassword, { isRegistration: true });
+    if (!newPassRes.valid) {
+      showToast(newPassRes.error || 'Please choose a stronger new password.', 'error');
+      return;
+    }
     setOldPassword('');
     setNewPassword('');
-    showToast('Password changed successfully. New session token generated.', 'success');
+    showToast('Password updated successfully.', 'success');
   };
 
   const handleUpdateSecuritySettings = (e: React.FormEvent) => {
     e.preventDefault();
+    if (recoveryEmail.trim()) {
+      const emailRes = validateEmail(recoveryEmail, false);
+      if (!emailRes.valid) {
+        showToast(emailRes.error || 'Enter a valid recovery email address.', 'error');
+        return;
+      }
+    }
     updateUserProfile({
       mfaEnabled: twoFactorEnabled,
       mfaMethod,
-      recoveryEmail,
+      recoveryEmail: recoveryEmail.trim(),
     });
     showToast('Security settings updated successfully.', 'success');
   };
@@ -124,15 +145,15 @@ export const SettingsSecurity: React.FC = () => {
   return (
     <div className="space-y-6 w-full">
       <PageHeader
-        title="Settings & Sovereign Patient Rights"
-        subtitle="Manage credentials, MFA, data exports, clinical grievances, and legal retention settings"
+        title="Account Settings & Privacy"
+        subtitle="Manage account password, security preferences, data exports, and grievances"
       />
 
       {/* Navigation Tabs */}
       <Tabs
         tabs={[
-          { id: 'security', label: 'Security & 2FA', icon: <Lock className="w-4 h-4" /> },
-          { id: 'export', label: 'Sovereign Data Export', count: exports.length, icon: <Download className="w-4 h-4" /> },
+          { id: 'security', label: 'Security & Password', icon: <Lock className="w-4 h-4" /> },
+          { id: 'export', label: 'Data Export', count: exports.length, icon: <Download className="w-4 h-4" /> },
           { id: 'grievance', label: 'Grievance & Appeals', count: complaints.length, icon: <Scale className="w-4 h-4" /> },
           { id: 'lifecycle', label: 'Retention & Account Rights', icon: <Archive className="w-4 h-4" /> },
         ]}
@@ -144,74 +165,171 @@ export const SettingsSecurity: React.FC = () => {
           TAB 1: SECURITY & TWO-FACTOR AUTHENTICATION
       ======================================================== */}
       {activeTab === 'security' && (
-        <div className="bg-white rounded-3xl border border-borderLight p-6 sm:p-8 shadow-card space-y-6">
-          <div className="border-b border-borderLight pb-3">
-            <h3 className="font-extrabold text-navy text-base">Security & Authentication</h3>
-            <p className="text-xs text-textSecondary mt-0.5">Protect your sovereign health locker with multi-factor authentication</p>
+        <div className="bg-surface rounded-2xl border-[1.5px] border-borderLight border-t-4 border-t-primary p-6 sm:p-8 shadow-card space-y-6">
+          {/* App Display Language Selection */}
+          <div className="p-5 rounded-2xl bg-surfaceElevated border-[1.5px] border-borderLight border-l-4 border-l-indigo-600 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="font-bold text-textPrimary text-base">{t('displayLanguageTitle')}</h3>
+                <p className="text-[13px] text-textSecondary">
+                  {t('displayLanguageDesc')}
+                </p>
+              </div>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+              {(
+                [
+                  {
+                    id: 'en' as AppLanguage,
+                    label: 'English',
+                    desc: 'Default platform language',
+                    active: 'border-emerald-600 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-200',
+                    idle: 'border-borderStrong/70 bg-inputSurface hover:bg-white hover:border-emerald-400 text-textPrimary',
+                  },
+                  {
+                    id: 'hi' as AppLanguage,
+                    label: 'हिन्दी (Hindi)',
+                    desc: 'हिंदी में प्लेटफ़ॉर्म देखें',
+                    active: 'border-sky-600 bg-sky-50 text-sky-950 ring-2 ring-sky-200',
+                    idle: 'border-borderStrong/70 bg-inputSurface hover:bg-white hover:border-sky-400 text-textPrimary',
+                  },
+                  {
+                    id: 'mr' as AppLanguage,
+                    label: 'मराठी (Marathi)',
+                    desc: 'मराठीत प्लॅटफॉर्म पहा',
+                    active: 'border-amber-600 bg-amber-50 text-amber-950 ring-2 ring-amber-200',
+                    idle: 'border-borderStrong/70 bg-inputSurface hover:bg-white hover:border-amber-400 text-textPrimary',
+                  },
+                ]
+              ).map((langOpt) => {
+                const isSelected = language === langOpt.id;
+                return (
+                  <button
+                    key={langOpt.id}
+                    type="button"
+                    onClick={() => {
+                      setLanguage(langOpt.id);
+                      showToast(`Language changed to ${langOpt.label}.`, 'success');
+                    }}
+                    className={`p-3.5 rounded-xl border-2 text-left transition-all flex items-center gap-3 cursor-pointer ${
+                      isSelected ? langOpt.active : langOpt.idle
+                    }`}
+                  >
+                    <div className="w-9 h-9 rounded-lg bg-white border border-borderLight flex items-center justify-center flex-shrink-0 text-primary">
+                      <Globe className="w-4 h-4" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="font-bold block text-[13.5px] leading-tight">{langOpt.label}</span>
+                      <span className="text-xs text-textSecondary block mt-0.5">{langOpt.desc}</span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
-          <form onSubmit={handleUpdateSecuritySettings} className="space-y-4">
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-              <div className="flex items-center justify-between">
+          <div className="border-b border-borderLight pb-3">
+            <h3 className="font-bold text-textPrimary text-lg">Security &amp; Authentication</h3>
+            <p className="text-sm text-textSecondary mt-0.5">
+              Protect your AAROVYA account with two-factor authentication and a strong password.
+            </p>
+          </div>
+
+          <form onSubmit={handleUpdateSecuritySettings} className="space-y-5">
+            <div className="p-5 rounded-2xl bg-surfaceElevated border-[1.5px] border-borderLight border-l-4 border-l-primary space-y-4">
+              <div className="flex items-center justify-between gap-4">
                 <div className="space-y-0.5">
-                  <span className="font-bold text-navy text-sm flex items-center gap-2">
+                  <span className="font-bold text-textPrimary text-[15px] flex items-center gap-2">
                     <Smartphone className="w-4 h-4 text-primary" />
                     Two-Factor Authentication (2FA)
                   </span>
-                  <p className="text-xs text-textSecondary">
-                    Require secondary authentication when accessing clinical records
+                  <p className="text-[13px] text-textSecondary">
+                    Ask for a second verification step when signing in or viewing sensitive records.
                   </p>
                 </div>
                 <input
                   type="checkbox"
                   checked={twoFactorEnabled}
                   onChange={(e) => setTwoFactorEnabled(e.target.checked)}
-                  className="w-4 h-4 text-primary rounded"
+                  className="w-5 h-5 text-primary rounded border-borderStrong cursor-pointer"
                 />
               </div>
 
               {twoFactorEnabled && (
-                <div className="pt-2 border-t border-slate-200">
-                  <label className="text-xs font-bold text-navy block mb-2">Preferred Challenge Method:</label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div className="pt-3 border-t border-borderLight">
+                  <label className="text-[13px] font-bold text-textPrimary block mb-2.5">
+                    Preferred Verification Method:
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
                     {[
-                      { id: 'authenticator', label: 'Authenticator App (TOTP)' },
-                      { id: 'sms', label: 'SMS One-Time Passcode' },
-                      { id: 'biometric', label: 'Biometric / Passkey' },
-                    ].map((m) => (
-                      <label key={m.id} className="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-white cursor-pointer">
-                        <input
-                          type="radio"
-                          name="mfaMethod"
-                          checked={mfaMethod === m.id}
-                          onChange={() => setMfaMethod(m.id as any)}
-                          className="text-primary"
-                        />
-                        <span className="font-semibold text-navy">{m.label}</span>
-                      </label>
-                    ))}
+                      {
+                        id: 'authenticator',
+                        label: 'Authenticator App',
+                        activeClass: 'border-emerald-600 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-200',
+                        idleClass: 'border-emerald-200 bg-emerald-50/45 hover:border-emerald-400 text-emerald-950',
+                        dotClass: 'bg-emerald-600',
+                      },
+                      {
+                        id: 'sms',
+                        label: 'SMS Passcode',
+                        activeClass: 'border-sky-600 bg-sky-50 text-sky-950 ring-2 ring-sky-200',
+                        idleClass: 'border-sky-200 bg-sky-50/45 hover:border-sky-400 text-sky-950',
+                        dotClass: 'bg-sky-600',
+                      },
+                      {
+                        id: 'biometric',
+                        label: 'Device Biometric',
+                        activeClass: 'border-violet-600 bg-violet-50 text-violet-950 ring-2 ring-violet-200',
+                        idleClass: 'border-violet-200 bg-violet-50/45 hover:border-violet-400 text-violet-950',
+                        dotClass: 'bg-violet-600',
+                      },
+                    ].map((m) => {
+                      const active = mfaMethod === m.id;
+                      return (
+                        <label
+                          key={m.id}
+                          className={`flex items-center justify-between gap-2.5 p-3.5 rounded-xl border-2 cursor-pointer transition-all ${
+                            active ? m.activeClass : m.idleClass
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5">
+                            <input
+                              type="radio"
+                              name="mfaMethod"
+                              checked={active}
+                              onChange={() => setMfaMethod(m.id as any)}
+                              className="text-primary"
+                            />
+                            <span className="font-bold text-[13.5px]">{m.label}</span>
+                          </div>
+                          <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${m.dotClass}`} />
+                        </label>
+                      );
+                    })}
                   </div>
                 </div>
               )}
             </div>
 
-            <Input
-              label="Account Recovery Email"
-              type="email"
-              value={recoveryEmail}
-              onChange={(e) => setRecoveryEmail(e.target.value)}
-              placeholder="recovery@example.com"
-              helperText="Used to recover sovereign cryptographic access if primary device is lost"
-            />
+            <div className="p-5 rounded-2xl bg-surfaceElevated border-[1.5px] border-borderLight border-l-4 border-l-emerald-600 space-y-4">
+              <Input
+                label="Account Recovery Email"
+                type="email"
+                value={recoveryEmail}
+                onChange={(e) => setRecoveryEmail(e.target.value)}
+                placeholder="Enter recovery email address"
+                helperText="Used to recover your account if you lose access to your primary login."
+              />
 
-            <Button type="submit" variant="primary" size="sm">
-              Save Security Preferences
-            </Button>
+              <Button type="submit" variant="primary" size="md">
+                Save Security Preferences
+              </Button>
+            </div>
           </form>
 
           {/* Password Change */}
-          <form onSubmit={handlePasswordChange} className="pt-6 border-t border-borderLight space-y-4 text-xs">
-            <h4 className="font-bold text-navy text-xs uppercase tracking-wider">Change Password</h4>
+          <form onSubmit={handlePasswordChange} className="p-5 rounded-2xl bg-surfaceElevated border-[1.5px] border-borderLight border-l-4 border-l-sky-600 space-y-4">
+            <h4 className="font-bold text-textPrimary text-base">Change Password</h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
                 label="Current Password"
@@ -219,7 +337,7 @@ export const SettingsSecurity: React.FC = () => {
                 required
                 value={oldPassword}
                 onChange={(e) => setOldPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="Enter current password"
               />
               <Input
                 label="New Password"
@@ -230,7 +348,7 @@ export const SettingsSecurity: React.FC = () => {
                 placeholder="At least 8 characters"
               />
             </div>
-            <Button type="submit" variant="outline" size="sm">
+            <Button type="submit" variant="outline" size="md">
               Update Password
             </Button>
           </form>
@@ -242,11 +360,11 @@ export const SettingsSecurity: React.FC = () => {
       ======================================================== */}
       {activeTab === 'export' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-3xl border border-borderLight p-6 sm:p-8 shadow-card space-y-4">
+          <div className="bg-white rounded-2xl border-2 border-borderLight border-t-4 border-t-primary p-6 sm:p-8 shadow-card space-y-5">
             <div className="border-b border-borderLight pb-3">
-              <h3 className="font-extrabold text-navy text-base">Sovereign Data Portability & Export</h3>
-              <p className="text-xs text-textSecondary mt-0.5">
-                Under ABDM and data sovereignty principles, you may export your entire digital health locker at any time.
+              <h3 className="font-bold text-textPrimary text-lg">Data Export &amp; Downloads</h3>
+              <p className="text-sm text-textSecondary mt-0.5">
+                Download a complete copy of your records and account history in standard formats.
               </p>
             </div>
 
@@ -284,7 +402,7 @@ export const SettingsSecurity: React.FC = () => {
             <div className="space-y-3 pt-3">
               <h4 className="font-bold text-navy text-xs uppercase tracking-wider">Available Export Packages:</h4>
               {exports.map((exp) => (
-                <div key={exp.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs">
+                <div key={exp.id} className="p-4 rounded-2xl bg-surfaceElevated border-[1.5px] border-borderLight border-l-4 border-l-primary flex items-center justify-between text-xs">
                   <div>
                     <div className="flex items-center gap-2">
                       <FileArchive className="w-4 h-4 text-primary" />
@@ -314,12 +432,16 @@ export const SettingsSecurity: React.FC = () => {
       ======================================================== */}
       {activeTab === 'grievance' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-3xl border border-borderLight p-6 sm:p-8 shadow-card space-y-4">
+          <div className="bg-white rounded-2xl border-2 border-borderLight border-t-4 border-t-primary p-6 sm:p-8 shadow-card space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-borderLight gap-3">
               <div>
-                <h3 className="font-extrabold text-navy text-base">Patient Rights, Grievances & Appeals</h3>
-                <p className="text-xs text-textSecondary mt-0.5">
-                  File formal disputes regarding unauthorized data access, delayed verification, or diagnostic discrepancies
+                <h3 className="font-bold text-textPrimary text-lg">
+                  {activeRole === 'patient'
+                    ? 'Patient Rights, Grievances & Appeals'
+                    : 'Support Requests, Grievances & Appeals'}
+                </h3>
+                <p className="text-sm text-textSecondary mt-0.5">
+                  Report issues regarding account access, delayed report verification, or record accuracy.
                 </p>
               </div>
               <Button
@@ -332,19 +454,24 @@ export const SettingsSecurity: React.FC = () => {
               </Button>
             </div>
 
-            {/* Complaints List */}
-            <div className="space-y-3">
+            {/* Complaints List — Clearly Layered Borders & Distinct Surfaces */}
+            <div className="space-y-4">
               {complaints.map((c) => (
-                <div key={c.id} className="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-2">
-                  <div className="flex items-start justify-between">
+                <div
+                  key={c.id}
+                  className="p-5 rounded-2xl bg-surfaceElevated border-[1.5px] border-borderLight border-l-4 border-l-primary text-sm space-y-3"
+                >
+                  <div className="flex items-start justify-between gap-3">
                     <div>
-                      <div className="flex items-center gap-2">
-                        <strong className="text-navy text-sm">{c.subject}</strong>
-                        <span className="text-[10px] bg-slate-200 text-slate-800 font-bold px-2 py-0.5 rounded">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <strong className="text-textPrimary text-[15px]">{c.subject}</strong>
+                        <span className="text-xs bg-white border border-borderStrong/60 text-textPrimary font-bold px-2.5 py-0.5 rounded-md">
                           {c.trackingNumber}
                         </span>
                       </div>
-                      <span className="text-textSecondary block mt-0.5">Category: {c.category} · Filed on {c.submittedDate}</span>
+                      <span className="text-[13px] text-textSecondary block mt-1">
+                        Category: {c.category} · Filed on {c.submittedDate}
+                      </span>
                     </div>
 
                     <Badge variant={c.status === 'Resolved' ? 'verified' : 'pending'}>
@@ -352,13 +479,13 @@ export const SettingsSecurity: React.FC = () => {
                     </Badge>
                   </div>
 
-                  <p className="text-slate-600 bg-white p-3 rounded-xl border border-slate-100 leading-relaxed">
+                  <div className="bg-white p-3.5 rounded-xl border border-borderStrong/60 text-textPrimary text-[13.5px] leading-relaxed shadow-xs">
                     {c.description}
-                  </p>
+                  </div>
 
                   {c.resolutionNote && (
-                    <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800">
-                      <strong>Ombudsman Resolution:</strong> {c.resolutionNote}
+                    <div className="p-3.5 rounded-xl bg-emerald-50 border-2 border-emerald-300 text-emerald-900 text-[13.5px]">
+                      <strong>Resolution Note:</strong> {c.resolutionNote}
                     </div>
                   )}
                 </div>
@@ -372,7 +499,7 @@ export const SettingsSecurity: React.FC = () => {
           TAB 4: RETENTION & LEGAL-HOLD RESTRICTIONS
       ======================================================== */}
       {activeTab === 'lifecycle' && (
-        <div className="bg-white rounded-3xl border border-borderLight p-6 sm:p-8 shadow-card space-y-6">
+        <div className="bg-surface rounded-3xl border-[1.5px] border-borderLight border-t-4 border-t-primary p-6 sm:p-8 shadow-card space-y-6">
           <div className="border-b border-borderLight pb-3">
             <h3 className="font-extrabold text-navy text-base">Statutory Retention & Account Lifecycle Rights</h3>
             <p className="text-xs text-textSecondary mt-0.5">
@@ -465,14 +592,14 @@ export const SettingsSecurity: React.FC = () => {
       <Modal isOpen={isClosureModalOpen} onClose={() => setIsClosureModalOpen(false)} title="Request Account Closure">
         <div className="space-y-4 text-xs">
           <p className="text-textSecondary leading-relaxed">
-            Please state the reason for requesting account closure. Your account will enter a 30-day grace period. After 30 days, your sovereign credentials will be deleted, subject to medical legal-hold restrictions.
+            Please enter the reason for requesting account closure. Your account will enter a 30-day waiting period before permanent deletion.
           </p>
           <Input
             label="Reason for Closure"
             isRequired
             value={closureReason}
             onChange={(e) => setClosureReason(e.target.value)}
-            placeholder="e.g. Relocating abroad, consolidating medical lockers"
+            placeholder="Enter reason for closing your account"
           />
           <div className="pt-4 flex justify-end gap-2 border-t border-borderLight">
             <Button variant="outline" size="sm" onClick={() => setIsClosureModalOpen(false)}>Cancel</Button>

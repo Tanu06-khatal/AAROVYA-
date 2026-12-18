@@ -21,16 +21,17 @@ export const GovernmentSchemes: React.FC = () => {
         subtitle="Empanelled national and state welfare subsidies, Ayushman Bharat entitlements, and cashless coverage"
       />
 
-      {/* Tabs matching Panel 16: All, Central, State */}
-      <div className="flex border-b border-borderLight gap-4 text-xs font-bold">
+      {/* Tabs: All, Central, State */}
+      <div className="bg-surface border-[1.5px] border-borderLight rounded-2xl p-1.5 shadow-card inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold">
         {(['All', 'Central', 'State'] as const).map((tab) => (
           <button
             key={tab}
+            type="button"
             onClick={() => setActiveFilter(tab)}
-            className={`pb-3 capitalize transition-all border-b-2 ${
+            className={`px-4 py-2 rounded-xl capitalize border transition-all ${
               activeFilter === tab
-                ? 'border-primary text-primary font-extrabold'
-                : 'border-transparent text-textSecondary hover:text-navy'
+                ? 'bg-primary text-white border-primary shadow-xs font-bold'
+                : 'bg-surfaceElevated text-textPrimary border-borderLight/90 hover:bg-primary-50 hover:border-primary/40 hover:text-primary'
             }`}
           >
             {tab === 'All' ? 'All Schemes' : `${tab} Schemes`}

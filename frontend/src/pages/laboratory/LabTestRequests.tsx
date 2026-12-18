@@ -4,6 +4,7 @@ import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { SearchBar } from '../../components/common/SearchBar';
 import { Modal } from '../../components/common/Modal';
+import { GradientKpiCard, GaugeKpiCard } from '../../components/common/ExecutiveStats';
 import {
   Microscope,
   Search,
@@ -44,12 +45,18 @@ import {
   mockSpecimenTrackingRecords,
 } from '../../data/mockData';
 
-export const LabTestRequests: React.FC = () => {
+type LabRequestsTab = 'bookings' | 'catalog' | 'specimens';
+
+export const LabTestRequests: React.FC<{ initialTab?: LabRequestsTab }> = ({ initialTab = 'bookings' }) => {
   const navigate = useNavigate();
   const { showToast } = useNotifications();
 
   // Active View Tab: 'bookings' | 'catalog' | 'specimens'
-  const [activeTab, setActiveTab] = useState<'bookings' | 'catalog' | 'specimens'>('bookings');
+  const [activeTab, setActiveTab] = useState<LabRequestsTab>(initialTab);
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
 
   // Search & Filter
   const [searchTerm, setSearchTerm] = useState('');
@@ -152,48 +159,91 @@ export const LabTestRequests: React.FC = () => {
     <div className="space-y-6 w-full">
       <PageHeader
         title="Diagnostic Operations Hub"
-        subtitle="Manage booking queues, test catalogs, and specimen tracking with attributable chain-of-custody"
+        subtitle="Manage booking queues, test catalogs, and specimen tracking records"
       />
 
+      {/* Diagnostic Operations KPI Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <GradientKpiCard
+          tone="orange"
+          title="Inbound Bookings"
+          value={bookings.length}
+          subtitle="Diagnostic requisitions"
+          icon={<Microscope className="w-4 h-4 text-white" aria-hidden="true" />}
+          onClick={() => setActiveTab('bookings')}
+        />
+        <GradientKpiCard
+          tone="amber"
+          title="Catalog Assays"
+          value={catalog.length}
+          subtitle="Configured test panels"
+          icon={<TestTube className="w-4 h-4 text-white" aria-hidden="true" />}
+          onClick={() => setActiveTab('catalog')}
+        />
+        <GradientKpiCard
+          tone="blue"
+          title="Active Specimens"
+          value={specimens.length}
+          subtitle="Tracked samples"
+          icon={<Activity className="w-4 h-4 text-white" aria-hidden="true" />}
+          onClick={() => setActiveTab('specimens')}
+        />
+        <GaugeKpiCard
+          title="Completed Queue"
+          valueText={`${bookings.filter((b) => b.bookingStatus === 'completed').length} Done`}
+          subtitle={`${bookings.length} total bookings`}
+          percentage={
+            bookings.length > 0
+              ? (bookings.filter((b) => b.bookingStatus === 'completed').length / bookings.length) *
+                100
+              : 0
+          }
+          strokeColor="#C2410C"
+          trackColor="#FFEDD5"
+          valueColorClass="text-primary"
+          onClick={() => setActiveTab('bookings')}
+        />
+      </div>
+
       {/* Tabs Control */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-borderLight text-xs">
+      <div className="bg-surface border-[1.5px] border-borderLight rounded-2xl p-1.5 shadow-card inline-flex items-center gap-1.5 overflow-x-auto hide-scrollbar max-w-full text-xs sm:text-sm">
         <button
           type="button"
           onClick={() => setActiveTab('bookings')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold transition-all ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl font-semibold border whitespace-nowrap transition-all ${
             activeTab === 'bookings'
-              ? 'bg-amber-600 text-white shadow-xs'
-              : 'bg-white text-textSecondary hover:text-navy hover:bg-slate-100'
+              ? 'bg-[#C2410C] text-white border-[#C2410C] shadow-xs font-bold'
+              : 'bg-surfaceElevated text-textPrimary border-borderLight/90 hover:bg-primary-50 hover:border-primary/40 hover:text-primary'
           }`}
         >
-          <Microscope className="w-4 h-4" />
+          <Microscope className={`w-4 h-4 ${activeTab === 'bookings' ? 'text-white' : 'text-primary'}`} />
           <span>Inbound Bookings Queue ({bookings.length})</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('catalog')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold transition-all ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl font-semibold border whitespace-nowrap transition-all ${
             activeTab === 'catalog'
-              ? 'bg-amber-600 text-white shadow-xs'
-              : 'bg-white text-textSecondary hover:text-navy hover:bg-slate-100'
+              ? 'bg-[#C2410C] text-white border-[#C2410C] shadow-xs font-bold'
+              : 'bg-surfaceElevated text-textPrimary border-borderLight/90 hover:bg-primary-50 hover:border-primary/40 hover:text-primary'
           }`}
         >
-          <TestTube className="w-4 h-4" />
+          <TestTube className={`w-4 h-4 ${activeTab === 'catalog' ? 'text-white' : 'text-primary'}`} />
           <span>Diagnostic Test Catalog ({catalog.length})</span>
         </button>
 
         <button
           type="button"
           onClick={() => setActiveTab('specimens')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold transition-all ${
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl font-semibold border whitespace-nowrap transition-all ${
             activeTab === 'specimens'
-              ? 'bg-amber-600 text-white shadow-xs'
-              : 'bg-white text-textSecondary hover:text-navy hover:bg-slate-100'
+              ? 'bg-[#C2410C] text-white border-[#C2410C] shadow-xs font-bold'
+              : 'bg-surfaceElevated text-textPrimary border-borderLight/90 hover:bg-primary-50 hover:border-primary/40 hover:text-primary'
           }`}
         >
-          <Activity className="w-4 h-4" />
-          <span>Specimen Tracking & Timeline ({specimens.length})</span>
+          <Activity className={`w-4 h-4 ${activeTab === 'specimens' ? 'text-white' : 'text-primary'}`} />
+          <span>Specimen Tracking &amp; Timeline ({specimens.length})</span>
         </button>
       </div>
 
@@ -202,7 +252,7 @@ export const LabTestRequests: React.FC = () => {
       ======================================================== */}
       {activeTab === 'bookings' && (
         <div className="space-y-4">
-          <div className="bg-white p-4 rounded-2xl border border-borderLight shadow-xs">
+          <div className="bg-surface p-4 rounded-2xl border-[1.5px] border-borderLight shadow-card">
             <SearchBar
               value={searchTerm}
               onChange={setSearchTerm}
@@ -221,7 +271,17 @@ export const LabTestRequests: React.FC = () => {
               .map((bk) => (
                 <div
                   key={bk.id}
-                  className="p-5 bg-white rounded-3xl border border-borderLight shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+                  className={`p-5 bg-surface rounded-3xl border border-borderLight shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-l-4 ${
+                    bk.bookingStatus === 'booked' || bk.bookingStatus === 'rescheduled'
+                      ? 'border-l-amber-500'
+                      : bk.bookingStatus === 'completed'
+                      ? 'border-l-emerald-500'
+                      : bk.bookingStatus === 'cancelled'
+                      ? 'border-l-rose-500'
+                      : bk.bookingStatus === 'processing'
+                      ? 'border-l-sky-500'
+                      : 'border-l-slate-300'
+                  }`}
                 >
                   <div className="space-y-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -320,11 +380,11 @@ export const LabTestRequests: React.FC = () => {
             {catalog.map((t) => (
               <div
                 key={t.id}
-                className="p-5 bg-white rounded-3xl border border-borderLight shadow-card space-y-3 text-xs"
+                className="p-5 bg-surface rounded-3xl border-2 border-borderLight hover:border-primary transition-colors shadow-card space-y-3 text-xs"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="p-2 bg-primary/5 rounded-lg border border-primary/10 inline-flex flex-wrap gap-2">
                       <span className="font-mono text-[10px] font-bold bg-amber-50 text-amber-900 border border-amber-200 px-2 py-0.5 rounded">
                         {t.testCode}
                       </span>
@@ -343,7 +403,7 @@ export const LabTestRequests: React.FC = () => {
                   </span>
                 </div>
 
-                <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1 text-[11px]">
+                <div className="p-2.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1 text-xs">
                   <p className="text-textSecondary">
                     Specimen: <strong>{t.specimenType}</strong> • Turnaround Time: <strong>{t.turnaroundTimeHours} hrs</strong>
                   </p>
@@ -356,7 +416,7 @@ export const LabTestRequests: React.FC = () => {
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-navy text-sm">₹{t.standardPrice}</span>
                     {t.schemePrice && (
-                      <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                      <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                         Scheme: ₹{t.schemePrice}
                       </span>
                     )}
@@ -380,15 +440,15 @@ export const LabTestRequests: React.FC = () => {
             <h4 className="font-extrabold text-navy text-base">Bundled Diagnostic Packages</h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {packages.map((pkg) => (
-                <div key={pkg.id} className="p-5 bg-white rounded-3xl border border-borderLight shadow-card space-y-3 text-xs">
+                <div key={pkg.id} className="p-5 bg-surface rounded-3xl border border-borderLight shadow-card space-y-3 text-xs">
                   <div className="flex items-center justify-between">
-                    <h5 className="font-extrabold text-navy text-sm">{pkg.packageName}</h5>
+                    <h5 className="font-extrabold text-navy text-base">{pkg.packageName}</h5>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
                       SAVINGS PACKAGE
                     </span>
                   </div>
-                  <p className="text-textSecondary text-[11px]">{pkg.description}</p>
-                  <div className="p-2 bg-slate-50 rounded-xl border border-slate-200 text-[11px]">
+                  <p className="text-textSecondary text-xs">{pkg.description}</p>
+                  <div className="p-2 bg-slate-50 rounded-xl border border-slate-200 text-xs">
                     <strong>Included Tests:</strong> {pkg.includedTestNames.join(', ')}
                   </div>
                   <div className="flex items-center justify-between pt-1">
@@ -421,7 +481,7 @@ export const LabTestRequests: React.FC = () => {
 
           <div className="space-y-4">
             {specimens.map((spec) => (
-              <div key={spec.id} className="bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-5 text-xs">
+              <div key={spec.id} className="bg-surface rounded-3xl border border-borderLight p-6 shadow-card space-y-5 text-xs">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-borderLight gap-3">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center font-bold">
@@ -456,15 +516,23 @@ export const LabTestRequests: React.FC = () => {
 
                 {/* Timeline display */}
                 <div className="space-y-2.5">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-textSecondary block">
+                  <span className="text-xs font-bold uppercase tracking-wider text-textSecondary block">
                     Chain-of-Custody Audit Trail ({spec.timeline.length} Steps Logged)
                   </span>
                   <div className="divide-y divide-slate-100 border border-borderLight rounded-2xl overflow-hidden">
-                    {spec.timeline.map((step) => (
-                      <div key={step.id} className="p-3 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    {spec.timeline.map((step, stepIdx) => (
+                      <div key={step.id} className={`p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${stepIdx % 2 === 0 ? 'bg-slate-50/60' : 'bg-background'}`}>
                         <div className="space-y-0.5">
                           <div className="flex items-center gap-2">
-                            <span className="font-extrabold text-navy capitalize">{step.stage}</span>
+                            <span className={`font-extrabold capitalize ${
+                              step.stage === 'collection' ? 'text-sky-700'
+                              : step.stage === 'labeling' ? 'text-indigo-700'
+                              : step.stage === 'transfer' ? 'text-amber-700'
+                              : step.stage === 'acceptance' ? 'text-emerald-700'
+                              : step.stage === 'rejection' ? 'text-rose-700'
+                              : step.stage === 'recollection' ? 'text-violet-700'
+                              : 'text-navy'
+                            }`}>{step.stage}</span>
                             <span className="text-[10px] font-mono text-textSecondary bg-white px-2 py-0.5 rounded border border-slate-200">
                               {step.tubeType}
                             </span>
@@ -474,12 +542,12 @@ export const LabTestRequests: React.FC = () => {
                               </span>
                             )}
                           </div>
-                          {step.notes && <p className="text-textSecondary text-[11px]">{step.notes}</p>}
+                          {step.notes && <p className="text-textSecondary text-xs">{step.notes}</p>}
                         </div>
 
-                        <div className="text-right text-[11px] text-textSecondary">
+                        <div className="text-right text-xs text-textSecondary">
                           <span className="font-bold text-navy block">{step.responsibleStaffName}</span>
-                          <span className="font-mono text-[10px]">{step.timestamp}</span>
+                          <span className="font-mono text-[11px]">{step.timestamp}</span>
                         </div>
                       </div>
                     ))}

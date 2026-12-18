@@ -285,10 +285,10 @@ export const FamilyHealthHub: React.FC = () => {
                   key={m.id}
                   type="button"
                   onClick={() => setSelectedMemberId(m.id)}
-                  className={`p-3.5 rounded-2xl border text-left transition-all flex items-center gap-3 ${
+                  className={`p-3.5 rounded-2xl border-[1.5px] text-left transition-all flex items-center gap-3 ${
                     isSelected
-                      ? 'bg-primary-50 border-primary text-primary shadow-xs ring-2 ring-primary/20'
-                      : 'bg-white border-borderLight text-navy hover:bg-slate-50'
+                      ? 'bg-primary-50 border-primary text-primary shadow-card ring-2 ring-primary/20'
+                      : 'bg-surface border-borderLight text-navy hover:bg-surfaceElevated shadow-xs'
                   }`}
                 >
                   <img
@@ -306,7 +306,7 @@ export const FamilyHealthHub: React.FC = () => {
           </div>
 
           {/* Active Member Health Details */}
-          <div className="bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-6">
+          <div className="bg-surface rounded-3xl border-[1.5px] border-borderLight border-t-[3px] border-t-primary p-6 shadow-card space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-borderLight gap-3">
               <div>
                 <div className="flex items-center gap-2">
@@ -326,35 +326,35 @@ export const FamilyHealthHub: React.FC = () => {
 
             {/* Vitals Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-center">
-                <Activity className="w-5 h-5 text-rose-500 mx-auto mb-1" />
-                <span className="text-[10px] font-bold text-textSecondary uppercase">Blood Pressure</span>
+              <div className="p-4 rounded-2xl bg-rose-50/75 border-[1.5px] border-rose-200 text-center">
+                <Activity className="w-5 h-5 text-rose-600 mx-auto mb-1" />
+                <span className="text-[10px] font-bold text-rose-900 uppercase">Blood Pressure</span>
                 <p className="text-sm font-extrabold text-navy mt-0.5">{currentDetails.vitals.bp}</p>
               </div>
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-center">
+              <div className="p-4 rounded-2xl bg-emerald-50/75 border-[1.5px] border-emerald-200 text-center">
                 <Heart className="w-5 h-5 text-primary mx-auto mb-1" />
-                <span className="text-[10px] font-bold text-textSecondary uppercase">Pulse Rate</span>
+                <span className="text-[10px] font-bold text-emerald-900 uppercase">Pulse Rate</span>
                 <p className="text-sm font-extrabold text-navy mt-0.5">{currentDetails.vitals.pulse}</p>
               </div>
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-center">
-                <Droplet className="w-5 h-5 text-sky-500 mx-auto mb-1" />
-                <span className="text-[10px] font-bold text-textSecondary uppercase">Blood Glucose</span>
+              <div className="p-4 rounded-2xl bg-sky-50/75 border-[1.5px] border-sky-200 text-center">
+                <Droplet className="w-5 h-5 text-sky-600 mx-auto mb-1" />
+                <span className="text-[10px] font-bold text-sky-900 uppercase">Blood Glucose</span>
                 <p className="text-sm font-extrabold text-navy mt-0.5">{currentDetails.vitals.sugar}</p>
               </div>
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 text-center">
-                <User className="w-5 h-5 text-emerald-500 mx-auto mb-1" />
-                <span className="text-[10px] font-bold text-textSecondary uppercase">Weight</span>
+              <div className="p-4 rounded-2xl bg-amber-50/75 border-[1.5px] border-amber-200 text-center">
+                <User className="w-5 h-5 text-amber-600 mx-auto mb-1" />
+                <span className="text-[10px] font-bold text-amber-900 uppercase">Weight</span>
                 <p className="text-sm font-extrabold text-navy mt-0.5">{currentDetails.vitals.weight}</p>
               </div>
             </div>
 
             {/* Structured History */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
+              <div className="p-4 rounded-2xl bg-surfaceElevated border-[1.5px] border-borderLight border-l-4 border-l-primary space-y-1">
                 <span className="font-bold text-navy text-[11px] uppercase tracking-wider block">Chronic Conditions</span>
                 <p className="text-textSecondary">{currentDetails.conditions}</p>
               </div>
-              <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 space-y-1">
+              <div className="p-4 rounded-2xl bg-surfaceElevated border-[1.5px] border-borderLight border-l-4 border-l-amber-500 space-y-1">
                 <span className="font-bold text-navy text-[11px] uppercase tracking-wider block">Known Allergies</span>
                 <p className="text-textSecondary">{currentDetails.allergies}</p>
               </div>

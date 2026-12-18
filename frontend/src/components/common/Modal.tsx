@@ -38,6 +38,38 @@ export const Modal: React.FC<ModalProps> = ({
     }
   }, [isOpen, onClose]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const focusableSelector =
+      'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const modal = modalRef.current;
+    if (!modal) return;
+    const focusableEls = Array.from(modal.querySelectorAll<HTMLElement>(focusableSelector));
+    if (focusableEls.length > 0) focusableEls[0].focus();
+    const handleTab = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab') return;
+      const els = Array.from(modal.querySelectorAll<HTMLElement>(focusableSelector));
+      if (els.length === 0) return;
+      const first = els[0];
+      const last = els[els.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    modal.addEventListener('keydown', handleTab);
+    return () => {
+      modal.removeEventListener('keydown', handleTab);
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const maxWidths = {

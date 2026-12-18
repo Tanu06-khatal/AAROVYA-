@@ -1,7 +1,7 @@
 /* ==========================================================================
    AAROVYA AUTHENTICATION LAYOUT STYLES
-   Ensures 100% viewport coverage, 55/45 split-screen grid,
-   and independent vertical scrolling without layout thrashing.
+   Ensures 100% viewport coverage, balanced split-screen grid on desktop,
+   and clean single-column mobile layout without overflow.
    ========================================================================== */
 
 .auth-split-layout {
@@ -13,19 +13,19 @@
   margin: 0;
   padding: 0;
   overflow-x: hidden;
-  background-color: #F5F9FC;
+  background-color: var(--color-background, #F8FAFC);
 }
 
 @media (min-width: 1024px) {
   .auth-split-layout {
-    grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     height: 100vh;
     height: 100dvh;
     overflow: hidden;
   }
 }
 
-/* Left Branding Panel: Full viewport coverage with dark healthcare visuals */
+/* Left Branding Panel */
 .auth-branding-panel {
   position: relative;
   width: 100%;
@@ -34,11 +34,14 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  background-color: #031B30;
+  background-color: var(--color-sidebar-bg, #1E3A8A);
   overflow: hidden;
+  isolation: isolate;
+  /* Solid dark base — no bleed-through */
+  z-index: 0;
 }
 
-/* Right Form Panel: Soft healthcare light background with floating white card */
+/* Right Form Panel */
 .auth-form-panel {
   position: relative;
   width: 100%;
@@ -46,15 +49,14 @@
   min-height: 100%;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: space-between;
   align-items: center;
-  background-color: #F5F9FC;
+  background-color: var(--color-background, #F8FAFC);
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
 
-/* Custom smooth scrollbar for right panel */
 .auth-form-panel::-webkit-scrollbar {
   width: 6px;
 }
@@ -64,38 +66,6 @@
 }
 
 .auth-form-panel::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--color-border-strong, #94A3B8);
   border-radius: 9999px;
-}
-
-.auth-form-panel::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
-
-/* ==========================================================================
-   CENTRALIZED GLOBAL BRAND LOGO STYLING
-   ========================================================================== */
-.brand-logo {
-  display: block;
-  width: auto;
-  height: 64px;
-  max-height: 64px;
-  max-width: 100%;
-  object-fit: contain;
-  flex-shrink: 0;
-  transition: height 0.15s ease-in-out;
-}
-
-@media (max-width: 1024px) {
-  .brand-logo {
-    height: 56px;
-    max-height: 56px;
-  }
-}
-
-@media (max-width: 640px) {
-  .brand-logo {
-    height: 48px;
-    max-height: 48px;
-  }
 }

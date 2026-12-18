@@ -187,12 +187,12 @@ export const HealthDocumentLocker: React.FC = () => {
     <div className="space-y-6 w-full">
       <PageHeader
         title="Health Document Locker"
-        subtitle="Secure, multi-format sovereign repository for your verified medical reports, prescriptions, and diagnostics"
+        subtitle="Keep your lab reports, prescriptions, and medical documents organized in one place"
         action={
           <div className="flex items-center gap-2">
             <Link to="/patient/upload-record">
               <Button variant="outline" size="sm" leftIcon={<UploadCloud className="w-4 h-4 text-primary" />}>
-                Neural OCR Ingestion
+                Scan &amp; Extract
               </Button>
             </Link>
             <Button
@@ -213,17 +213,15 @@ export const HealthDocumentLocker: React.FC = () => {
           <button
             key={cat.id}
             onClick={() => setSelectedCategory(cat.id)}
-            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border ${
-              selectedCategory === cat.id
-                ? 'bg-primary text-white border-primary shadow-xs'
-                : 'bg-white text-navy border-borderLight hover:bg-slate-50'
-            }`}
+            className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all border ${selectedCategory === cat.id
+              ? 'bg-primary text-white border-primary shadow-xs'
+              : 'bg-surface text-navy border-borderLight hover:bg-primary-50'
+              }`}
           >
             <span>{cat.label}</span>
             <span
-              className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                selectedCategory === cat.id ? 'bg-white/20 text-white' : 'bg-slate-100 text-textSecondary'
-              }`}
+              className={`text-[10px] px-1.5 py-0.2 rounded-full ${selectedCategory === cat.id ? 'bg-white/20 text-white' : 'bg-background text-textSecondary border border-borderLight'
+                }`}
             >
               {cat.count}
             </span>
@@ -232,7 +230,7 @@ export const HealthDocumentLocker: React.FC = () => {
       </div>
 
       {/* Search, Status Filter & Layout Toggle Controls */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-borderLight shadow-sm">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-surface p-3.5 rounded-2xl border-2 border-borderLight shadow-sm">
         <SearchBar
           value={searchTerm}
           onChange={setSearchTerm}
@@ -244,7 +242,7 @@ export const HealthDocumentLocker: React.FC = () => {
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value)}
-            className="px-3 py-2 text-xs bg-slate-50 border border-borderLight rounded-xl text-navy font-semibold focus:ring-1 focus:ring-primary"
+            className="px-3 py-2 text-xs bg-background border border-borderLight rounded-xl text-navy font-semibold focus:ring-1 focus:ring-primary"
           >
             <option value="all">All Verification Statuses</option>
             <option value="provider_verified">Provider Verified</option>
@@ -254,21 +252,19 @@ export const HealthDocumentLocker: React.FC = () => {
           </select>
 
           {/* View Mode Toggle */}
-          <div className="flex items-center p-1 bg-slate-100 rounded-xl border border-borderLight">
+          <div className="flex items-center p-1 bg-background rounded-xl border border-borderLight">
             <button
               onClick={() => setViewMode('grid')}
-              className={`p-1.5 rounded-lg text-xs transition-colors ${
-                viewMode === 'grid' ? 'bg-white text-primary shadow-xs' : 'text-textSecondary hover:text-navy'
-              }`}
+              className={`p-1.5 rounded-lg text-xs transition-colors ${viewMode === 'grid' ? 'bg-surface text-primary shadow-xs border border-borderLight' : 'text-textSecondary hover:text-navy'
+                }`}
               title="Grid View"
             >
               <LayoutGrid className="w-4 h-4" />
             </button>
             <button
               onClick={() => setViewMode('list')}
-              className={`p-1.5 rounded-lg text-xs transition-colors ${
-                viewMode === 'list' ? 'bg-white text-primary shadow-xs' : 'text-textSecondary hover:text-navy'
-              }`}
+              className={`p-1.5 rounded-lg text-xs transition-colors ${viewMode === 'list' ? 'bg-surface text-primary shadow-xs border border-borderLight' : 'text-textSecondary hover:text-navy'
+                }`}
               title="List View"
             >
               <List className="w-4 h-4" />
@@ -280,49 +276,52 @@ export const HealthDocumentLocker: React.FC = () => {
       {/* Records Display */}
       {filteredRecords.length > 0 ? (
         viewMode === 'grid' ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
             {filteredRecords.map((record) => (
-              <div key={record.id} className="relative group">
-                <DocumentCard
-                  record={record}
-                  onView={setPreviewRecord}
-                  onShare={setShareRecordTarget}
-                />
-                {/* Secondary Action Toolbar */}
-                <div className="mt-1 flex items-center justify-between px-2 text-[11px] text-textSecondary">
-                  <button
-                    onClick={() => setVersionTarget(record)}
-                    className="flex items-center gap-1 hover:text-primary transition-colors"
-                  >
-                    <History className="w-3.5 h-3.5" />
-                    <span>v{record.version || 1} History</span>
-                  </button>
-                  <button
-                    onClick={() => setCorrectionTarget(record)}
-                    className="flex items-center gap-1 hover:text-amber-600 transition-colors"
-                  >
-                    <Edit3 className="w-3.5 h-3.5" />
-                    <span>Correction</span>
-                  </button>
-                  <button
-                    onClick={() => handleArchiveRecord(record)}
-                    className="flex items-center gap-1 hover:text-rose-600 transition-colors"
-                    title="Archive record with legal hold check"
-                  >
-                    <Archive className="w-3.5 h-3.5" />
-                    <span>Archive</span>
-                  </button>
-                </div>
-              </div>
+              <DocumentCard
+                key={record.id}
+                record={record}
+                onView={setPreviewRecord}
+                onShare={setShareRecordTarget}
+                footerActions={
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setVersionTarget(record)}
+                      className="flex items-center gap-1 hover:text-primary font-medium transition-colors"
+                    >
+                      <History className="w-3.5 h-3.5" />
+                      <span>v{record.version || 1} History</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCorrectionTarget(record)}
+                      className="flex items-center gap-1 hover:text-amber-600 font-medium transition-colors"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                      <span>Correction</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleArchiveRecord(record)}
+                      className="flex items-center gap-1 hover:text-rose-600 font-medium transition-colors"
+                      title="Archive record"
+                    >
+                      <Archive className="w-3.5 h-3.5" />
+                      <span>Archive</span>
+                    </button>
+                  </>
+                }
+              />
             ))}
           </div>
         ) : (
-          <div className="bg-white rounded-3xl border border-borderLight overflow-hidden shadow-card">
+          <div className="bg-surface rounded-3xl border border-borderLight overflow-hidden shadow-card">
             <div className="divide-y divide-borderLight">
               {filteredRecords.map((record) => (
                 <div
                   key={record.id}
-                  className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors"
+                  className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-background/70 transition-colors"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
@@ -332,7 +331,7 @@ export const HealthDocumentLocker: React.FC = () => {
                       >
                         {record.title}
                       </span>
-                      <span className="text-[10px] font-bold px-1.5 py-0.2 bg-slate-100 rounded text-slate-700 uppercase">
+                      <span className="text-[10px] font-bold px-1.5 py-0.2 bg-background border border-borderLight rounded text-textSecondary uppercase">
                         {record.fileFormat || 'PDF'}
                       </span>
                       <span className="text-[10px] text-primary bg-primary-50 px-1.5 py-0.2 rounded font-bold">
@@ -365,7 +364,7 @@ export const HealthDocumentLocker: React.FC = () => {
           </div>
         )
       ) : (
-        <div className="bg-white rounded-3xl border-2 border-dashed border-borderLight p-12 text-center text-textSecondary">
+        <div className="bg-surface rounded-3xl border-2 border-dashed border-borderLight p-12 text-center text-textSecondary">
           <p className="text-sm font-semibold">No medical records found matching your filters.</p>
         </div>
       )}
@@ -380,7 +379,7 @@ export const HealthDocumentLocker: React.FC = () => {
             </div>
           )}
 
-          <div className="border-2 border-dashed border-borderLight rounded-2xl p-6 text-center bg-slate-50 hover:bg-slate-100/60 transition-colors">
+          <div className="border-2 border-dashed border-borderLight rounded-2xl p-6 text-center bg-background hover:bg-primary-50/50 transition-colors">
             <UploadCloud className="w-8 h-8 text-primary mx-auto mb-2" />
             <p className="font-bold text-navy">Click to browse or drop document</p>
             <p className="text-[11px] text-textSecondary mt-0.5">
@@ -390,7 +389,7 @@ export const HealthDocumentLocker: React.FC = () => {
               type="file"
               accept=".pdf,.jpg,.jpeg,.png,.webp,.docx"
               onChange={handleFileSelect}
-              className="mt-3 block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-primary file:text-white hover:file:bg-primary-dark cursor-pointer"
+              className="mt-3 block w-full text-xs text-textSecondary file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-primary file:text-white hover:file:bg-primary-dark cursor-pointer"
             />
           </div>
 
@@ -473,7 +472,7 @@ export const HealthDocumentLocker: React.FC = () => {
                   fileUrl: versionTarget.fileUrl,
                 }
               ]).map((v, i) => (
-                <div key={i} className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div key={i} className="p-3 rounded-xl bg-background border border-borderLight flex items-center justify-between">
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-extrabold text-navy">Version {v.versionNumber}</span>
@@ -482,7 +481,7 @@ export const HealthDocumentLocker: React.FC = () => {
                       )}
                     </div>
                     <p className="text-textSecondary text-[11px] mt-0.5">{v.changeNote}</p>
-                    <span className="text-[10px] text-slate-400 block mt-0.5">{v.uploadDate} · {v.fileSize}</span>
+                    <span className="text-[10px] text-textMuted block mt-0.5">{v.uploadDate} · {v.fileSize}</span>
                   </div>
                   <Button
                     variant="outline"
@@ -512,7 +511,7 @@ export const HealthDocumentLocker: React.FC = () => {
               Under patient rights and ABDM guidelines, you have the right to request a formal correction for inaccurate diagnostic data directly from the issuing clinical provider.
             </p>
 
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div className="p-3 rounded-xl bg-background border border-borderLight">
               <span className="text-[11px] font-bold text-textSecondary block uppercase">Target Document:</span>
               <strong className="text-navy">{correctionTarget.title}</strong>
               <p className="text-[11px] text-textSecondary mt-0.5">Issuing Provider: {correctionTarget.provider}</p>

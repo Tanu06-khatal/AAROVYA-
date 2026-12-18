@@ -87,7 +87,7 @@ export const NotificationsPage: React.FC = () => {
 
       {/* Sensitive Data Masking Banner */}
       {preferences.maskSensitiveDiagnosis && (
-        <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-textSecondary flex items-center justify-between gap-3">
+        <div className="p-3.5 rounded-2xl bg-surface border-[1.5px] border-borderLight border-l-4 border-l-primary shadow-card text-xs text-textSecondary flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <EyeOff className="w-4 h-4 text-primary flex-shrink-0" />
             <span>
@@ -127,10 +127,10 @@ export const NotificationsPage: React.FC = () => {
               <div
                 key={item.id}
                 onClick={() => markAsRead(item.id)}
-                className={`p-4 sm:p-5 rounded-3xl border transition-all cursor-pointer flex items-start justify-between gap-4 ${
+                className={`p-4 sm:p-5 rounded-3xl border-[1.5px] transition-all cursor-pointer flex items-start justify-between gap-4 shadow-card ${
                   !item.read
-                    ? 'bg-primary-50/20 border-primary-light shadow-xs'
-                    : 'bg-white border-borderLight hover:bg-slate-50'
+                    ? 'bg-primary-50/45 border-primary/50 hover:border-primary'
+                    : 'bg-surface border-borderLight hover:bg-surfaceElevated'
                 }`}
               >
                 <div className="flex items-start gap-3.5">

@@ -25,7 +25,7 @@ export const FilterGroup: React.FC<FilterGroupProps> = ({
     <div
       role="group"
       aria-label={label}
-      className={`inline-flex items-center p-1 bg-slate-100 rounded-xl overflow-x-auto hide-scrollbar max-w-full ${className}`}
+      className={`inline-flex items-center gap-1.5 p-1.5 bg-surface border-[1.5px] border-borderLight rounded-xl shadow-xs overflow-x-auto hide-scrollbar max-w-full ${className}`}
     >
       {options.map((opt) => {
         const isSelected = selectedId === opt.id;
@@ -36,20 +36,22 @@ export const FilterGroup: React.FC<FilterGroupProps> = ({
             aria-pressed={isSelected}
             onClick={() => onChange(opt.id)}
             className={`
-              inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all duration-150
+              inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap border transition-all duration-150
               focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary
               ${
                 isSelected
-                  ? 'bg-white text-navy shadow-xs font-bold'
-                  : 'text-textSecondary hover:text-navy hover:bg-white/50'
+                  ? 'bg-primary text-white border-primary shadow-xs font-bold'
+                  : 'bg-surfaceElevated text-textSecondary border-borderLight/80 hover:bg-primary-50 hover:border-primary/40 hover:text-primary'
               }
             `}
           >
             <span>{opt.label}</span>
             {opt.count !== undefined && (
               <span
-                className={`text-[10px] px-1.5 py-0.2 rounded-full font-bold ${
-                  isSelected ? 'bg-primary-50 text-primary' : 'bg-slate-200/80 text-textSecondary'
+                className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold tabular-nums ${
+                  isSelected
+                    ? 'bg-white/20 text-white border border-white/25'
+                    : 'bg-white text-primary border border-borderLight'
                 }`}
               >
                 {opt.count}

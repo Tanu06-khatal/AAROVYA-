@@ -21,8 +21,10 @@ export const Tabs: React.FC<TabsProps> = ({
   className = '',
 }) => {
   return (
-    <div className={`border-b border-borderLight overflow-x-auto hide-scrollbar ${className}`}>
-      <div role="tablist" aria-orientation="horizontal" className="flex items-center gap-6 min-w-max">
+    <div
+      className={`bg-surface border-[1.5px] border-borderLight rounded-2xl p-1.5 shadow-card overflow-x-auto hide-scrollbar ${className}`}
+    >
+      <div role="tablist" aria-orientation="horizontal" className="flex items-center gap-1.5 min-w-max">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
           return (
@@ -35,25 +37,31 @@ export const Tabs: React.FC<TabsProps> = ({
               tabIndex={isActive ? 0 : -1}
               onClick={() => onChange(tab.id)}
               className={`
-                group pb-3 text-xs sm:text-sm font-bold flex items-center gap-2 border-b-2 transition-all duration-150 select-none
-                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-t
+                group px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 border transition-all duration-150 select-none
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary
                 ${
                   isActive
-                    ? 'border-primary text-primary font-extrabold'
-                    : 'border-transparent text-textSecondary hover:text-navy hover:border-slate-300'
+                    ? 'bg-primary text-white border-primary shadow-xs font-bold'
+                    : 'bg-surfaceElevated text-textPrimary border-borderLight/90 hover:bg-primary-50 hover:border-primary/40 hover:text-primary'
                 }
               `}
             >
               {tab.icon && (
-                <span className={`w-4 h-4 transition-colors ${isActive ? 'text-primary' : 'text-slate-400 group-hover:text-navy'}`}>
+                <span
+                  className={`w-4 h-4 flex items-center justify-center transition-colors ${
+                    isActive ? 'text-white' : 'text-primary group-hover:text-primary'
+                  }`}
+                >
                   {tab.icon}
                 </span>
               )}
               <span>{tab.label}</span>
               {tab.count !== undefined && (
                 <span
-                  className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
-                    isActive ? 'bg-primary-50 text-primary border border-primary/20' : 'bg-slate-100 text-textSecondary'
+                  className={`text-[11px] px-2 py-0.5 rounded-full font-bold tabular-nums ${
+                    isActive
+                      ? 'bg-white/20 text-white border border-white/25'
+                      : 'bg-white text-primary border border-borderLight'
                   }`}
                 >
                   {tab.count}

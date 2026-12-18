@@ -220,7 +220,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({ onToggleSidebar }) => 
                   onClick={() => {
                     setShowProfileMenu(false);
                     logout();
-                    navigate('/login');
+                    navigate('/auth/admin/login');
                   }}
                   className="w-full flex items-center gap-2 px-3 py-2 text-xs font-semibold text-danger hover:bg-rose-50 rounded-xl transition-colors"
                 >

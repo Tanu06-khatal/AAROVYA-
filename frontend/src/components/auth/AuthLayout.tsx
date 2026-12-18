@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
 import { AuthBrandingPanel } from './AuthBrandingPanel';
 import { AuthFormPanel } from './AuthFormPanel';
+import { UserRole } from '../../types';
+import { normalizeUserRole } from '../../services/apiClient';
 
 export interface AuthLayoutProps {
   children: React.ReactNode;
@@ -8,7 +10,8 @@ export interface AuthLayoutProps {
   subtitle?: string;
   brandingTitle?: string;
   brandingSubtitle?: string;
-  role?: 'patient' | 'doctor' | 'laboratory' | 'admin' | string;
+  role?: UserRole | string;
+  roleBadge?: string;
   formMaxWidth?: 'sm' | 'md' | 'lg' | 'xl';
   showLogoInCard?: boolean;
 }
@@ -20,38 +23,38 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
   brandingTitle,
   brandingSubtitle,
   role,
+  roleBadge,
   formMaxWidth = 'md',
   showLogoInCard = true,
 }) => {
-  // Sync data-theme attribute on document root if role is passed
+  const normalizedRole = normalizeUserRole(role);
+
   useEffect(() => {
-    if (role && ['patient', 'doctor', 'laboratory', 'admin'].includes(role)) {
-      document.documentElement.setAttribute('data-theme', role);
+    if (normalizedRole) {
+      document.documentElement.setAttribute('data-theme', normalizedRole);
     } else {
       document.documentElement.removeAttribute('data-theme');
     }
-  }, [role]);
+    return () => {
+      document.documentElement.removeAttribute('data-theme');
+    };
+  }, [normalizedRole]);
 
   return (
     <div
-      className="auth-split-layout selection:bg-[#00BFA6]/20 selection:text-[#062B49] font-sans"
-      data-theme={role && ['patient', 'doctor', 'laboratory', 'admin'].includes(role) ? role : undefined}
+      className="auth-split-layout font-sans"
+      data-theme={normalizedRole || undefined}
     >
-      {/* ========================================================
-          LEFT PANEL: Institutional Branding, Visual & Highlights
-      ======================================================== */}
       <AuthBrandingPanel
         brandingTitle={brandingTitle}
         brandingSubtitle={brandingSubtitle}
-        role={role}
+        role={normalizedRole || undefined}
       />
 
-      {/* ========================================================
-          RIGHT PANEL: Floating Centered White Card
-      ======================================================== */}
       <AuthFormPanel
         title={title}
         subtitle={subtitle}
+        roleBadge={roleBadge}
         formMaxWidth={formMaxWidth}
         showLogoInCard={showLogoInCard}
       >

@@ -107,22 +107,24 @@ export const EmergencyProfileQR: React.FC = () => {
         title: 'Emergency Medical Profile - AAROVYA',
         text: 'Encrypted Emergency Break-Glass Link',
         url: tokenRecord.qrPayloadUrl,
-      }).catch(() => {});
+      }).catch(() => { });
     } else {
       navigator.clipboard.writeText(tokenRecord.qrPayloadUrl);
-      showToast('Opaque emergency access link copied to clipboard', 'info');
+      showToast('Emergency access link copied to clipboard', 'info');
     }
   };
 
   return (
-    <div className="space-y-6 w-full">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <PageHeader
-          title="Emergency Profile & Opaque Break-Glass QR"
-          subtitle="Privacy-preserving, opaque cryptographic emergency tokens for first responders and ER trauma specialists"
-        />
+    <div className="space-y-5 w-full min-w-0">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="min-w-0">
+          <PageHeader
+            title="Emergency Profile & SOS QR"
+            subtitle="Share essential emergency details like blood group, allergies, and contacts with emergency responders."
+          />
+        </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2.5 flex-shrink-0">
           <Button
             variant="outline"
             size="sm"
@@ -143,48 +145,43 @@ export const EmergencyProfileQR: React.FC = () => {
         </div>
       </div>
 
-      {/* Red Emergency Alert Header with Token Status */}
-      <div className="bg-gradient-to-r from-danger to-red-700 text-white p-6 rounded-3xl shadow-elevated flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <div className="p-3 bg-white/20 rounded-2xl backdrop-blur flex-shrink-0">
-            <ShieldAlert className="w-8 h-8 text-white" />
+      {/* Compact Sleek Emergency Alert Banner */}
+      <div className="bg-gradient-to-r from-danger to-red-700 text-white px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl shadow-card flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <div className="p-2 bg-white/20 rounded-xl flex-shrink-0">
+            <ShieldAlert className="w-5 h-5 text-white" />
           </div>
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-black uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">
-                Cryptographic Break-Glass Security
-              </span>
-              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${tokenRecord.status === 'active' ? 'bg-emerald-400 text-emerald-950' : 'bg-white text-danger'}`}>
-                TOKEN: {tokenRecord.status.toUpperCase()} (ROTATION #{tokenRecord.rotationCount})
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm sm:text-base font-bold tracking-tight">Protected Emergency QR Card</h2>
+              <span className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${tokenRecord.status === 'active' ? 'bg-emerald-400 text-emerald-950' : 'bg-white text-danger'}`}>
+                {tokenRecord.status.toUpperCase()} (#{tokenRecord.rotationCount})
               </span>
             </div>
-            <h2 className="text-lg sm:text-xl font-extrabold tracking-tight">Opaque Emergency Access Portal</h2>
-            <p className="text-xs sm:text-sm text-rose-100 mt-0.5 max-w-2xl">
-              Possession of this QR code does NOT grant immediate access. Emergency personnel must authenticate, complete MFA, and furnish explicit legal justification to view your minimum-necessary emergency dataset.
+            <p className="text-xs text-rose-100 mt-0.5">
+              Responders must verify access before viewing your blood group, allergies, or emergency contacts.
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">
-          <Link to="/emergency/access" target="_blank">
-            <Button
-              variant="outline"
-              size="sm"
-              leftIcon={<ExternalLink className="w-4 h-4" />}
-              className="bg-white/10 hover:bg-white/20 text-white border-white/30 backdrop-blur font-bold"
-            >
-              Test ER Portal
-            </Button>
-          </Link>
-        </div>
+        <Link to="/emergency/access" target="_blank" className="flex-shrink-0">
+          <Button
+            variant="outline"
+            size="sm"
+            leftIcon={<ExternalLink className="w-3.5 h-3.5" />}
+            className="bg-white/15 hover:bg-white/25 text-white border-white/40 font-semibold text-xs"
+          >
+            Test ER Portal
+          </Button>
+        </Link>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-        {/* Left: Opaque Scannable QR Code Card */}
-        <div className="md:col-span-5 bg-white rounded-3xl border border-borderLight p-6 shadow-card text-center flex flex-col items-center justify-between space-y-4">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        {/* Left: Scannable Emergency QR Code Card */}
+        <div className="xl:col-span-5 min-w-0 bg-gradient-to-b from-rose-50/40 to-white rounded-2xl border-2 border-rose-200 border-t-4 border-t-emergency p-5 sm:p-6 shadow-card text-center flex flex-col items-center justify-between space-y-4">
           <div className="space-y-1 w-full">
-            <div className="flex items-center justify-between text-[11px] text-textSecondary font-bold uppercase tracking-wider">
-              <span>Dynamic Opaque Barcode</span>
+            <div className="flex items-center justify-between text-xs text-textSecondary font-bold uppercase tracking-wider">
+              <span>Emergency QR Code</span>
               <span className="text-primary font-mono">{tokenRecord.status}</span>
             </div>
             <h3 className="font-extrabold text-navy text-lg">{mockCurrentUser.name}</h3>
@@ -199,12 +196,12 @@ export const EmergencyProfileQR: React.FC = () => {
               <>
                 <img
                   src={profile.qrCodeUrl}
-                  alt="Emergency Opaque QR Code"
+                  alt="Emergency QR Code"
                   className="w-48 h-48 mx-auto object-contain"
                 />
-                <div className="mt-2 text-[10px] font-bold text-slate-500 uppercase flex items-center justify-center gap-1">
-                  <Lock className="w-3 h-3 text-emerald-600" />
-                  <span>Single-Use Opaque Token Protected</span>
+                <div className="mt-2 text-[11px] font-bold text-slate-600 flex items-center justify-center gap-1">
+                  <Lock className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Protected Emergency Access Code</span>
                 </div>
               </>
             ) : (
@@ -285,15 +282,15 @@ export const EmergencyProfileQR: React.FC = () => {
           </Button>
         </div>
 
-        {/* Right: Minimum-Necessary Emergency Dataset Disclosed to ER */}
-        <div className="md:col-span-7 bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-5">
-          <div className="flex items-center justify-between border-b border-borderLight pb-3">
+        {/* Right: Emergency Details Card */}
+        <div className="xl:col-span-7 min-w-0 bg-white rounded-2xl border-2 border-borderLight border-t-4 border-t-primary p-5 sm:p-6 shadow-card space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-borderLight pb-3">
             <div>
-              <h3 className="font-extrabold text-navy text-sm uppercase tracking-wider">
-                Patient-Curated Emergency Dataset
+              <h3 className="font-bold text-textPrimary text-base">
+                Shared Emergency Summary
               </h3>
-              <p className="text-xs text-textSecondary mt-0.5">
-                Parameters revealed to verified ER clinicians during break-glass trauma triage
+              <p className="text-[13px] text-textSecondary mt-0.5">
+                Key health facts shown to verified emergency responders
               </p>
             </div>
             <Button
@@ -301,60 +298,67 @@ export const EmergencyProfileQR: React.FC = () => {
               size="sm"
               leftIcon={<Sliders className="w-3.5 h-3.5" />}
               onClick={() => setTogglesModalOpen(true)}
-              className="text-xs"
+              className="text-xs flex-shrink-0"
             >
               Edit Disclosures
             </Button>
           </div>
 
           {/* Vitals Grid based on Toggles */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             {/* Blood Group */}
-            <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-center space-y-1">
-              <span className="text-[10px] font-bold text-rose-800 uppercase tracking-wider block">
+            <div className="p-4 rounded-2xl bg-rose-50/70 border-2 border-rose-200 border-t-4 border-t-rose-600 text-center space-y-1">
+              <span className="text-xs font-bold text-rose-800 uppercase tracking-wider block">
                 Blood Group
               </span>
-              <span className="text-2xl font-black text-danger block">
+              <span className="text-2xl font-extrabold text-danger block">
                 {toggles.showBloodGroup ? profile.bloodGroup : 'Restricted'}
               </span>
-              <span className="text-[10px] text-rose-700">Universal Compatible</span>
+              <span className="text-xs text-rose-700 font-medium">Donor Compatible</span>
             </div>
 
             {/* Allergies */}
-            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-center space-y-1">
-              <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider block">
-                Critical Allergies
+            <div className="p-4 rounded-2xl bg-amber-50/70 border-2 border-amber-200 border-t-4 border-t-amber-500 text-center space-y-1">
+              <span className="text-xs font-bold text-amber-800 uppercase tracking-wider block">
+                Allergies
               </span>
-              <span className="text-xs font-bold text-amber-950 block">
-                {toggles.showAllergies ? profile.allergies.join(', ') : 'Restricted by Patient'}
+              <span className="text-[13.5px] font-bold text-amber-950 block leading-snug">
+                {toggles.showAllergies ? profile.allergies.join(', ') : 'Hidden'}
               </span>
-              <span className="text-[10px] text-amber-700">Anaphylaxis Risk Alert</span>
+              <span className="text-xs text-amber-700 font-medium">Allergy Alert</span>
             </div>
 
             {/* Medical Conditions */}
-            <div className="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-center space-y-1">
-              <span className="text-[10px] font-bold text-sky-800 uppercase tracking-wider block">
-                Chronic Conditions
+            <div className="p-4 rounded-2xl bg-sky-50/70 border-2 border-sky-200 border-t-4 border-t-sky-600 text-center space-y-1">
+              <span className="text-xs font-bold text-sky-800 uppercase tracking-wider block">
+                Conditions
               </span>
-              <span className="text-xs font-bold text-sky-950 block">
-                {toggles.showChronicConditions ? profile.conditions.join(', ') : 'Restricted'}
+              <span className="text-[13.5px] font-bold text-sky-950 block leading-snug">
+                {toggles.showChronicConditions ? profile.conditions.join(', ') : 'Hidden'}
               </span>
-              <span className="text-[10px] text-sky-700">Inhaler Carried</span>
+              <span className="text-xs text-sky-700 font-medium">Ongoing Care</span>
             </div>
           </div>
 
-          {/* Active Life-Saving Medications */}
-          <div className="space-y-2 text-xs">
-            <span className="font-bold text-navy text-[11px] uppercase tracking-wider block">
-              Active Life-Saving Medications (Emergency Disclosed)
+          {/* Active Medications */}
+          <div className="space-y-2 text-[13px]">
+            <span className="font-bold text-textPrimary text-xs uppercase tracking-wider block">
+              Current Medications
             </span>
             {toggles.showCurrentMedications ? (
-              <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 flex flex-wrap gap-2">
-                {mockPatientMedications.filter((m) => m.status === 'active').map((med) => (
-                  <span key={med.id} className="px-2.5 py-1 bg-white rounded-lg border border-slate-200 font-semibold text-navy">
-                    {med.name} ({med.strength})
-                  </span>
-                ))}
+              <div className="p-3.5 bg-indigo-50/40 rounded-xl border border-indigo-200 flex flex-wrap gap-2">
+                {mockPatientMedications.filter((m) => m.status === 'active').map((med, idx) => {
+                  const medColors = [
+                    'bg-sky-50 border-sky-200 text-sky-900',
+                    'bg-violet-50 border-violet-200 text-violet-900',
+                    'bg-teal-50 border-teal-200 text-teal-900',
+                  ];
+                  return (
+                    <span key={med.id} className={`px-3 py-1 rounded-lg border font-bold ${medColors[idx % medColors.length]}`}>
+                      {med.name} ({med.strength})
+                    </span>
+                  );
+                })}
               </div>
             ) : (
               <p className="text-textSecondary italic">Medication disclosure restricted by patient preference.</p>
@@ -362,41 +366,49 @@ export const EmergencyProfileQR: React.FC = () => {
           </div>
 
           {/* Emergency Contacts List */}
-          <div className="space-y-3 pt-2">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-textSecondary">
-              Emergency Contacts (Next of Kin)
+          <div className="space-y-3 pt-1">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-textPrimary">
+              Emergency Contacts
             </h4>
 
             {toggles.showEmergencyContacts &&
-              profile.emergencyContacts.map((contact, idx) => (
-                <div
-                  key={idx}
-                  className="p-3.5 rounded-2xl border border-borderLight bg-slate-50 flex items-center justify-between text-xs"
-                >
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-navy">{contact.name}</span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-200 text-slate-800">
-                        {contact.relationship}
-                      </span>
-                    </div>
-                    <p className="text-textSecondary mt-0.5 font-mono">{contact.phone}</p>
-                  </div>
-
-                  <a
-                    href={`tel:${contact.phone}`}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition-colors"
+              profile.emergencyContacts.map((contact, idx) => {
+                const contactStyles = [
+                  { box: 'bg-emerald-50/45 border-emerald-200 border-l-emerald-600', badge: 'bg-emerald-100 border-emerald-200 text-emerald-900' },
+                  { box: 'bg-sky-50/45 border-sky-200 border-l-sky-600', badge: 'bg-sky-100 border-sky-200 text-sky-900' },
+                  { box: 'bg-amber-50/45 border-amber-200 border-l-amber-500', badge: 'bg-amber-100 border-amber-200 text-amber-900' },
+                ];
+                const style = contactStyles[idx % contactStyles.length];
+                return (
+                  <div
+                    key={idx}
+                    className={`p-3.5 rounded-xl border-2 border-l-4 ${style.box} flex flex-wrap items-center justify-between gap-3 text-sm`}
                   >
-                    <Phone className="w-3.5 h-3.5" />
-                    <span>Call</span>
-                  </a>
-                </div>
-              ))}
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-bold text-textPrimary">{contact.name}</span>
+                        <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full border ${style.badge}`}>
+                          {contact.relationship}
+                        </span>
+                      </div>
+                      <p className="text-[13px] text-textSecondary mt-0.5 font-mono">{contact.phone}</p>
+                    </div>
+
+                    <a
+                      href={`tel:${contact.phone}`}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors flex-shrink-0"
+                    >
+                      <Phone className="w-3.5 h-3.5" />
+                      <span>Call</span>
+                    </a>
+                  </div>
+                );
+              })}
           </div>
 
           {/* Special Paramedic Instructions */}
-          <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-textSecondary">
-            <strong className="text-navy font-semibold">Special Paramedic Instructions: </strong>
+          <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 text-[13px] text-amber-950">
+            <strong className="font-bold">Emergency Notes: </strong>
             {profile.emergencyNotes}
           </div>
         </div>
@@ -431,7 +443,7 @@ export const EmergencyProfileQR: React.FC = () => {
               <input
                 type="checkbox"
                 checked={(toggles as any)[item.key]}
-                onChange={() => {}} // Handled by parent div
+                onChange={() => { }} // Handled by parent div
                 className="w-4 h-4 rounded text-primary"
               />
             </div>

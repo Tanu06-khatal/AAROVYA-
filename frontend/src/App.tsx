@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { BrowserRouter, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { NotificationProvider } from './context/NotificationContext';
+import { LanguageProvider } from './context/LanguageContext';
 import { AppRoutes } from './routes/AppRoutes';
 
 const ThemeManager: React.FC = () => {
@@ -11,19 +12,33 @@ const ThemeManager: React.FC = () => {
   useEffect(() => {
     const path = location.pathname;
 
-    // Public pages: Keep original public brand identity (remove role data-theme)
+    // Role-specific auth pages apply the selected role theme
+    if (path.startsWith('/auth/admin/login')) {
+      document.documentElement.setAttribute('data-theme', 'admin');
+      return;
+    }
+
+    const authLoginMatch = path.match(/^\/auth\/user\/(?:login|register)\/(patient|doctor|laboratory)$/);
+    if (authLoginMatch) {
+      document.documentElement.setAttribute('data-theme', authLoginMatch[1]);
+      return;
+    }
+
+    // Public pages keep the default public blue/teal branding
     if (
       path === '/' ||
-      path === '/login' ||
-      path === '/register' ||
-      path === '/admin/login' ||
-      path === '/unauthorized'
+      path === '/auth' ||
+      path === '/auth/user/roles' ||
+      path === '/forgot-password' ||
+      path === '/reset-password' ||
+      path === '/unauthorized' ||
+      path.startsWith('/emergency/access')
     ) {
       document.documentElement.removeAttribute('data-theme');
       return;
     }
 
-    if (isAuthenticated && user) {
+    if (isAuthenticated && user && role) {
       if (path.startsWith('/patient') && role === 'patient') {
         document.documentElement.setAttribute('data-theme', 'patient');
       } else if (path.startsWith('/doctor') && role === 'doctor') {
@@ -34,6 +49,8 @@ const ThemeManager: React.FC = () => {
         document.documentElement.setAttribute('data-theme', 'admin');
       } else if (path.startsWith('/profile')) {
         document.documentElement.setAttribute('data-theme', role);
+      } else {
+        document.documentElement.removeAttribute('data-theme');
       }
     } else {
       document.documentElement.removeAttribute('data-theme');
@@ -46,12 +63,14 @@ const ThemeManager: React.FC = () => {
 export function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <NotificationProvider>
-          <ThemeManager />
-          <AppRoutes />
-        </NotificationProvider>
-      </AuthProvider>
+      <LanguageProvider>
+        <AuthProvider>
+          <NotificationProvider>
+            <ThemeManager />
+            <AppRoutes />
+          </NotificationProvider>
+        </AuthProvider>
+      </LanguageProvider>
     </BrowserRouter>
   );
 }

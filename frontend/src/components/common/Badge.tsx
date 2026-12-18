@@ -1,9 +1,9 @@
 import React from 'react';
-import { CheckCircle2, Clock, XCircle, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Clock, XCircle, ShieldCheck, AlertTriangle } from 'lucide-react';
 
 export interface BadgeProps {
   children: React.ReactNode;
-  variant?: 'verified' | 'provider_verified' | 'pending' | 'rejected' | 'info' | 'neutral' | 'success';
+  variant?: 'verified' | 'provider_verified' | 'pending' | 'rejected' | 'info' | 'neutral' | 'success' | 'warning';
   size?: 'sm' | 'md';
   icon?: boolean;
   className?: string;
@@ -22,8 +22,9 @@ export const Badge: React.FC<BadgeProps> = ({
     pending: 'bg-amber-50 text-amber-800 border-amber-200/90 font-semibold',
     rejected: 'bg-rose-50 text-rose-800 border-rose-200/90 font-semibold',
     info: 'bg-sky-50 text-sky-800 border-sky-200/90 font-semibold',
-    neutral: 'bg-slate-100 text-slate-800 border-slate-200/90 font-medium',
+    neutral: 'bg-slate-100 text-textPrimary border-slate-200/90 font-medium',
     success: 'bg-emerald-50 text-emerald-800 border-emerald-200/90 font-semibold',
+    warning: 'bg-amber-50 text-amber-800 border-amber-200/90 font-semibold',
   };
 
   const icons = {
@@ -34,6 +35,7 @@ export const Badge: React.FC<BadgeProps> = ({
     info: <CheckCircle2 className="w-3 h-3 text-sky-600 flex-shrink-0" aria-hidden="true" />,
     neutral: null,
     success: <CheckCircle2 className="w-3 h-3 text-emerald-600 flex-shrink-0" aria-hidden="true" />,
+    warning: <AlertTriangle className="w-3 h-3 text-amber-600 flex-shrink-0" aria-hidden="true" />,
   };
 
   const sizes = {

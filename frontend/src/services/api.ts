@@ -158,7 +158,9 @@ import {
   mockPrivacySafeAnalytics,
 } from '../data/mockData';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '';
+import { API_BASE_URL as CLIENT_API_BASE_URL, apiRequest } from './apiClient';
+
+const API_BASE_URL = CLIENT_API_BASE_URL;
 
 // Generic simulated fetch with slight delay to mimic real network responses
 async function simulateNetwork<T>(data: T, delay = 200): Promise<T> {
@@ -168,8 +170,7 @@ async function simulateNetwork<T>(data: T, delay = 200): Promise<T> {
 export const HealthRecordService = {
   async getAll(): Promise<HealthRecord[]> {
     if (API_BASE_URL) {
-      const res = await fetch(`${API_BASE_URL}/api/v1/records`);
-      return res.json();
+      return apiRequest<HealthRecord[]>('/api/v1/records');
     }
     return simulateNetwork([...mockHealthRecords]);
   },
@@ -295,8 +296,7 @@ export const HealthRecordService = {
 export const AppointmentService = {
   async getAll(): Promise<Appointment[]> {
     if (API_BASE_URL) {
-      const res = await fetch(`${API_BASE_URL}/api/v1/appointments`);
-      return res.json();
+      return apiRequest<Appointment[]>('/api/v1/appointments');
     }
     return simulateNetwork([...mockAppointments]);
   },
@@ -339,8 +339,7 @@ export const AppointmentService = {
 export const AccessRequestService = {
   async getAll(): Promise<DoctorAccessRequest[]> {
     if (API_BASE_URL) {
-      const res = await fetch(`${API_BASE_URL}/api/v1/doctor-requests`);
-      return res.json();
+      return apiRequest<DoctorAccessRequest[]>('/api/v1/doctor-requests');
     }
     return simulateNetwork([...mockDoctorAccessRequests]);
   },
@@ -1190,7 +1189,7 @@ export const AIService = {
     }
 
     if (!matchingRecord) {
-      let noEvidenceText = `Insufficient Clinical Evidence: No verified medical record in your sovereign locker contains clinical data regarding "${queryText}". Please upload the relevant report or consult your healthcare provider.`;
+      let noEvidenceText = `Insufficient Clinical Evidence: No verified medical record in your Health Locker contains clinical data regarding "${queryText}". Please upload the relevant report or consult your healthcare provider.`;
       if (language === 'hi') {
         noEvidenceText = `अपर्याप्त साक्ष्य: आपके लॉकर में "${queryText}" से संबंधित कोई सत्यापित मेडिकल रिकॉर्ड मौजूद नहीं है। कृपया संबंधित रिपोर्ट अपलोड करें या अपने डॉक्टर से संपर्क करें।`;
       } else if (language === 'mr') {
@@ -1352,6 +1351,27 @@ export const DoctorService = {
   // ----------------------------------------------------
   // Module 2: Dashboard & Availability Schedule
   // ----------------------------------------------------
+  async getAvailabilitySlots(doctorId: string = 'doc-001'): Promise<DoctorAvailabilitySlot[]> {
+    if (API_BASE_URL) {
+      return apiRequest<DoctorAvailabilitySlot[]>(`/api/v1/doctors/${doctorId}/availability`);
+    }
+    return simulateNetwork([...mockDoctorAvailabilitySlots]);
+  },
+
+  async getScheduleExceptions(doctorId: string = 'doc-001'): Promise<DoctorScheduleException[]> {
+    if (API_BASE_URL) {
+      return apiRequest<DoctorScheduleException[]>(`/api/v1/doctors/${doctorId}/schedule/exceptions`);
+    }
+    return simulateNetwork([...mockDoctorScheduleExceptions]);
+  },
+
+  async getDiagnosticOrders(doctorId: string = 'doc-001'): Promise<DiagnosticInvestigationOrder[]> {
+    if (API_BASE_URL) {
+      return apiRequest<DiagnosticInvestigationOrder[]>(`/api/v1/doctors/${doctorId}/investigations`);
+    }
+    return simulateNetwork([...mockDiagnosticInvestigationOrders]);
+  },
+
   async getSchedule(doctorId: string = 'doc-001'): Promise<{
     slots: DoctorAvailabilitySlot[];
     exceptions: DoctorScheduleException[];
@@ -2131,6 +2151,60 @@ export const EmergencyService = {
 // ========================================================
 
 export const AdminGovernanceService = {
+  async getDashboardOverview(): Promise<{
+    verifications: ProfessionalVerificationQueueItem[];
+    auditLogs: AuditLogItem[];
+    accounts: {
+      id: string;
+      name: string;
+      email: string;
+      role: 'Patient' | 'Doctor' | 'Laboratory';
+      status: 'Active' | 'Suspended' | 'Pending';
+    }[];
+    counts: {
+      totalUsers: number;
+      patients: number;
+      doctors: number;
+      laboratories: number;
+      pendingVerifications: number;
+      activeAccounts: number;
+      suspendedAccounts: number;
+    };
+  }> {
+    if (API_BASE_URL) {
+      return apiRequest('/api/admin/overview');
+    }
+    const sampleAccounts: {
+      id: string;
+      name: string;
+      email: string;
+      role: 'Patient' | 'Doctor' | 'Laboratory';
+      status: 'Active' | 'Suspended' | 'Pending';
+    }[] = [
+      { id: 'usr-001', name: 'Patient1', email: 'patient1@aarovya.health', role: 'Patient', status: 'Active' },
+      { id: 'doc-001', name: 'Dr. Priya Sharma', email: 'priya.sharma@abchospital.com', role: 'Doctor', status: 'Active' },
+      { id: 'doc-002', name: 'Dr. Amit Verma', email: 'amit.verma@careclinic.com', role: 'Doctor', status: 'Pending' },
+      { id: 'lab-001', name: 'ABC Diagnostics Lab', email: 'central@abclabs.in', role: 'Laboratory', status: 'Active' },
+    ];
+    const pendingCount = mockProfessionalVerifications.filter(
+      (v) => v.status === 'Pending' || v.status === 'Under Appeal'
+    ).length;
+    return simulateNetwork({
+      verifications: [...mockProfessionalVerifications],
+      auditLogs: [...mockAuditLogs],
+      accounts: sampleAccounts,
+      counts: {
+        totalUsers: sampleAccounts.length,
+        patients: sampleAccounts.filter((a) => a.role === 'Patient').length,
+        doctors: sampleAccounts.filter((a) => a.role === 'Doctor').length,
+        laboratories: sampleAccounts.filter((a) => a.role === 'Laboratory').length,
+        pendingVerifications: pendingCount,
+        activeAccounts: sampleAccounts.filter((a) => a.status === 'Active').length,
+        suspendedAccounts: sampleAccounts.filter((a) => a.status === 'Suspended').length,
+      },
+    });
+  },
+
   // Module 1 & 10: Aggregated Governance & Privacy-Safe Analytics
   async getPrivacySafeAnalytics(): Promise<PrivacySafeAnalyticsSummary> {
     if (API_BASE_URL) {
