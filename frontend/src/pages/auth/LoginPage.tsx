@@ -1,210 +1,187 @@
-import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Lock, Mail, ShieldAlert, ArrowRight, UserCheck } from 'lucide-react';
-import { BrandLogo } from '../../components/common/BrandLogo';
-import { Button } from '../../components/common/Button';
+import React, { useState, useEffect } from 'react';
+import { Link, Navigate, useNavigate, useParams, useLocation } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
+import { AuthLayout, LoginCredentialsForm } from '../../components/auth';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { useNotifications } from '../../context/NotificationContext';
+import { RegularUserRole } from '../../types';
+import { ApiError, getDashboardPathForRole, IS_BACKEND_CONFIGURED } from '../../services/apiClient';
+
+const ROLE_META: Record<
+  RegularUserRole,
+  {
+    heading: string;
+    description: string;
+    roleBadge: string;
+    brandingTitle: string;
+    brandingSubtitle: string;
+  }
+> = {
+  patient: {
+    heading: 'Patient Sign In',
+    description: 'Sign in to access your personal health records, appointments, and sharing controls.',
+    roleBadge: 'Patient Portal',
+    brandingTitle: 'Your Personal Digital Health Locker',
+    brandingSubtitle:
+      'Organize medical records, manage appointments, and control who can view your health information.',
+  },
+  doctor: {
+    heading: 'Doctor Sign In',
+    description: 'Sign in to review authorized patient records, manage appointments, and issue prescriptions.',
+    roleBadge: 'Doctor Workspace',
+    brandingTitle: 'Organized Clinical Workspace',
+    brandingSubtitle:
+      'Manage daily appointments, asynchronous consultations, clinical documentation, and diagnostic orders.',
+  },
+  laboratory: {
+    heading: 'Laboratory Staff Sign In',
+    description: 'Sign in to manage diagnostic orders, track tests in progress, and publish verified lab reports.',
+    roleBadge: 'Laboratory Portal',
+    brandingTitle: 'Diagnostic Operations & Reporting',
+    brandingSubtitle:
+      'Coordinate assigned diagnostic requisitions, specimen tracking, result validation, and report delivery.',
+  },
+};
+
+const MAX_DEMO_FAILED_ATTEMPTS = 5;
 
 export const LoginPage: React.FC = () => {
-  const [identifier, setIdentifier] = useState('patient1@aarovya.health');
-  const [password, setPassword] = useState('SecurePass@2026');
-  const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
-  const [isLoading, setIsLoading] = useState(false);
-
-  const { login } = useAuth();
-  const { showToast } = useNotifications();
+  const { role: urlRole } = useParams<{ role?: string }>();
   const navigate = useNavigate();
+  const location = useLocation();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!identifier.trim()) {
-      showToast('Please enter your registered email address or mobile number', 'warning');
-      return;
-    }
+  const isValidRole = urlRole === 'patient' || urlRole === 'doctor' || urlRole === 'laboratory';
+  const currentRole: RegularUserRole = isValidRole ? urlRole : 'patient';
 
+  const [isLoading, setIsLoading] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [failedAttempts, setFailedAttempts] = useState(0);
+  const [cooldownSeconds, setCooldownSeconds] = useState(0);
+
+  const { login, isAuthenticated, user, sessionExpiredMessage, clearSessionExpiredMessage } = useAuth();
+  const { tr } = useLanguage();
+  const { showToast } = useNotifications();
+
+  useEffect(() => {
+    setFormError('');
+    setFailedAttempts(0);
+    setCooldownSeconds(0);
+  }, [urlRole]);
+
+  useEffect(() => {
+    if (cooldownSeconds <= 0) return;
+    const timer = window.setInterval(() => {
+      setCooldownSeconds((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [cooldownSeconds]);
+
+  // If already authenticated with a valid role, send directly to their authorized dashboard
+  if (isAuthenticated && user) {
+    return <Navigate to={getDashboardPathForRole(user.role)} replace />;
+  }
+
+  // Never silently fall back an invalid role route to Patient
+  if (!isValidRole) {
+    return <Navigate to="/auth/user/roles" replace />;
+  }
+
+  const meta = ROLE_META[currentRole];
+  const wasSessionExpired = Boolean((location.state as { expired?: boolean } | null)?.expired || sessionExpiredMessage);
+
+  const handleSubmitCredentials = async (
+    trimmedEmail: string,
+    password: string,
+    rememberMe: boolean
+  ) => {
+    clearSessionExpiredMessage();
+    setFormError('');
     setIsLoading(true);
     try {
-      // Authenticate: The backend / account information strictly determines the user role
-      const authenticatedUser = await login(identifier, password);
-      setIsLoading(false);
+      const authenticatedUser = await login(trimmedEmail, password, currentRole, rememberMe);
 
-      // Check profile completion status
-      if (!authenticatedUser.isProfileComplete) {
-        showToast('Please complete your profile information to continue', 'info');
-        navigate('/profile/setup');
+      if (authenticatedUser.role !== currentRole) {
+        setFormError('Your account role does not match this sign-in portal.');
+        setIsLoading(false);
+        return;
+      }
+
+      setFailedAttempts(0);
+      setCooldownSeconds(0);
+      setIsLoading(false);
+      if (authenticatedUser.isProfileComplete === false) {
+        showToast('Please complete your profile to continue.', 'info');
+        navigate('/profile/setup', { replace: true });
       } else {
-        showToast(`Welcome back, ${authenticatedUser.name}!`, 'success');
-        if (authenticatedUser.role === 'doctor') {
-          navigate('/doctor/dashboard');
-        } else if (authenticatedUser.role === 'laboratory') {
-          navigate('/laboratory/dashboard');
-        } else {
-          navigate('/patient/dashboard');
+        showToast(`Welcome back, ${authenticatedUser.name}.`, 'success');
+        navigate(getDashboardPathForRole(authenticatedUser.role), { replace: true });
+      }
+    } catch (err: unknown) {
+      setIsLoading(false);
+      if (err instanceof ApiError && err.status === 429) {
+        setCooldownSeconds(err.retryAfterSeconds || 30);
+      } else if (!IS_BACKEND_CONFIGURED) {
+        const nextAttempts = failedAttempts + 1;
+        setFailedAttempts(nextAttempts);
+        if (nextAttempts >= MAX_DEMO_FAILED_ATTEMPTS) {
+          setCooldownSeconds(30);
+          setFailedAttempts(0);
         }
       }
-    } catch (err: any) {
-      setIsLoading(false);
-      showToast(err.message || 'Authentication failed. Please verify your credentials.', 'error');
+      const message =
+        err instanceof Error && err.message
+          ? err.message
+          : 'Invalid email address or password.';
+      setFormError(message);
     }
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center px-4">
-        <BrandLogo size="lg" className="justify-center mb-4" />
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-navy tracking-tight">
-          Sign In to AAROVYA
-        </h2>
-        <p className="mt-1.5 text-xs sm:text-sm text-textSecondary">
-          Your Digital Health Locker & Healthcare Management Platform
-        </p>
+    <AuthLayout
+      role={currentRole}
+      roleBadge={meta.roleBadge}
+      title={meta.heading}
+      subtitle={meta.description}
+      brandingTitle={meta.brandingTitle}
+      brandingSubtitle={meta.brandingSubtitle}
+      formMaxWidth="md"
+    >
+      <LoginCredentialsForm
+        idPrefix="login"
+        emailPlaceholder="Enter your email address"
+        passwordPlaceholder="Enter your password"
+        submitButtonClassName="w-full min-h-[44px] py-2.5 px-4 bg-primary hover:bg-primary-hover text-white font-semibold text-[15px] rounded-lg transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary"
+        forgotPasswordTo="/forgot-password"
+        isLoading={isLoading}
+        cooldownSeconds={cooldownSeconds}
+        formError={formError}
+        sessionExpiredBanner={
+          wasSessionExpired
+            ? sessionExpiredMessage || 'Your session has expired. Please sign in again.'
+            : null
+        }
+        resetKey={urlRole}
+        onClearFormError={() => setFormError('')}
+        onSubmitCredentials={handleSubmitCredentials}
+      />
+
+      <div className="mt-4 pt-4 border-t border-borderLight space-y-3 text-center">
+        <Link
+          to={`/auth/user/register/${currentRole}`}
+          className="w-full min-h-[42px] py-2.5 px-4 rounded-lg border-2 border-primary/30 bg-primary-50/60 hover:bg-primary-50 hover:border-primary text-primary font-bold text-sm flex items-center justify-center transition-colors"
+        >
+          {tr('Create New Account')}
+        </Link>
+
+        <Link
+          to="/auth/user/roles"
+          className="w-full text-sm font-semibold text-textSecondary hover:text-primary inline-flex items-center justify-center gap-1.5 py-1.5 transition-colors whitespace-nowrap"
+        >
+          <ArrowLeft className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+          <span>{tr('Go Back to Role Selection')}</span>
+        </Link>
       </div>
-
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4">
-        <div className="bg-white py-8 px-5 sm:px-8 shadow-elevated rounded-3xl border border-borderLight">
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Email or Mobile Number */}
-            <div>
-              <label className="block text-xs font-bold text-navy mb-1.5">
-                Email Address or Mobile Number
-              </label>
-              <div className="relative">
-                <input
-                  type="text"
-                  required
-                  value={identifier}
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  placeholder="e.g. patient@aarovya.health or +91 98230 45678"
-                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy placeholder:text-textSecondary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                />
-              </div>
-            </div>
-
-            {/* Password */}
-            <div>
-              <div className="flex items-center justify-between mb-1.5">
-                <label className="block text-xs font-bold text-navy">Password</label>
-                <a
-                  href="#forgot"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    showToast('Password reset instructions sent to registered contact', 'info');
-                  }}
-                  className="text-xs font-semibold text-primary hover:underline"
-                >
-                  Forgot Password?
-                </a>
-              </div>
-              <div className="relative">
-                <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter your account password"
-                  className="w-full pl-3.5 pr-10 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy placeholder:text-textSecondary/60 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-textSecondary hover:text-navy"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
-
-            {/* Remember Me */}
-            <div className="flex items-center justify-between text-xs pt-1">
-              <label className="flex items-center gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="rounded text-primary focus:ring-primary h-4 w-4"
-                />
-                <span className="text-textSecondary font-medium">Remember my session</span>
-              </label>
-            </div>
-
-            {/* Sign In Button */}
-            <div className="pt-2">
-              <Button
-                type="submit"
-                variant="primary"
-                size="md"
-                fullWidth
-                isLoading={isLoading}
-                className="flex items-center justify-center gap-2"
-              >
-                <span>Sign In</span>
-                <ArrowRight className="w-4 h-4" />
-              </Button>
-            </div>
-          </form>
-
-          {/* Quick Demo Credentials Helpers */}
-          <div className="mt-6 pt-4 border-t border-borderLight">
-            <p className="text-[11px] font-bold text-textSecondary uppercase tracking-wider text-center mb-2.5">
-              Demonstration Accounts
-            </p>
-            <div className="grid grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setIdentifier('patient1@aarovya.health');
-                  setPassword('SecurePass@2026');
-                }}
-                className="p-2 text-center rounded-xl border border-borderLight hover:border-primary hover:bg-blue-50/50 text-[11px] font-bold text-navy transition-all"
-              >
-                Patient
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setIdentifier('priya.sharma@abchospital.com');
-                  setPassword('SecurePass@2026');
-                }}
-                className="p-2 text-center rounded-xl border border-borderLight hover:border-primary hover:bg-blue-50/50 text-[11px] font-bold text-navy transition-all"
-              >
-                Doctor
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setIdentifier('diagnostics@abclabs.in');
-                  setPassword('SecurePass@2026');
-                }}
-                className="p-2 text-center rounded-xl border border-borderLight hover:border-primary hover:bg-blue-50/50 text-[11px] font-bold text-navy transition-all"
-              >
-                Laboratory
-              </button>
-            </div>
-          </div>
-
-          {/* Link to Registration */}
-          <div className="mt-6 text-center text-xs text-textSecondary">
-            Don't have an account yet?{' '}
-            <Link to="/register" className="font-bold text-primary hover:underline">
-              Create an AAROVYA Account
-            </Link>
-          </div>
-
-          {/* Link to Dedicated Admin Login */}
-          <div className="mt-4 pt-3 border-t border-slate-100 text-center">
-            <Link
-              to="/admin/login"
-              className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-textSecondary hover:text-navy transition-colors"
-            >
-              <ShieldAlert className="w-3.5 h-3.5 text-primary" />
-              <span>Authorized Administrator Access &rarr;</span>
-            </Link>
-          </div>
-        </div>
-      </div>
-    </div>
+    </AuthLayout>
   );
 };

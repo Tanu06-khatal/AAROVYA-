@@ -1,5 +1,5 @@
 import React from 'react';
-import { FileText, Eye, Share2, ShieldCheck, Download, MoreVertical, Calendar } from 'lucide-react';
+import { FileText, Eye, Share2, Calendar } from 'lucide-react';
 import { HealthRecord } from '../../types';
 import { Badge } from '../common/Badge';
 
@@ -8,32 +8,73 @@ interface DocumentCardProps {
   onView: (record: HealthRecord) => void;
   onShare?: (record: HealthRecord) => void;
   onVerify?: (record: HealthRecord) => void;
+  footerActions?: React.ReactNode;
 }
 
 export const DocumentCard: React.FC<DocumentCardProps> = ({
   record,
   onView,
   onShare,
-  onVerify,
+  footerActions,
 }) => {
-  const categoryColors: Record<string, string> = {
-    reports: 'text-primary bg-primary-50 border-primary-100',
-    prescriptions: 'text-blue-600 bg-blue-50 border-blue-100',
-    consultations: 'text-indigo-600 bg-indigo-50 border-indigo-100',
-    discharge: 'text-purple-600 bg-purple-50 border-purple-100',
-    vaccination: 'text-emerald-600 bg-emerald-50 border-emerald-100',
-    insurance: 'text-amber-600 bg-amber-50 border-amber-100',
+  const categoryColors: Record<
+    string,
+    { badge: string; topBorder: string; iconBg: string; metaBg: string }
+  > = {
+    reports: {
+      badge: 'text-emerald-900 bg-emerald-100 border-emerald-300',
+      topBorder: 'border-t-emerald-600',
+      iconBg: 'bg-emerald-100 text-emerald-700 border-emerald-300',
+      metaBg: 'bg-emerald-50/85 border-emerald-200',
+    },
+    prescriptions: {
+      badge: 'text-sky-900 bg-sky-100 border-sky-300',
+      topBorder: 'border-t-sky-600',
+      iconBg: 'bg-sky-100 text-sky-700 border-sky-300',
+      metaBg: 'bg-sky-50/85 border-sky-200',
+    },
+    consultations: {
+      badge: 'text-indigo-900 bg-indigo-100 border-indigo-300',
+      topBorder: 'border-t-indigo-600',
+      iconBg: 'bg-indigo-100 text-indigo-700 border-indigo-300',
+      metaBg: 'bg-indigo-50/85 border-indigo-200',
+    },
+    discharge: {
+      badge: 'text-purple-900 bg-purple-100 border-purple-300',
+      topBorder: 'border-t-purple-600',
+      iconBg: 'bg-purple-100 text-purple-700 border-purple-300',
+      metaBg: 'bg-purple-50/85 border-purple-200',
+    },
+    vaccination: {
+      badge: 'text-teal-900 bg-teal-100 border-teal-300',
+      topBorder: 'border-t-teal-600',
+      iconBg: 'bg-teal-100 text-teal-700 border-teal-300',
+      metaBg: 'bg-teal-50/85 border-teal-200',
+    },
+    insurance: {
+      badge: 'text-amber-900 bg-amber-100 border-amber-300',
+      topBorder: 'border-t-amber-500',
+      iconBg: 'bg-amber-100 text-amber-700 border-amber-300',
+      metaBg: 'bg-amber-50/85 border-amber-200',
+    },
+  };
+
+  const catStyle = categoryColors[record.category] || {
+    badge: 'text-slate-800 bg-slate-100 border-slate-300',
+    topBorder: 'border-t-primary',
+    iconBg: 'bg-primary-50 text-primary border-borderLight',
+    metaBg: 'bg-surfaceElevated border-borderLight',
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-borderLight p-4 sm:p-5 shadow-card hover:shadow-card-hover transition-all duration-200 flex flex-col justify-between group">
+    <div
+      className={`!bg-white rounded-2xl border-[1.5px] border-borderLight border-t-4 ${catStyle.topBorder} p-4 shadow-card hover:shadow-elevated hover:border-primary/50 hover:-translate-y-0.5 transition-all duration-200 flex flex-col justify-between h-full group`}
+    >
       <div>
         {/* Top Badges */}
-        <div className="flex items-center justify-between gap-2 mb-3">
+        <div className="flex items-center justify-between gap-2 mb-2.5">
           <span
-            className={`text-[10px] sm:text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border capitalize ${
-              categoryColors[record.category] || 'text-slate-600 bg-slate-50 border-slate-100'
-            }`}
+            className={`text-[11.5px] font-bold px-2 py-0.5 rounded-full border capitalize ${catStyle.badge}`}
           >
             {record.category}
           </span>
@@ -43,62 +84,70 @@ export const DocumentCard: React.FC<DocumentCardProps> = ({
               ? 'Provider Verified'
               : record.verificationStatus === 'verified'
               ? 'Verified'
-              : 'Pending Verification'}
+              : 'Pending'}
           </Badge>
         </div>
 
         {/* Title and Icon */}
-        <div className="flex items-start gap-3">
-          <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 text-primary flex-shrink-0 group-hover:bg-primary-50 group-hover:text-primary-dark transition-colors">
-            <FileText className="w-5 h-5" />
+        <div className="flex items-start gap-2.5">
+          <div className={`p-2 rounded-lg border flex-shrink-0 ${catStyle.iconBg}`}>
+            <FileText className="w-4 h-4" />
           </div>
           <div className="min-w-0 flex-1">
             <h4
               onClick={() => onView(record)}
-              className="text-sm font-bold text-navy hover:text-primary cursor-pointer line-clamp-1 transition-colors"
+              className="text-sm font-bold text-textPrimary hover:text-primary cursor-pointer line-clamp-1 leading-snug transition-colors"
               title={record.title}
             >
               {record.title}
             </h4>
-            <p className="text-xs text-textSecondary truncate mt-0.5">{record.fileName} • {record.fileSize}</p>
+            <p className="text-xs text-textSecondary truncate mt-0.5">
+              {record.fileName} • {record.fileSize}
+            </p>
           </div>
         </div>
 
         {/* Metadata Details */}
-        <div className="mt-3.5 pt-3 border-t border-slate-100 space-y-1 text-xs text-textSecondary">
-          <div className="flex items-center justify-between">
-            <span className="truncate">Provider: <strong className="text-navy font-semibold">{record.provider}</strong></span>
-          </div>
-          <div className="flex items-center justify-between text-[11px]">
-            <span className="flex items-center gap-1 text-textSecondary">
+        <div className={`mt-3 p-2.5 rounded-xl border ${catStyle.metaBg} space-y-1 text-xs`}>
+          <p className="truncate text-textPrimary font-semibold">{record.provider}</p>
+          <div className="flex items-center justify-between text-[11.5px] text-textSecondary">
+            <span className="flex items-center gap-1">
               <Calendar className="w-3 h-3" />
               {record.uploadDate}
             </span>
-            {record.doctorName && (
-              <span className="text-textSecondary truncate">{record.doctorName}</span>
-            )}
+            {record.doctorName && <span className="truncate font-medium">{record.doctorName}</span>}
           </div>
         </div>
       </div>
 
       {/* Card Action Buttons */}
-      <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-        <button
-          onClick={() => onView(record)}
-          className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl text-xs font-semibold text-primary bg-primary-50 hover:bg-primary-100 transition-colors"
-        >
-          <Eye className="w-3.5 h-3.5" />
-          <span>View</span>
-        </button>
-
-        {onShare && (
+      <div className="mt-3 pt-2.5 border-t border-borderLight space-y-2">
+        <div className="flex items-center gap-2">
           <button
-            onClick={() => onShare(record)}
-            className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl text-xs font-semibold text-textSecondary hover:text-navy hover:bg-slate-100 border border-borderLight transition-colors"
+            type="button"
+            onClick={() => onView(record)}
+            className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-bold text-white bg-primary hover:bg-primary-hover transition-colors"
           >
-            <Share2 className="w-3.5 h-3.5" />
-            <span>Share</span>
+            <Eye className="w-3.5 h-3.5" />
+            <span>View</span>
           </button>
+
+          {onShare && (
+            <button
+              type="button"
+              onClick={() => onShare(record)}
+              className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-lg text-xs font-bold text-textPrimary hover:text-primary bg-surfaceElevated hover:bg-primary-50 border border-borderStrong/60 transition-colors"
+            >
+              <Share2 className="w-3.5 h-3.5" />
+              <span>Share</span>
+            </button>
+          )}
+        </div>
+
+        {footerActions && (
+          <div className="flex items-center justify-between pt-2 border-t border-borderLight/70 text-[11.5px] text-textSecondary">
+            {footerActions}
+          </div>
         )}
       </div>
     </div>

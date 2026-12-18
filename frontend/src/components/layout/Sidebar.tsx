@@ -1,205 +1,383 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
   FolderLock,
   UploadCloud,
-  FileCheck2,
-  Share2,
-  UserCheck,
   GitCommit,
   CalendarDays,
-  Pill,
   Clock,
   ShieldAlert,
-  Users,
-  MapPin,
-  Building2,
   Bot,
   Lock,
-  Download,
   ShieldCheck,
-  Syringe,
-  Calendar,
-  Receipt,
-  LineChart,
   Settings,
-  Stethoscope,
-  Microscope,
-  FileText,
   Activity,
   History,
+  ChevronDown,
+  Microscope,
+  Stethoscope,
+  FileText,
+  Bell,
+  User,
+  ClipboardList,
+  Users,
+  Building2,
+  UserCheck,
+  TestTube,
+  MessageSquare,
+  CheckCircle2,
+  FlaskConical,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { BrandLogo } from '../common/BrandLogo';
+import { UserRole } from '../../types';
+import { getDashboardPathForRole } from '../../services/apiClient';
 
 interface NavItem {
   name: string;
   path: string;
   icon: React.ReactNode;
-  badge?: string;
 }
 
 interface NavSection {
+  id: string;
   title: string;
   items: NavItem[];
 }
 
-export const Sidebar: React.FC<{ onCloseMobile?: () => void }> = ({ onCloseMobile }) => {
+interface SidebarProps {
+  onCloseMobile?: () => void;
+  isDrawer?: boolean;
+  isCollapsed?: boolean;
+  onToggleCollapse?: () => void;
+}
+
+export const Sidebar: React.FC<SidebarProps> = ({
+  onCloseMobile,
+  isDrawer = false,
+  isCollapsed = false,
+  onToggleCollapse,
+}) => {
   const { role } = useAuth();
+  const { tr } = useLanguage();
   const location = useLocation();
+
+  const activeRole: UserRole = role || 'patient';
 
   const patientSections: NavSection[] = [
     {
-      title: 'Core Records',
+      id: 'patient-overview',
+      title: 'Overview',
       items: [
-        { name: 'Dashboard', path: '/patient/dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
-        { name: 'Health Locker', path: '/patient/health-locker', icon: <FolderLock className="w-4 h-4" />, badge: '42' },
-        { name: 'Upload & Extract', path: '/patient/upload-record', icon: <UploadCloud className="w-4 h-4" /> },
-        { name: 'Document Verification', path: '/patient/document-verification', icon: <FileCheck2 className="w-4 h-4" /> },
-        { name: 'Share Records', path: '/patient/share-records', icon: <Share2 className="w-4 h-4" /> },
-        { name: 'Doctor Access', path: '/patient/access-requests', icon: <UserCheck className="w-4 h-4" />, badge: '2' },
-        { name: 'Unified Timeline', path: '/patient/timeline', icon: <GitCommit className="w-4 h-4" /> },
+        { name: 'Dashboard', path: '/patient/dashboard', icon: <LayoutDashboard className="w-[18px] h-[18px]" /> },
+        { name: 'My Health Profile', path: '/patient/profile', icon: <User className="w-[18px] h-[18px]" /> },
       ],
     },
     {
-      title: 'Medical Management',
+      id: 'patient-records',
+      title: 'Health Records',
       items: [
-        { name: 'Appointments', path: '/patient/appointments', icon: <CalendarDays className="w-4 h-4" /> },
-        { name: 'Prescriptions', path: '/patient/prescriptions', icon: <FileText className="w-4 h-4" /> },
-        { name: 'Medicine Reminder', path: '/patient/medicine-reminders', icon: <Clock className="w-4 h-4" /> },
-        { name: 'Emergency Profile & QR', path: '/patient/emergency-profile', icon: <ShieldAlert className="w-4 h-4 text-rose-500" /> },
+        { name: 'Health Locker', path: '/patient/health-locker', icon: <FolderLock className="w-[18px] h-[18px]" /> },
+        { name: 'Upload Documents', path: '/patient/upload-record', icon: <UploadCloud className="w-[18px] h-[18px]" /> },
+        { name: 'Medical Timeline', path: '/patient/timeline', icon: <GitCommit className="w-[18px] h-[18px]" /> },
+        { name: 'Lab Reports', path: '/patient/lab-reports', icon: <Microscope className="w-[18px] h-[18px]" /> },
+        { name: 'Medications', path: '/patient/prescriptions', icon: <FileText className="w-[18px] h-[18px]" /> },
       ],
     },
     {
-      title: 'Patient Services',
+      id: 'patient-services',
+      title: 'Healthcare Services',
       items: [
-        { name: 'Family Health Hub', path: '/patient/family', icon: <Users className="w-4 h-4" /> },
-        { name: 'Nearby Facilities (GPS)', path: '/patient/nearby-hospitals', icon: <MapPin className="w-4 h-4" /> },
-        { name: 'Government Schemes', path: '/patient/government-schemes', icon: <Building2 className="w-4 h-4" /> },
-        { name: 'AI Health Assistant', path: '/patient/ai-assistant', icon: <Bot className="w-4 h-4 text-primary-light" /> },
-        { name: 'Consent & Privacy', path: '/patient/consent', icon: <Lock className="w-4 h-4" /> },
+        { name: 'Appointments', path: '/patient/appointments', icon: <CalendarDays className="w-[18px] h-[18px]" /> },
+        { name: 'Doctor Access', path: '/patient/access-requests', icon: <UserCheck className="w-[18px] h-[18px]" /> },
+        { name: 'AI Assistant', path: '/patient/ai-assistant', icon: <Bot className="w-[18px] h-[18px]" /> },
+        { name: 'Medicine Reminders', path: '/patient/medicine-reminders', icon: <Clock className="w-[18px] h-[18px]" /> },
       ],
     },
     {
-      title: 'Tracking & Analytics',
+      id: 'patient-privacy',
+      title: 'Privacy & Emergency',
       items: [
-        { name: 'Health Calendar', path: '/patient/calendar', icon: <Calendar className="w-4 h-4" /> },
-        { name: 'Health Analytics', path: '/patient/analytics', icon: <LineChart className="w-4 h-4" /> },
-        { name: 'Vaccination Tracker', path: '/patient/vaccinations', icon: <Syringe className="w-4 h-4" /> },
-        { name: 'Insurance & Policies', path: '/patient/insurance', icon: <ShieldCheck className="w-4 h-4" /> },
-        { name: 'Medical Expenses', path: '/patient/expenses', icon: <Receipt className="w-4 h-4" /> },
-        { name: 'Export Health Data', path: '/patient/export', icon: <Download className="w-4 h-4" /> },
-        { name: 'Settings & Security', path: '/patient/settings', icon: <Settings className="w-4 h-4" /> },
+        { name: 'Sharing & Consent', path: '/patient/consent', icon: <Lock className="w-[18px] h-[18px]" /> },
+        { name: 'Emergency QR & SOS', path: '/patient/emergency-profile', icon: <ShieldAlert className="w-[18px] h-[18px]" /> },
+        { name: 'Account Settings', path: '/patient/settings', icon: <Settings className="w-[18px] h-[18px]" /> },
       ],
     },
   ];
 
   const doctorSections: NavSection[] = [
     {
-      title: 'Doctor Portal',
+      id: 'doctor-overview',
+      title: 'Overview',
       items: [
-        { name: 'Dashboard', path: '/doctor/dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
-        { name: 'My Appointments', path: '/doctor/appointments', icon: <CalendarDays className="w-4 h-4" />, badge: '5' },
-        { name: 'Patient Records', path: '/doctor/patient-records', icon: <FolderLock className="w-4 h-4" /> },
-        { name: 'Prescription Console', path: '/doctor/prescriptions', icon: <FileText className="w-4 h-4" /> },
-        { name: 'Access Requests', path: '/doctor/access-requests', icon: <UserCheck className="w-4 h-4" /> },
+        { name: 'Dashboard', path: '/doctor/dashboard', icon: <LayoutDashboard className="w-[18px] h-[18px]" /> },
+        { name: 'My Profile', path: '/doctor/profile', icon: <User className="w-[18px] h-[18px]" /> },
+      ],
+    },
+    {
+      id: 'doctor-clinical',
+      title: 'Clinical Services',
+      items: [
+        { name: 'Appointments', path: '/doctor/appointments', icon: <CalendarDays className="w-[18px] h-[18px]" /> },
+        { name: 'Schedule & Availability', path: '/doctor/schedule', icon: <Clock className="w-[18px] h-[18px]" /> },
+        { name: 'Consultations', path: '/doctor/consultations', icon: <Stethoscope className="w-[18px] h-[18px]" /> },
+        { name: 'Authorized Patients', path: '/doctor/authorized-patients', icon: <Users className="w-[18px] h-[18px]" /> },
+      ],
+    },
+    {
+      id: 'doctor-records',
+      title: 'Medical Records',
+      items: [
+        { name: 'Patient Records', path: '/doctor/patient-records', icon: <FolderLock className="w-[18px] h-[18px]" /> },
+        { name: 'Clinical Documentation', path: '/doctor/clinical-notes', icon: <ClipboardList className="w-[18px] h-[18px]" /> },
+        { name: 'Prescriptions', path: '/doctor/prescriptions', icon: <FileText className="w-[18px] h-[18px]" /> },
+        { name: 'Diagnostic Orders', path: '/doctor/diagnostic-orders', icon: <FlaskConical className="w-[18px] h-[18px]" /> },
+      ],
+    },
+    {
+      id: 'doctor-access',
+      title: 'Communication & Access',
+      items: [
+        { name: 'Messages', path: '/doctor/messages', icon: <MessageSquare className="w-[18px] h-[18px]" /> },
+        { name: 'Consent Requests', path: '/doctor/access-requests', icon: <UserCheck className="w-[18px] h-[18px]" /> },
+        { name: 'Verification & Settings', path: '/doctor/settings', icon: <Settings className="w-[18px] h-[18px]" /> },
       ],
     },
   ];
 
   const labSections: NavSection[] = [
     {
-      title: 'Laboratory Portal',
+      id: 'lab-overview',
+      title: 'Laboratory Operations',
       items: [
-        { name: 'Lab Dashboard', path: '/laboratory/dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
-        { name: 'Test Requests', path: '/laboratory/test-requests', icon: <Microscope className="w-4 h-4" />, badge: '4' },
-        { name: 'Upload & Verify Report', path: '/laboratory/upload-report', icon: <UploadCloud className="w-4 h-4" /> },
-        { name: 'Report Archive', path: '/laboratory/report-history', icon: <History className="w-4 h-4" /> },
+        { name: 'Dashboard', path: '/laboratory/dashboard', icon: <LayoutDashboard className="w-[18px] h-[18px]" /> },
+        { name: 'Laboratory Profile', path: '/laboratory/profile', icon: <Building2 className="w-[18px] h-[18px]" /> },
+        { name: 'Diagnostic Orders', path: '/laboratory/test-requests', icon: <Microscope className="w-[18px] h-[18px]" /> },
+        { name: 'Pending Tests', path: '/laboratory/pending-tests', icon: <Clock className="w-[18px] h-[18px]" /> },
+        { name: 'Tests in Progress', path: '/laboratory/in-progress', icon: <TestTube className="w-[18px] h-[18px]" /> },
+      ],
+    },
+    {
+      id: 'lab-reports',
+      title: 'Reports & Verification',
+      items: [
+        { name: 'Upload Reports', path: '/laboratory/upload-report', icon: <UploadCloud className="w-[18px] h-[18px]" /> },
+        { name: 'Report Verification', path: '/laboratory/report-verification', icon: <CheckCircle2 className="w-[18px] h-[18px]" /> },
+        { name: 'Completed Reports', path: '/laboratory/report-history', icon: <History className="w-[18px] h-[18px]" /> },
+      ],
+    },
+    {
+      id: 'lab-account',
+      title: 'Compliance & Account',
+      items: [
+        { name: 'Notifications', path: '/laboratory/notifications', icon: <Bell className="w-[18px] h-[18px]" /> },
+        { name: 'Verification Status', path: '/laboratory/verification', icon: <ShieldCheck className="w-[18px] h-[18px]" /> },
+        { name: 'Account Settings', path: '/laboratory/settings', icon: <Settings className="w-[18px] h-[18px]" /> },
       ],
     },
   ];
 
   const adminSections: NavSection[] = [
     {
-      title: 'Administration',
+      id: 'admin-overview',
+      title: 'Overview & Users',
       items: [
-        { name: 'Admin Dashboard', path: '/admin/dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
-        { name: 'User Verifications', path: '/admin/verifications', icon: <ShieldCheck className="w-4 h-4" />, badge: '32' },
-        { name: 'System Audit Logs', path: '/admin/audit-logs', icon: <Activity className="w-4 h-4" /> },
-        { name: 'System Settings', path: '/admin/settings', icon: <Settings className="w-4 h-4" /> },
+        { name: 'Dashboard', path: '/admin/dashboard', icon: <LayoutDashboard className="w-[18px] h-[18px]" /> },
+        { name: 'User Management', path: '/admin/users', icon: <Users className="w-[18px] h-[18px]" /> },
+        { name: 'Patient Accounts', path: '/admin/patients', icon: <User className="w-[18px] h-[18px]" /> },
+        { name: 'Doctor Accounts', path: '/admin/doctors', icon: <Stethoscope className="w-[18px] h-[18px]" /> },
+        { name: 'Laboratory Accounts', path: '/admin/laboratories', icon: <Microscope className="w-[18px] h-[18px]" /> },
+      ],
+    },
+    {
+      id: 'admin-verification',
+      title: 'Provider Verification',
+      items: [
+        { name: 'Doctor Verification', path: '/admin/verifications', icon: <ShieldCheck className="w-[18px] h-[18px]" /> },
+        { name: 'Laboratory Verification', path: '/admin/lab-verifications', icon: <Building2 className="w-[18px] h-[18px]" /> },
+        { name: 'Account Management', path: '/admin/accounts', icon: <UserCheck className="w-[18px] h-[18px]" /> },
+      ],
+    },
+    {
+      id: 'admin-security',
+      title: 'Security & Governance',
+      items: [
+        { name: 'Audit Logs', path: '/admin/audit-logs', icon: <Activity className="w-[18px] h-[18px]" /> },
+        { name: 'Security Monitoring', path: '/admin/security', icon: <Lock className="w-[18px] h-[18px]" /> },
+        { name: 'System Settings', path: '/admin/settings', icon: <Settings className="w-[18px] h-[18px]" /> },
+        { name: 'Administrator Profile', path: '/admin/profile', icon: <User className="w-[18px] h-[18px]" /> },
       ],
     },
   ];
 
   const currentSections =
-    role === 'doctor'
+    activeRole === 'doctor'
       ? doctorSections
-      : role === 'laboratory'
+      : activeRole === 'laboratory'
       ? labSections
-      : role === 'admin'
+      : activeRole === 'admin'
       ? adminSections
       : patientSections;
 
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>(() => {
+    const initial: Record<string, boolean> = {};
+    currentSections.forEach((sec) => {
+      initial[sec.id] = true;
+    });
+    return initial;
+  });
+
+  useEffect(() => {
+    const initial: Record<string, boolean> = {};
+    currentSections.forEach((sec) => {
+      initial[sec.id] = true;
+    });
+    setOpenSections(initial);
+  }, [activeRole]);
+
+  const toggleSection = (id: string) => {
+    setOpenSections((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
+  };
+
+  const roleTitles: Record<UserRole, string> = {
+    patient: 'Patient Portal',
+    doctor: 'Doctor Workspace',
+    laboratory: 'Laboratory Portal',
+    admin: 'Admin Console',
+  };
+
+  const collapsed = isCollapsed && !isDrawer;
+
   return (
-    <aside className="w-64 bg-navy text-slate-300 flex flex-col h-full border-r border-navy-light select-none">
-      {/* Brand Top Header */}
-      <div className="p-5 border-b border-navy-light flex items-center justify-between">
-        <BrandLogo textColor="text-white" showSubtitle={true} />
-      </div>
-
-      {/* Navigation Sections */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
-        {currentSections.map((section, idx) => (
-          <div key={idx} className="space-y-1">
-            <h4 className="px-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
-              {section.title}
-            </h4>
-            <div className="space-y-0.5 mt-1.5">
-              {section.items.map((item) => (
-                <NavLink
-                  key={item.path}
-                  to={item.path}
-                  onClick={onCloseMobile}
-                  className={({ isActive }) =>
-                    `flex items-center justify-between px-3 py-2 text-xs font-semibold rounded-xl transition-all ${
-                      isActive
-                        ? 'bg-primary text-white shadow-sm'
-                        : 'text-slate-300 hover:text-white hover:bg-navy-light/60'
-                    }`
-                  }
-                >
-                  <div className="flex items-center gap-2.5 truncate">
-                    <span className="flex-shrink-0">{item.icon}</span>
-                    <span className="truncate">{item.name}</span>
-                  </div>
-                  {item.badge && (
-                    <span
-                      className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
-                        location.pathname === item.path
-                          ? 'bg-white/20 text-white'
-                          : 'bg-primary-dark/80 text-primary-100'
-                      }`}
-                    >
-                      {item.badge}
-                    </span>
-                  )}
-                </NavLink>
-              ))}
-            </div>
+    <aside
+      aria-label="Portal navigation"
+      className={`${
+        collapsed ? 'w-[76px]' : 'w-[256px]'
+      } bg-sidebar text-sidebar-text flex flex-col h-full border-r border-sidebar-border select-none transition-all duration-200 flex-shrink-0`}
+    >
+      {/* Sidebar Header: Toggle icon on the left side of the Portal Name */}
+      <div
+        className={`h-12 py-2 border-b border-sidebar-border flex items-center flex-shrink-0 ${
+          collapsed ? 'justify-center px-2' : 'justify-between px-3.5'
+        }`}
+      >
+        {isDrawer ? (
+          <BrandLogo
+            size="sm"
+            surface="dark"
+            showSubtitle={false}
+            linkTo={getDashboardPathForRole(activeRole)}
+          />
+        ) : collapsed ? (
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            className="w-9 h-9 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white border border-white/25 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            aria-label="Expand sidebar"
+            title={`Expand ${roleTitles[activeRole]} sidebar`}
+          >
+            <PanelLeftOpen className="w-4 h-4" aria-hidden="true" />
+          </button>
+        ) : (
+          <div className="flex items-center gap-2.5 min-w-0 w-full">
+            {onToggleCollapse && (
+              <button
+                type="button"
+                onClick={onToggleCollapse}
+                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/25 transition-colors flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                aria-label="Collapse sidebar"
+                title="Collapse navigation sidebar"
+              >
+                <PanelLeftClose className="w-4 h-4" aria-hidden="true" />
+              </button>
+            )}
+            <p className="text-[14.5px] font-bold text-white tracking-tight truncate flex-1">
+              {tr(roleTitles[activeRole])}
+            </p>
+            <span className="relative flex h-2.5 w-2.5 flex-shrink-0" title="Active Session">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400" />
+            </span>
           </div>
-        ))}
+        )}
       </div>
 
-      {/* Footer Info */}
-      <div className="p-3.5 border-t border-navy-light bg-navy-dark/40 text-[11px] text-slate-400 flex items-center justify-between">
-        <div>
-          <p className="font-semibold text-slate-200">AAROVYA Health Locker</p>
-          <p className="text-[10px] text-slate-400">v1.0 (HIPAA/ABDM Ready)</p>
-        </div>
-        <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" title="System Online" />
-      </div>
+      {/* Navigation Groups */}
+      <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-2 focus:outline-none">
+        {currentSections.map((section) => {
+          const isOpen = collapsed ? true : !!openSections[section.id];
+          const hasActiveChild = section.items.some((item) => location.pathname === item.path);
+
+          return (
+            <div
+              key={section.id}
+              className={`${
+                !collapsed
+                  ? 'rounded-xl bg-white/[0.07] px-1.5 pt-1 pb-1.5 space-y-0.5'
+                  : 'space-y-1'
+              }`}
+            >
+              {!collapsed && (
+                <button
+                  type="button"
+                  onClick={() => toggleSection(section.id)}
+                  className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60 ${
+                    hasActiveChild
+                      ? 'text-white bg-white/10'
+                      : 'text-white/70 hover:text-white hover:bg-white/10'
+                  }`}
+                  aria-expanded={isOpen}
+                >
+                  <span className="text-[10.5px] font-bold uppercase tracking-[0.08em]">
+                    {tr(section.title)}
+                  </span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-150 flex-shrink-0 ${
+                      isOpen ? 'rotate-0' : '-rotate-90'
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
+              )}
+
+              {isOpen && (
+                <div className="space-y-0.5">
+                  {section.items.map((item) => (
+                    <NavLink
+                      key={item.path}
+                      to={item.path}
+                      onClick={() => onCloseMobile && onCloseMobile()}
+                      title={collapsed ? tr(item.name) : undefined}
+                      aria-label={tr(item.name)}
+                      className={({ isActive }) =>
+                        `group relative flex items-center ${
+                          collapsed ? 'justify-center px-2' : 'gap-2.5 px-2.5'
+                        } min-h-[36px] py-1.5 text-[14px] leading-[1.35] rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${
+                          isActive
+                            ? 'bg-sidebar-active text-sidebar-activeText font-semibold shadow-xs'
+                            : 'text-sidebar-text font-medium hover:text-white hover:bg-sidebar-hover'
+                        }`
+                      }
+                    >
+                      <span className="flex-shrink-0" aria-hidden="true">
+                        {item.icon}
+                      </span>
+                      {!collapsed && <span className="leading-snug">{tr(item.name)}</span>}
+                    </NavLink>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </nav>
     </aside>
   );
 };
-

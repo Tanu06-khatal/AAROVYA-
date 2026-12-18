@@ -14,7 +14,7 @@ export const HospitalDetails: React.FC = () => {
   const { showToast } = useNotifications();
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 w-full">
       <PageHeader
         title={facility.name}
         subtitle={`${facility.address} • ${facility.distanceKm} km away`}
@@ -73,16 +73,17 @@ export const HospitalDetails: React.FC = () => {
             </Button>
           </div>
 
-          {/* Navigation Tabs matching Panel 15: Overview, Departments, Facilities, Doctors */}
-          <div className="flex border-b border-borderLight gap-4 text-xs font-bold">
+          {/* Navigation Tabs: Overview, Departments, Facilities, Doctors */}
+          <div className="bg-surfaceElevated border-[1.5px] border-borderLight rounded-2xl p-1.5 inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold overflow-x-auto max-w-full">
             {(['overview', 'departments', 'facilities', 'doctors'] as const).map((tab) => (
               <button
                 key={tab}
+                type="button"
                 onClick={() => setActiveTab(tab)}
-                className={`pb-2.5 capitalize transition-all border-b-2 ${
+                className={`px-3.5 py-2 rounded-xl capitalize transition-all border ${
                   activeTab === tab
-                    ? 'border-primary text-primary font-extrabold'
-                    : 'border-transparent text-textSecondary hover:text-navy'
+                    ? 'bg-primary text-white border-primary shadow-xs font-bold'
+                    : 'bg-surface text-textPrimary border-borderLight hover:bg-primary-50 hover:border-primary/40 hover:text-primary'
                 }`}
               >
                 {tab}
@@ -93,7 +94,7 @@ export const HospitalDetails: React.FC = () => {
           {/* Tab 1: Overview */}
           {activeTab === 'overview' && (
             <div className="space-y-4 text-xs">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-surfaceElevated p-4 rounded-2xl border-[1.5px] border-borderLight">
                 <div>
                   <span className="text-textSecondary block">Hospital Type</span>
                   <span className="font-bold text-navy text-sm">{facility.hospitalType} Enterprise</span>

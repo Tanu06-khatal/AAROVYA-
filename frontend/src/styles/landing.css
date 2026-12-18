@@ -1,0 +1,97 @@
+/* ==========================================================================
+   AAROVYA PUBLIC LANDING PAGE ARCHITECTURE & FULL-WIDTH STYLES
+   ========================================================================== */
+
+.landing-page {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  box-sizing: border-box;
+  background-color: var(--color-background, #F8FAFC);
+}
+
+.landing-section {
+  width: 100%;
+  max-width: 100%;
+  position: relative;
+  box-sizing: border-box;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.landing-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
+  .landing-container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .landing-container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+/* Sticky Landing Navbar (64-72px height) */
+.landing-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+  max-width: 100%;
+  background-color: var(--color-navbar-bg, rgba(255, 255, 255, 0.96));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-border, #CBD5E1);
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.05);
+}
+
+.landing-navbar-inner {
+  width: 100%;
+  max-width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+  padding-left: 0.75rem;
+  padding-right: 1rem;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
+  .landing-navbar-inner {
+    padding-left: 1.25rem;
+    padding-right: 1.5rem;
+    height: 78px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .landing-navbar-inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.5rem;
+    padding-left: 1.5rem;
+    padding-right: 2rem;
+    height: 78px;
+  }
+}

@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { PageHeader } from '../../components/layout/PageHeader';
 import { Button } from '../../components/common/Button';
-import { UploadCloud, FileText, CheckCircle2, Sparkles, Edit2, Save, ArrowRight, ShieldCheck, RefreshCw } from 'lucide-react';
+import { UploadCloud, FileText, CheckCircle2, Sparkles, Edit2, Save, ArrowRight, ShieldCheck, RefreshCw, AlertCircle } from 'lucide-react';
 import { useNotifications } from '../../context/NotificationContext';
 import { useNavigate } from 'react-router-dom';
 import { HealthRecordService } from '../../services/api';
+import { validateMedicalFile, validateRequiredText, ALLOWED_MEDICAL_EXTENSIONS } from '../../utils/validation';
 
 export const UploadAndExtract: React.FC = () => {
   const [file, setFile] = useState<File | null>(null);
@@ -25,9 +26,24 @@ export const UploadAndExtract: React.FC = () => {
   const { showToast } = useNotifications();
   const navigate = useNavigate();
 
+  const [fileError, setFileError] = useState('');
+
+  const validateFile = (selected: File): boolean => {
+    const res = validateMedicalFile(selected);
+    if (!res.valid) {
+      const msg = res.error || 'Unsupported file selected.';
+      setFileError(msg);
+      showToast(msg, 'error');
+      return false;
+    }
+    setFileError('');
+    return true;
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const selected = e.target.files[0];
+      if (!validateFile(selected)) return;
       setFile(selected);
       runOcrExtraction(selected.name);
     }
@@ -37,6 +53,7 @@ export const UploadAndExtract: React.FC = () => {
     e.preventDefault();
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       const dropped = e.dataTransfer.files[0];
+      if (!validateFile(dropped)) return;
       setFile(dropped);
       runOcrExtraction(dropped.name);
     }
@@ -53,85 +70,98 @@ export const UploadAndExtract: React.FC = () => {
   };
 
   const handleSaveToLocker = async () => {
+    if (isSaving) return;
+    if (!file) {
+      setFileError('Please select a medical document file before saving.');
+      showToast('Please select a medical document file before saving.', 'warning');
+      return;
+    }
+    const typeRes = validateRequiredText(extractedData.documentType, 'Document title', 2, 120);
+    if (!typeRes.valid) {
+      showToast(typeRes.error || 'Document title is required.', 'warning');
+      return;
+    }
     setIsSaving(true);
-    await HealthRecordService.uploadRecord({
-      title: `${extractedData.documentType} - ${extractedData.hospital}`,
-      fileName: file ? file.name : 'Blood_Report.pdf',
-      fileSize: file ? `${(file.size / (1024 * 1024)).toFixed(1)} MB` : '2.4 MB',
-      category: 'reports',
-      provider: extractedData.hospital,
-      doctorName: extractedData.doctor,
-      extractedDetails: {
-        documentType: extractedData.documentType,
-        hospital: extractedData.hospital,
-        date: extractedData.date,
-        doctor: extractedData.doctor,
-        keyFindings: ['All vital indices within standard ranges', 'Extracted via AAROVYA Neural OCR'],
-      }
-    });
-    setIsSaving(false);
-    showToast('Record verified and encrypted in your Health Locker!', 'success');
-    navigate('/patient/health-locker');
+    try {
+      await HealthRecordService.uploadRecord({
+        title: `${extractedData.documentType.trim()} - ${extractedData.hospital.trim() || 'Uploaded Record'}`,
+        fileName: file.name,
+        fileSize: `${Math.max(0.1, file.size / (1024 * 1024)).toFixed(1)} MB`,
+        fileFormat: file.name.split('.').pop()?.toLowerCase() as 'pdf' | 'jpg' | 'jpeg' | 'png' | 'webp',
+        category: 'reports',
+        provider: extractedData.hospital.trim() || 'Self Uploaded',
+        doctorName: extractedData.doctor.trim(),
+        extractedDetails: {
+          documentType: extractedData.documentType.trim(),
+          hospital: extractedData.hospital.trim(),
+          date: extractedData.date,
+          doctor: extractedData.doctor.trim(),
+          keyFindings: ['Extracted document metadata reviewed by patient'],
+        },
+      });
+      showToast('Document saved to your Health Locker.', 'success');
+      navigate('/patient/health-locker');
+    } catch {
+      showToast('Unable to save document. Please try again.', 'error');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 w-full max-w-5xl mx-auto py-2">
       <PageHeader
-        title="Upload & Extract (OCR/AI)"
-        subtitle="Automatic classification and entity extraction for medical records using HIPAA-compliant AI"
+        title="Upload Documents"
+        subtitle="Upload medical reports and prescriptions and review their extracted details before saving"
         showBack
         backTo="/patient/health-locker"
       />
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
-        {/* Left: Drag & Drop Zone */}
-        <div className="md:col-span-6 space-y-4">
-          <div
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={handleDrop}
-            className={`border-2 border-dashed rounded-3xl p-8 text-center transition-all bg-white flex flex-col items-center justify-center min-h-[300px] ${
-              file ? 'border-primary bg-primary-50/20' : 'border-borderLight hover:border-primary/50'
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        {/* Left: Compact Centered Drag & Drop Zone */}
+        <div
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={handleDrop}
+          className={`lg:col-span-6 border-2 border-dashed rounded-2xl p-6 text-center transition-all bg-white flex flex-col items-center justify-center min-h-[270px] shadow-card ${file ? 'border-primary bg-primary-50/30' : 'border-borderStrong hover:border-primary'
             }`}
-          >
-            <div className="p-4 rounded-2xl bg-blue-50 text-primary mb-4">
-              <UploadCloud className="w-10 h-10 text-primary" />
-            </div>
-
-            <h3 className="font-extrabold text-navy text-base">
-              {file ? file.name : 'Drag & drop files here'}
-            </h3>
-            <p className="text-xs text-textSecondary mt-1">
-              or browse from your device or mobile camera
-            </p>
-
-            <label className="mt-5">
-              <input
-                type="file"
-                accept=".pdf,.jpg,.jpeg,.png"
-                onChange={handleFileChange}
-                className="hidden"
-              />
-              <span className="inline-flex items-center justify-center px-4 py-2 bg-primary hover:bg-primary-dark text-white text-xs font-bold rounded-xl shadow-xs cursor-pointer transition-colors">
-                Choose File
-              </span>
-            </label>
-
-            <div className="mt-6 text-[11px] text-textSecondary border-t border-slate-100 pt-3">
-              Supported: <strong>PDF, JPG, PNG</strong> (Max 10 MB)
-            </div>
+        >
+          <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-primary mb-3">
+            <UploadCloud className="w-9 h-9 text-primary" />
           </div>
 
-          {/* Privacy Note */}
-          <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-textSecondary flex items-start gap-2.5">
-            <ShieldCheck className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-            <p>
-              All uploaded diagnostic files are processed client-side and encrypted with AES-256 before storage in your sovereign locker.
+          <h3 className="font-bold text-textPrimary text-base">
+            {file ? file.name : 'Drag and drop your medical file here'}
+          </h3>
+          <p className="text-xs sm:text-sm text-textSecondary mt-1">
+            or choose a document from your device
+          </p>
+
+          <label className="mt-4">
+            <input
+              type="file"
+              accept={ALLOWED_MEDICAL_EXTENSIONS.map((ext) => `.${ext}`).join(',')}
+              onChange={handleFileChange}
+              className="hidden"
+            />
+            <span className="inline-flex items-center justify-center px-5 py-2 bg-primary hover:bg-primary-hover text-white text-sm font-bold rounded-xl shadow-xs cursor-pointer transition-colors">
+              Choose File
+            </span>
+          </label>
+
+          {fileError && (
+            <p role="alert" className="mt-3 text-sm font-medium text-danger flex items-center gap-1">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+              <span>{fileError}</span>
             </p>
+          )}
+
+          <div className="mt-4 text-xs text-textSecondary border-t border-borderLight pt-3 w-full max-w-xs">
+            Supported: <strong>PDF, JPG, PNG, WebP, DCM</strong> (Max 25 MB)
           </div>
         </div>
 
-        {/* Right: Extracted Details (AI) - Matching Panel 4 */}
-        <div className="md:col-span-6 bg-white rounded-3xl border border-borderLight p-6 shadow-card flex flex-col justify-between">
+        {/* Right: Compact Extracted Details Box */}
+        <div className="lg:col-span-6 bg-white rounded-2xl border-2 border-borderLight border-t-4 border-t-primary p-5 sm:p-6 shadow-card flex flex-col justify-between min-h-[270px]">
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-borderLight mb-4">
               <div className="flex items-center gap-2">
@@ -152,10 +182,10 @@ export const UploadAndExtract: React.FC = () => {
             </div>
 
             {isScanning ? (
-              <div className="py-16 text-center space-y-3">
-                <RefreshCw className="w-8 h-8 text-primary animate-spin mx-auto" />
-                <h4 className="font-bold text-navy text-sm">Processing Neural OCR...</h4>
-                <p className="text-xs text-textSecondary">Detecting hospital header, clinical parameters, and clinician signature</p>
+              <div className="py-20 text-center space-y-3">
+                <RefreshCw className="w-9 h-9 text-primary animate-spin mx-auto" />
+                <h4 className="font-bold text-textPrimary text-base">Scanning Document...</h4>
+                <p className="text-sm text-textSecondary">Reading hospital details, dates, and doctor information</p>
               </div>
             ) : isExtracted || file ? (
               <div className="space-y-4 text-xs">
@@ -239,9 +269,14 @@ export const UploadAndExtract: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="py-16 text-center text-textSecondary space-y-2">
-                <FileText className="w-10 h-10 text-slate-300 mx-auto" />
-                <p className="text-xs">Select or drop a medical document to trigger automatic AI extraction.</p>
+              <div className="py-16 px-4 text-center text-textSecondary space-y-3 bg-background/80 rounded-2xl border border-borderLight">
+                <div className="w-12 h-12 rounded-xl bg-white border border-borderLight flex items-center justify-center mx-auto text-primary">
+                  <FileText className="w-6 h-6" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-textPrimary">No Document Selected Yet</p>
+                  <p className="text-xs text-textSecondary mt-1">Choose a file or load the sample report below to preview extracted details.</p>
+                </div>
               </div>
             )}
           </div>
@@ -269,6 +304,45 @@ export const UploadAndExtract: React.FC = () => {
             >
               Save to Locker
             </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Horizontal 3-Step Flow Underneath Both Boxes */}
+      <div className="bg-white rounded-2xl border-2 border-borderLight p-4 sm:p-5 shadow-card">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+          <div className="flex-1 p-3.5 rounded-xl bg-emerald-50/70 border-2 border-emerald-200 border-l-4 border-l-emerald-600 flex items-center gap-3">
+            <span className="w-7 h-7 rounded-full bg-emerald-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">
+              1
+            </span>
+            <div>
+              <span className="font-bold text-textPrimary text-sm block">Select File</span>
+              <span className="text-xs text-textSecondary">Choose a lab report, scan, or prescription</span>
+            </div>
+          </div>
+
+          <ArrowRight className="hidden md:block w-5 h-5 text-primary flex-shrink-0" aria-hidden="true" />
+
+          <div className="flex-1 p-3.5 rounded-xl bg-sky-50/70 border-2 border-sky-200 border-l-4 border-l-sky-600 flex items-center gap-3">
+            <span className="w-7 h-7 rounded-full bg-sky-600 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">
+              2
+            </span>
+            <div>
+              <span className="font-bold text-textPrimary text-sm block">Review Details</span>
+              <span className="text-xs text-textSecondary">Check or edit hospital, date, and doctor</span>
+            </div>
+          </div>
+
+          <ArrowRight className="hidden md:block w-5 h-5 text-primary flex-shrink-0" aria-hidden="true" />
+
+          <div className="flex-1 p-3.5 rounded-xl bg-amber-50/70 border-2 border-amber-200 border-l-4 border-l-amber-500 flex items-center gap-3">
+            <span className="w-7 h-7 rounded-full bg-amber-500 text-white font-bold text-xs flex items-center justify-center flex-shrink-0">
+              3
+            </span>
+            <div>
+              <span className="font-bold text-textPrimary text-sm block">Save Safely</span>
+              <span className="text-xs text-textSecondary">Stored directly inside your Health Locker</span>
+            </div>
           </div>
         </div>
       </div>

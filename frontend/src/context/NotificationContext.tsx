@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState } from 'react';
 import { NotificationItem } from '../types';
 import { mockNotifications } from '../data/mockData';
+import { IS_BACKEND_CONFIGURED } from '../services/apiClient';
 
 interface ToastAlert {
   id: string;
@@ -19,27 +20,28 @@ interface NotificationContextType {
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
 
 export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [notifications, setNotifications] = useState<NotificationItem[]>(mockNotifications);
+  // Only seed sample notifications in local standalone demo mode; when connected to Spring Boot backend, start empty until fetched
+  const [notifications, setNotifications] = useState<NotificationItem[]>(
+    IS_BACKEND_CONFIGURED ? [] : mockNotifications
+  );
   const [toasts, setToasts] = useState<ToastAlert[]>([]);
 
-  const unreadCount = notifications.filter(n => !n.read).length;
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   const markAsRead = (id: string) => {
-    setNotifications(prev =>
-      prev.map(n => (n.id === id ? { ...n, read: true } : n))
-    );
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
   };
 
   const markAllAsRead = () => {
-    setNotifications(prev => prev.map(n => ({ ...n, read: true })));
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
   };
 
   const showToast = (message: string, type: 'success' | 'info' | 'warning' | 'error' = 'success') => {
-    const id = `toast-${Date.now()}`;
-    setToasts(prev => [...prev, { id, type, message }]);
+    const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setToasts((prev) => [...prev, { id, type, message }]);
     setTimeout(() => {
-      setToasts(prev => prev.filter(t => t.id !== id));
-    }, 4000);
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 4500);
   };
 
   return (
@@ -53,25 +55,31 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       }}
     >
       {children}
-      {/* Toast Notification Container */}
-      <div className="fixed bottom-16 sm:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none">
-        {toasts.map(toast => (
+      <div
+        aria-live="polite"
+        aria-atomic="true"
+        className="fixed top-[88px] right-4 sm:right-6 z-50 flex flex-col gap-2.5 max-w-sm w-[calc(100%-2rem)] sm:w-full pointer-events-none"
+      >
+        {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`pointer-events-auto transform transition-all duration-300 ease-out px-4 py-3 rounded-xl shadow-elevated border flex items-center justify-between text-sm font-medium ${
+            role="status"
+            className={`pointer-events-auto px-4 py-3.5 rounded-xl shadow-elevated border-2 border-l-4 flex items-center justify-between gap-3 text-sm font-semibold ${
               toast.type === 'success'
-                ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                ? 'bg-emerald-50 text-emerald-950 border-emerald-200 border-l-emerald-600'
                 : toast.type === 'error'
-                ? 'bg-rose-50 text-rose-900 border-rose-200'
+                ? 'bg-rose-50 text-rose-950 border-rose-200 border-l-rose-600'
                 : toast.type === 'warning'
-                ? 'bg-amber-50 text-amber-900 border-amber-200'
-                : 'bg-blue-50 text-navy border-blue-200'
+                ? 'bg-amber-50 text-amber-950 border-amber-200 border-l-amber-500'
+                : 'bg-sky-50 text-slate-900 border-sky-200 border-l-sky-600'
             }`}
           >
-            <span>{toast.message}</span>
+            <span className="leading-snug">{toast.message}</span>
             <button
-              onClick={() => setToasts(prev => prev.filter(t => t.id !== toast.id))}
-              className="ml-3 text-xs opacity-60 hover:opacity-100"
+              type="button"
+              onClick={() => setToasts((prev) => prev.filter((t) => t.id !== toast.id))}
+              aria-label="Dismiss notification"
+              className="px-2 py-1 text-xs rounded-lg hover:bg-black/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary flex-shrink-0"
             >
               ✕
             </button>
@@ -89,4 +97,3 @@ export const useNotifications = () => {
   }
   return context;
 };
-

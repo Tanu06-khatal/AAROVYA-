@@ -28,7 +28,7 @@ export const HealthCalendar: React.FC = () => {
   const daysInMonth = Array.from({ length: 30 }, (_, i) => i + 1);
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="space-y-6 w-full">
       <PageHeader
         title="Healthcare Calendar"
         subtitle="Synchronized schedule of clinical appointments, prescription refills, and medical visits"
@@ -45,19 +45,25 @@ export const HealthCalendar: React.FC = () => {
 
             <div className="flex items-center gap-2">
               {/* View Switcher matching Panel 25 */}
-              <div className="flex items-center p-1 bg-slate-100 rounded-xl text-xs font-bold">
+              <div className="flex items-center gap-1 p-1 bg-surfaceElevated border border-borderLight rounded-xl text-xs font-bold">
                 <button
+                  type="button"
                   onClick={() => setViewType('month')}
-                  className={`px-3 py-1 rounded-lg transition-colors ${
-                    viewType === 'month' ? 'bg-white text-primary shadow-xs' : 'text-textSecondary'
+                  className={`px-3 py-1 rounded-lg border transition-colors ${
+                    viewType === 'month'
+                      ? 'bg-primary text-white border-primary shadow-xs'
+                      : 'bg-surface text-textSecondary border-borderLight/70 hover:text-primary'
                   }`}
                 >
                   Month
                 </button>
                 <button
+                  type="button"
                   onClick={() => setViewType('week')}
-                  className={`px-3 py-1 rounded-lg transition-colors ${
-                    viewType === 'week' ? 'bg-white text-primary shadow-xs' : 'text-textSecondary'
+                  className={`px-3 py-1 rounded-lg border transition-colors ${
+                    viewType === 'week'
+                      ? 'bg-primary text-white border-primary shadow-xs'
+                      : 'bg-surface text-textSecondary border-borderLight/70 hover:text-primary'
                   }`}
                 >
                   Week

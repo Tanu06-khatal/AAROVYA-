@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, FolderLock, GitCommit, ShieldAlert, MoreHorizontal, Calendar, Microscope, Activity } from 'lucide-react';
+import { LayoutDashboard, FolderLock, GitCommit, ShieldAlert, MoreHorizontal, Calendar, Microscope, Activity, UploadCloud, Users, ShieldCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 interface MobileBottomNavProps {
@@ -89,6 +89,18 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ onOpenMore }) 
             <Calendar className="w-5 h-5" />
             <span className="text-[10px] mt-0.5">Visits</span>
           </NavLink>
+
+          <NavLink
+            to="/doctor/patient-records"
+            className={({ isActive }) =>
+              `flex flex-col items-center justify-center w-14 py-1 rounded-xl transition-colors ${
+                isActive ? 'text-primary font-bold' : 'text-textSecondary hover:text-navy'
+              }`
+            }
+          >
+            <Users className="w-5 h-5" />
+            <span className="text-[10px] mt-0.5">Patients</span>
+          </NavLink>
         </>
       )}
 
@@ -117,6 +129,18 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ onOpenMore }) 
             <Microscope className="w-5 h-5" />
             <span className="text-[10px] mt-0.5">Requests</span>
           </NavLink>
+
+          <NavLink
+            to="/laboratory/upload-report"
+            className={({ isActive }) =>
+              `flex flex-col items-center justify-center w-14 py-1 rounded-xl transition-colors ${
+                isActive ? 'text-primary font-bold' : 'text-textSecondary hover:text-navy'
+              }`
+            }
+          >
+            <UploadCloud className="w-5 h-5" />
+            <span className="text-[10px] mt-0.5">Upload</span>
+          </NavLink>
         </>
       )}
 
@@ -144,6 +168,18 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ onOpenMore }) 
           >
             <Activity className="w-5 h-5" />
             <span className="text-[10px] mt-0.5">Logs</span>
+          </NavLink>
+
+          <NavLink
+            to="/admin/verifications"
+            className={({ isActive }) =>
+              `flex flex-col items-center justify-center w-14 py-1 rounded-xl transition-colors ${
+                isActive ? 'text-primary font-bold' : 'text-textSecondary hover:text-navy'
+              }`
+            }
+          >
+            <ShieldCheck className="w-5 h-5" />
+            <span className="text-[10px] mt-0.5">Verify</span>
           </NavLink>
         </>
       )}

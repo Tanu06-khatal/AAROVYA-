@@ -8,6 +8,7 @@ import { Appointment } from '../../types';
 import { CalendarDays, Clock, MapPin, Plus, Calendar, AlertCircle } from 'lucide-react';
 import { useNotifications } from '../../context/NotificationContext';
 import { AppointmentService } from '../../services/api';
+import { validateFutureDate, validateRequiredText } from '../../utils/validation';
 
 export const AppointmentsFollowups: React.FC = () => {
   const [appointments, setAppointments] = useState<Appointment[]>(mockAppointments);
@@ -17,33 +18,54 @@ export const AppointmentsFollowups: React.FC = () => {
 
   // New Booking form state
   const [doctorName, setDoctorName] = useState(mockDoctors[0].name);
-  const [date, setDate] = useState('2026-10-12');
+  const [date, setDate] = useState(() => new Date(Date.now() + 86400000).toISOString().split('T')[0]);
   const [slot, setSlot] = useState('11:00 AM');
-  const [reason, setReason] = useState('Routine Cardiac Consultation');
+  const [reason, setReason] = useState('');
+  const [bookingError, setBookingError] = useState('');
 
   const { showToast } = useNotifications();
 
   const handleBook = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isBooking) return;
+    setBookingError('');
+
+    const dateRes = validateFutureDate(date, 'Appointment date', true);
+    if (!dateRes.valid) {
+      setBookingError(dateRes.error || 'Please choose a valid appointment date.');
+      return;
+    }
+    const reasonRes = validateRequiredText(reason, 'Consultation reason', 3, 200);
+    if (!reasonRes.valid) {
+      setBookingError(reasonRes.error || 'Please enter the reason for your visit.');
+      return;
+    }
+
     setIsBooking(true);
-    const doctorObj = mockDoctors.find(d => d.name === doctorName) || mockDoctors[0];
+    try {
+      const doctorObj = mockDoctors.find(d => d.name === doctorName) || mockDoctors[0];
 
-    const newApt = await AppointmentService.bookAppointment({
-      doctorName,
-      doctorAvatar: doctorObj.avatar,
-      specialty: doctorObj.specialty || 'General Medicine',
-      hospital: doctorObj.facilityName || 'City Hospital',
-      date: new Date(date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
-      time: slot,
-      status: 'upcoming',
-      type: activeTab,
-      reason,
-    });
+      const newApt = await AppointmentService.bookAppointment({
+        doctorName,
+        doctorAvatar: doctorObj.avatar,
+        specialty: doctorObj.specialty || 'General Medicine',
+        hospital: doctorObj.facilityName || 'City Hospital',
+        date: new Date(`${date}T00:00:00`).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+        time: slot,
+        status: 'upcoming',
+        type: activeTab,
+        reason: reason.trim(),
+      });
 
-    setAppointments([newApt, ...appointments]);
-    setIsBooking(false);
-    setIsBookModalOpen(false);
-    showToast(`Appointment confirmed with ${doctorName}`, 'success');
+      setAppointments([newApt, ...appointments]);
+      setIsBookModalOpen(false);
+      setReason('');
+      showToast(`Appointment confirmed with ${doctorName}.`, 'success');
+    } catch {
+      setBookingError('Unable to book appointment. Please try again.');
+    } finally {
+      setIsBooking(false);
+    }
   };
 
   const handleCancel = async (id: string) => {
@@ -55,7 +77,7 @@ export const AppointmentsFollowups: React.FC = () => {
   const filtered = appointments.filter(a => a.type === activeTab);
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 w-full">
       <PageHeader
         title="Appointments & Follow-ups"
         subtitle="Manage upcoming clinical consultations, diagnostic visits, and post-discharge follow-ups"
@@ -71,78 +93,102 @@ export const AppointmentsFollowups: React.FC = () => {
         }
       />
 
-      {/* Tabs matching Panel 9: Appointments vs Follow-ups */}
-      <div className="flex border-b border-borderLight gap-4 text-xs font-bold">
+      {/* Tabs: Appointments vs Follow-ups */}
+      <div className="bg-surface border-[1.5px] border-borderLight rounded-2xl p-1.5 shadow-card inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold">
         <button
+          type="button"
           onClick={() => setActiveTab('appointment')}
-          className={`pb-3 flex items-center gap-2 border-b-2 transition-all ${
+          className={`px-4 py-2 rounded-xl flex items-center gap-2 border transition-all ${
             activeTab === 'appointment'
-              ? 'border-primary text-primary font-extrabold'
-              : 'border-transparent text-textSecondary hover:text-navy'
+              ? 'bg-primary text-white border-primary shadow-xs font-bold'
+              : 'bg-surfaceElevated text-textPrimary border-borderLight/90 hover:bg-primary-50 hover:border-primary/40 hover:text-primary'
           }`}
         >
           <span>Appointments</span>
-          <span className="px-2 py-0.5 rounded-full bg-blue-100 text-primary text-[10px]">
+          <span
+            className={`px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${
+              activeTab === 'appointment'
+                ? 'bg-white/20 text-white border border-white/25'
+                : 'bg-white text-primary border border-borderLight'
+            }`}
+          >
             {appointments.filter(a => a.type === 'appointment' && a.status === 'upcoming').length}
           </span>
         </button>
 
         <button
+          type="button"
           onClick={() => setActiveTab('followup')}
-          className={`pb-3 flex items-center gap-2 border-b-2 transition-all ${
+          className={`px-4 py-2 rounded-xl flex items-center gap-2 border transition-all ${
             activeTab === 'followup'
-              ? 'border-primary text-primary font-extrabold'
-              : 'border-transparent text-textSecondary hover:text-navy'
+              ? 'bg-primary text-white border-primary shadow-xs font-bold'
+              : 'bg-surfaceElevated text-textPrimary border-borderLight/90 hover:bg-primary-50 hover:border-primary/40 hover:text-primary'
           }`}
         >
           <span>Follow-ups</span>
-          <span className="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 text-[10px]">
+          <span
+            className={`px-2 py-0.5 rounded-full text-[11px] font-bold tabular-nums ${
+              activeTab === 'followup'
+                ? 'bg-white/20 text-white border border-white/25'
+                : 'bg-white text-sky-700 border border-sky-200'
+            }`}
+          >
             {appointments.filter(a => a.type === 'followup' && a.status === 'upcoming').length}
           </span>
         </button>
       </div>
 
-      {/* Appointment Cards (Matching Panel 9) */}
+      {/* Appointment Cards — Crisp Contrasted Badges & Color-Coded Borders */}
       <div className="space-y-4">
         {filtered.map((apt) => (
           <div
             key={apt.id}
-            className={`bg-white rounded-3xl border p-5 sm:p-6 shadow-card hover:shadow-card-hover transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
-              apt.status === 'cancelled' ? 'opacity-60 border-slate-200' : 'border-borderLight'
+            className={`bg-white rounded-2xl border-2 border-l-4 p-5 sm:p-6 shadow-card hover:shadow-elevated transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+              apt.status === 'cancelled'
+                ? 'opacity-65 border-slate-200 border-l-slate-400'
+                : apt.type === 'followup'
+                ? 'border-borderLight border-l-sky-600'
+                : 'border-borderLight border-l-emerald-600'
             }`}
           >
-            <div className="flex items-start gap-4">
+            <div className="flex items-start gap-4 min-w-0">
               <img
                 src={apt.doctorAvatar || 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=200'}
                 alt={apt.doctorName}
-                className="w-14 h-14 rounded-2xl object-cover ring-2 ring-primary/20 flex-shrink-0"
+                className="w-14 h-14 rounded-2xl object-cover ring-2 ring-borderStrong/40 flex-shrink-0"
               />
-              <div className="space-y-1">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h4 className="font-bold text-navy text-base">{apt.doctorName}</h4>
+              <div className="space-y-2 min-w-0">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <h4 className="font-bold text-textPrimary text-base">{apt.doctorName}</h4>
                   <Badge variant={apt.status === 'upcoming' ? 'verified' : apt.status === 'cancelled' ? 'rejected' : 'neutral'} size="sm">
                     {apt.status.toUpperCase()}
                   </Badge>
                 </div>
 
-                <p className="text-xs text-textSecondary">
-                  {apt.specialty} • <strong className="text-navy">{apt.hospital}</strong>
-                </p>
+                <div className="flex flex-wrap items-center gap-2 text-[13px]">
+                  <span className="px-2.5 py-0.5 rounded-lg bg-slate-100 border border-slate-200 text-textPrimary font-semibold">
+                    {apt.specialty}
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-900 font-semibold flex items-center gap-1">
+                    <MapPin className="w-3.5 h-3.5 text-indigo-600" />
+                    {apt.hospital}
+                  </span>
+                </div>
 
-                <div className="flex items-center gap-4 text-xs font-semibold text-primary pt-1">
-                  <span className="flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5" />
+                <div className="flex flex-wrap items-center gap-2.5 text-[13px] font-semibold pt-0.5">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-900">
+                    <Calendar className="w-3.5 h-3.5 text-sky-600" />
                     {apt.date}
                   </span>
-                  <span className="flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5" />
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-900">
+                    <Clock className="w-3.5 h-3.5 text-amber-600" />
                     {apt.time}
                   </span>
                 </div>
 
                 {apt.reason && (
-                  <p className="text-[11px] text-textSecondary italic pt-0.5">
-                    "{apt.reason}"
+                  <p className="text-[13px] text-textPrimary bg-background px-3 py-1.5 rounded-lg border border-borderLight w-fit">
+                    Note: {apt.reason}
                   </p>
                 )}
               </div>
@@ -150,18 +196,19 @@ export const AppointmentsFollowups: React.FC = () => {
 
             {/* Actions: Reschedule / Cancel */}
             {apt.status === 'upcoming' && (
-              <div className="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
+              <div className="flex items-center gap-2.5 self-end sm:self-center flex-shrink-0">
                 <Button
                   variant="outline"
                   size="sm"
+                  className="bg-sky-50 border-sky-300 text-sky-800 hover:bg-sky-100 hover:border-sky-400 font-bold"
                   onClick={() => showToast('Select a new slot to reschedule', 'info')}
                 >
                   Reschedule
                 </Button>
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   size="sm"
-                  className="text-danger hover:bg-rose-50"
+                  className="bg-rose-50 border-rose-300 text-rose-700 hover:bg-rose-100 hover:border-rose-400 font-bold"
                   onClick={() => handleCancel(apt.id)}
                 >
                   Cancel

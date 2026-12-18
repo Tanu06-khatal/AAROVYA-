@@ -8,45 +8,74 @@ export default {
     extend: {
       colors: {
         primary: {
-          DEFAULT: '#2563EB', // Primary Blue
-          light: '#3B82F6',   // Secondary Blue
-          dark: '#1D4ED8',
-          50: '#F5F9FF',      // Very Light Blue
-          100: '#DBEAFE',     // Light Blue
-          200: '#BFDBFE',
-          300: '#93C5FD',
-          500: '#3B82F6',     // Secondary Blue
-          600: '#2563EB',     // Primary Blue
-          700: '#1D4ED8',
-          800: '#1E40AF',
-          900: '#1E3A8A',     // Dark Blue
+          DEFAULT: 'var(--color-primary)',
+          hover: 'var(--color-primary-hover)',
+          light: 'var(--color-accent)',
+          dark: 'var(--color-primary-hover)',
+          50: 'var(--color-highlight)',
+          100: 'var(--color-primary-100)',
+          200: 'var(--color-primary-200)',
+          300: 'var(--color-primary-300)',
+          400: 'var(--color-accent)',
+          500: 'var(--color-primary)',
+          600: 'var(--color-primary-hover)',
+          700: 'var(--color-primary-700)',
+          800: 'var(--color-primary-800)',
+          900: 'var(--color-primary-900)',
         },
+        accent: 'var(--color-accent)',
+        highlight: 'var(--color-highlight)',
         navy: {
-          DEFAULT: '#1E3A8A', // Dark Blue
-          light: '#2563EB',
-          dark: '#172554',    // Primary Text
+          DEFAULT: 'var(--color-text-primary)',
+          light: 'var(--color-primary)',
+          dark: '#1E3A8A',
         },
-        background: '#F5F9FF', // Very Light Blue Background
-        surface: '#FFFFFF',
-        textPrimary: '#172554', // Primary Text
-        textSecondary: '#64748B',
-        borderLight: '#DBEAFE', // Border
-        success: '#16A34A',
-        warning: '#F59E0B',
-        danger: '#DC2626',
+        brandNavy: '#1E3A8A',
+        secondaryBrand: '#0891B2',
+        sidebar: {
+          DEFAULT: 'var(--color-sidebar-bg)',
+          bg: 'var(--color-sidebar-bg)',
+          border: 'var(--color-sidebar-border)',
+          hover: 'var(--color-sidebar-hover)',
+          active: 'var(--color-active-nav)',
+          text: 'var(--color-sidebar-text)',
+          activeText: 'var(--color-sidebar-active-text)',
+        },
+        banner: {
+          from: 'var(--color-banner-from)',
+          to: 'var(--color-banner-to)',
+        },
+        background: 'var(--color-background)',
+        surface: 'var(--color-surface)',
+        surfaceElevated: 'var(--color-surface-elevated)',
+        inputSurface: 'var(--color-input-bg)',
+        textPrimary: 'var(--color-text-primary)',
+        textSecondary: 'var(--color-text-secondary)',
+        textMuted: 'var(--color-text-muted)',
+        border: 'var(--color-border)',
+        borderLight: 'var(--color-border)',
+        borderStrong: 'var(--color-border-strong)',
+        success: 'var(--color-success)',
+        warning: 'var(--color-warning)',
+        danger: 'var(--color-error)',
+        emergency: 'var(--color-emergency)',
+        info: 'var(--color-info)',
+        focusRing: 'var(--color-focus-ring)',
       },
       fontFamily: {
         sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
       },
       boxShadow: {
-        'card': '0 1px 3px 0 rgba(30, 58, 138, 0.05), 0 1px 2px 0 rgba(30, 58, 138, 0.03)',
-        'card-hover': '0 10px 15px -3px rgba(30, 58, 138, 0.08), 0 4px 6px -2px rgba(30, 58, 138, 0.04)',
-        'elevated': '0 20px 25px -5px rgba(30, 58, 138, 0.1), 0 10px 10px -5px rgba(30, 58, 138, 0.04)',
+        '2xs': '0 1px 2px 0 rgba(15, 23, 42, 0.04)',
+        'xs': '0 1px 2px 0 rgba(15, 23, 42, 0.05)',
+        'card': '0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04)',
+        'card-hover': '0 8px 16px -4px rgba(15, 23, 42, 0.08), 0 4px 6px -2px rgba(15, 23, 42, 0.04)',
+        'elevated': '0 16px 30px -8px rgba(15, 23, 42, 0.12), 0 8px 12px -4px rgba(15, 23, 42, 0.06)',
       },
       screens: {
         'xs': '420px',
-      }
+      },
     },
   },
   plugins: [],
-}
+};

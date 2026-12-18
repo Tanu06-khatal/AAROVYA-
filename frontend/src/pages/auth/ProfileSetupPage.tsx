@@ -1,608 +1,689 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useNavigate, Navigate, useLocation } from 'react-router-dom';
-import { BrandLogo } from '../../components/common/BrandLogo';
+import { AuthLayout } from '../../components/auth';
 import { Button } from '../../components/common/Button';
+import { Input } from '../../components/common/Input';
+import { Select } from '../../components/common/Select';
+import { Stepper, StepItem } from '../../components/common/Stepper';
 import { useAuth } from '../../context/AuthContext';
 import { useNotifications } from '../../context/NotificationContext';
 import {
   ShieldCheck,
   User as UserIcon,
-  HeartPulse,
-  Stethoscope,
-  Building2,
-  Phone,
-  Calendar,
-  AlertTriangle,
+  Lock,
   ArrowRight,
-  Camera,
-  MapPin,
+  ArrowLeft,
   CheckCircle2,
+  IdCard,
 } from 'lucide-react';
+import {
+  validateFullName,
+  validateEmail,
+  validatePhone,
+  validatePastDate,
+  validateRequiredText,
+  focusFirstInvalidField,
+} from '../../utils/validation';
+import { getDashboardPathForRole } from '../../services/apiClient';
 
 export const ProfileSetupPage: React.FC = () => {
-  const { user, isAuthenticated, role, completeProfile, updateUserProfile } = useAuth();
+  const { user, isAuthenticated, role, completeProfile } = useAuth();
   const { showToast } = useNotifications();
   const navigate = useNavigate();
   const location = useLocation();
+  const formRef = useRef<HTMLFormElement>(null);
 
-  const isEditMode = location.pathname.includes('/edit') || user?.isProfileComplete;
+  const isEditMode = location.pathname.includes('/edit') || location.pathname.includes('/profile');
 
-  // Redirect if not authenticated
-  if (!isAuthenticated || !user) {
-    return <Navigate to="/login" replace />;
+  if (!isAuthenticated || !user || !role) {
+    return <Navigate to="/auth" replace />;
   }
 
-  // Section A: Basic Personal Information
+  const [currentStep, setCurrentStep] = useState(0);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  // Step 1: Personal Demographics
   const [fullName, setFullName] = useState(user.name || '');
-  const [dateOfBirth, setDateOfBirth] = useState(user.dateOfBirth || '1998-05-14');
-  const [gender, setGender] = useState(user.gender || 'Female');
+  const [dateOfBirth, setDateOfBirth] = useState(user.dateOfBirth || '');
+  const [gender, setGender] = useState(user.gender || '');
   const [mobileNumber, setMobileNumber] = useState(user.phone || '');
   const [emailAddress, setEmailAddress] = useState(user.email || '');
-  const [address, setAddress] = useState(user.address || 'Flat 402, Royal Palms, Shivaji Nagar');
-  const [city, setCity] = useState(user.city || 'Pune, Maharashtra');
-  const [avatar, setAvatar] = useState(
-    user.avatar || 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=200'
-  );
+  const [address, setAddress] = useState(user.address || '');
+  const [city, setCity] = useState(user.city || '');
 
-  // Section B: Role-Specific Information - Patient
-  const [bloodGroup, setBloodGroup] = useState(user.bloodGroup || 'B+');
-  const [allergies, setAllergies] = useState(user.allergies || 'Penicillin, Dust pollen');
-  const [conditions, setConditions] = useState(user.conditions || 'None');
-  const [emergencyContactName, setEmergencyContactName] = useState(user.emergencyContactName || 'PRQ');
-  const [emergencyRelation, setEmergencyRelation] = useState(user.emergencyRelation || 'Father');
-  const [emergencyContact, setEmergencyContact] = useState(user.emergencyContact || '+91 98221 12345');
+  // Step 2: Role-specific / Health Details
+  const [bloodGroup, setBloodGroup] = useState(user.bloodGroup || '');
+  const [allergies, setAllergies] = useState(user.allergies || '');
+  const [conditions, setConditions] = useState(user.conditions || '');
+  const [qualifications, setQualifications] = useState(user.qualifications || '');
+  const [specialization, setSpecialization] = useState(user.specialty || '');
+  const [facilityName, setFacilityName] = useState(user.facilityName || '');
+  const [licenseNumber, setLicenseNumber] = useState(user.licenseNumber || '');
 
-  // Section B: Role-Specific Information - Doctor
-  const [qualifications, setQualifications] = useState(user.qualifications || 'MBBS, MD (Cardiology)');
-  const [specialization, setSpecialization] = useState(user.specialty || 'Cardiologist');
-  const [hospitalAffiliation, setHospitalAffiliation] = useState(user.facilityName || 'ABC Hospital / City Hospital');
-  const [licenseNumber, setLicenseNumber] = useState(user.licenseNumber || 'MCI-CARD-49210');
-  const [department, setDepartment] = useState(user.department || 'Department of Cardiology');
-  const [experience, setExperience] = useState(user.experience || '10 Years');
-
-  // Section B: Role-Specific Information - Laboratory Staff
-  const [labName, setLabName] = useState(user.facilityName || 'ABC Diagnostics Central Lab');
-  const [labLicense, setLabLicense] = useState(user.licenseNumber || 'NABL-LAB-9041');
-  const [labDisciplines, setLabDisciplines] = useState(user.department || 'Pathology, Biochemistry, Hematology');
-  const [labDirector, setLabDirector] = useState('Dr. S. K. Kulkarni (MD Pathologist)');
-  const [labPhone, setLabPhone] = useState(user.phone || '+91 20 6789 0123');
-  const [labAddress, setLabAddress] = useState(user.address || 'Diagnostic Plaza, FC Road, Pune');
+  // Step 3: Emergency Contact
+  const [emergencyContactName, setEmergencyContactName] = useState(user.emergencyContactName || '');
+  const [emergencyRelation, setEmergencyRelation] = useState(user.emergencyRelation || '');
+  const [emergencyContact, setEmergencyContact] = useState(user.emergencyContact || '');
+  const [recoveryEmail, setRecoveryEmail] = useState(user.recoveryEmail || '');
 
   const [isLoading, setIsLoading] = useState(false);
 
-  // Preset avatar choices
-  const avatarPresets = [
-    'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=200',
-    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200',
-    'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=200',
-    'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=200',
+  const steps: StepItem[] = [
+    { id: 'demographics', title: 'Personal Info', description: 'Basic details' },
+    {
+      id: 'role-details',
+      title: role === 'patient' ? 'Health Profile' : 'Credentials',
+      description: role === 'patient' ? 'Medical background' : 'Registration details',
+    },
+    { id: 'emergency', title: 'Emergency Contact', description: 'SOS & recovery' },
+    { id: 'review', title: 'Review', description: 'Confirm details' },
   ];
+
+  const validateStep = (stepIndex: number): boolean => {
+    const nextErrors: Record<string, string> = {};
+
+    if (stepIndex === 0) {
+      const nameRes = validateFullName(fullName, true);
+      if (!nameRes.valid && nameRes.error) nextErrors.fullName = nameRes.error;
+
+      if (role === 'patient') {
+        if (!gender) nextErrors.gender = 'Please select your gender.';
+        const dobRes = validatePastDate(dateOfBirth, 'Date of birth', true);
+        if (!dobRes.valid && dobRes.error) nextErrors.dateOfBirth = dobRes.error;
+      } else if (dateOfBirth) {
+        const dobRes = validatePastDate(dateOfBirth, 'Date of birth', false);
+        if (!dobRes.valid && dobRes.error) nextErrors.dateOfBirth = dobRes.error;
+      }
+
+      const phoneRes = validatePhone(mobileNumber, true);
+      if (!phoneRes.valid && phoneRes.error) nextErrors.mobileNumber = phoneRes.error;
+
+      const emailRes = validateEmail(emailAddress, true);
+      if (!emailRes.valid && emailRes.error) nextErrors.emailAddress = emailRes.error;
+    }
+
+    if (stepIndex === 1) {
+      if (role === 'doctor') {
+        const regRes = validateRequiredText(licenseNumber, 'Medical registration number', 3, 60);
+        if (!regRes.valid && regRes.error) nextErrors.licenseNumber = regRes.error;
+
+        const specRes = validateRequiredText(specialization, 'Specialization', 2, 100);
+        if (!specRes.valid && specRes.error) nextErrors.specialization = specRes.error;
+      } else if (role === 'laboratory') {
+        const facRes = validateRequiredText(facilityName, 'Laboratory name', 2, 120);
+        if (!facRes.valid && facRes.error) nextErrors.facilityName = facRes.error;
+
+        const regRes = validateRequiredText(licenseNumber, 'Laboratory registration number', 3, 60);
+        if (!regRes.valid && regRes.error) nextErrors.licenseNumber = regRes.error;
+      }
+    }
+
+    if (stepIndex === 2) {
+      if (role === 'patient') {
+        const ecNameRes = validateFullName(emergencyContactName, true);
+        if (!ecNameRes.valid && ecNameRes.error) nextErrors.emergencyContactName = ecNameRes.error;
+
+        const ecRelRes = validateRequiredText(emergencyRelation, 'Relationship', 2, 40);
+        if (!ecRelRes.valid && ecRelRes.error) nextErrors.emergencyRelation = ecRelRes.error;
+
+        const ecPhoneRes = validatePhone(emergencyContact, true);
+        if (!ecPhoneRes.valid && ecPhoneRes.error) nextErrors.emergencyContact = ecPhoneRes.error;
+      }
+      if (recoveryEmail.trim()) {
+        const recEmailRes = validateEmail(recoveryEmail, false);
+        if (!recEmailRes.valid && recEmailRes.error) nextErrors.recoveryEmail = recEmailRes.error;
+      }
+    }
+
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      focusFirstInvalidField(formRef.current);
+      return false;
+    }
+    return true;
+  };
+
+  const handleNextStep = () => {
+    if (validateStep(currentStep) && currentStep < steps.length - 1) {
+      setCurrentStep((prev) => prev + 1);
+    }
+  };
+
+  const handlePrevStep = () => {
+    if (currentStep > 0) {
+      setErrors({});
+      setCurrentStep((prev) => prev - 1);
+    }
+  };
 
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
+    if (isLoading) return;
 
-    let updatedPayload: Record<string, any> = {
-      name: fullName.trim() || user.name,
-      dateOfBirth,
-      gender,
-      phone: mobileNumber.trim() || user.phone,
-      email: emailAddress.trim() || user.email,
-      address,
-      city,
-      avatar,
-    };
-
-    if (role === 'doctor') {
-      updatedPayload = {
-        ...updatedPayload,
-        qualifications,
-        specialty: specialization,
-        facilityName: hospitalAffiliation,
-        licenseNumber,
-        department,
-        experience,
-      };
-    } else if (role === 'laboratory') {
-      updatedPayload = {
-        ...updatedPayload,
-        facilityName: labName,
-        licenseNumber: labLicense,
-        department: labDisciplines,
-        address: labAddress,
-        phone: labPhone,
-      };
-    } else if (role === 'patient') {
-      updatedPayload = {
-        ...updatedPayload,
-        bloodGroup,
-        allergies,
-        conditions,
-        emergencyContactName,
-        emergencyRelation,
-        emergencyContact,
-      };
+    if (!validateStep(0) || !validateStep(1) || !validateStep(2)) {
+      return;
     }
 
-    setTimeout(async () => {
-      await completeProfile(updatedPayload);
+    setIsLoading(true);
+    try {
+      await completeProfile({
+        name: fullName.trim(),
+        dateOfBirth: dateOfBirth || undefined,
+        gender: gender || undefined,
+        phone: mobileNumber.trim(),
+        email: emailAddress.trim().toLowerCase(),
+        address: address.trim(),
+        city: city.trim(),
+        bloodGroup: bloodGroup || undefined,
+        allergies: allergies.trim(),
+        conditions: conditions.trim(),
+        emergencyContactName: emergencyContactName.trim(),
+        emergencyRelation: emergencyRelation.trim(),
+        emergencyContact: emergencyContact.trim(),
+        recoveryEmail: recoveryEmail.trim(),
+        onboardingStep: 4,
+        isProfileComplete: true,
+        ...(role === 'doctor' && {
+          qualifications: qualifications.trim(),
+          specialty: specialization.trim(),
+          facilityName: facilityName.trim(),
+          licenseNumber: licenseNumber.trim(),
+        }),
+        ...(role === 'laboratory' && {
+          facilityName: facilityName.trim(),
+          licenseNumber: licenseNumber.trim(),
+        }),
+      });
       setIsLoading(false);
-      showToast(isEditMode ? 'Profile updated successfully!' : 'Profile completed successfully!', 'success');
-
-      // Navigate to role-specific dashboard
-      if (role === 'doctor') navigate('/doctor/dashboard');
-      else if (role === 'laboratory') navigate('/laboratory/dashboard');
-      else if (role === 'admin') navigate('/admin/dashboard');
-      else navigate('/patient/dashboard');
-    }, 600);
+      showToast(isEditMode ? 'Profile updated successfully.' : 'Profile setup complete.', 'success');
+      navigate(getDashboardPathForRole(role), { replace: true });
+    } catch {
+      setIsLoading(false);
+      showToast('Unable to save profile details. Please try again.', 'error');
+    }
   };
 
-  return (
-    <div className="min-h-screen bg-background flex flex-col justify-center py-10 sm:px-6 lg:px-8">
-      {/* Header */}
-      <div className="sm:mx-auto sm:w-full sm:max-w-3xl text-center px-4">
-        <BrandLogo size="lg" className="justify-center mb-3" />
+  const maxDob = new Date().toISOString().split('T')[0];
 
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-borderLight text-primary text-xs font-bold mb-3">
-          <CheckCircle2 className="w-3.5 h-3.5 text-primary" />
-          <span>{isEditMode ? 'Profile Management' : 'Onboarding Step 2: Profile Building'}</span>
+  const isEmbeddedInDashboard =
+    location.pathname.startsWith('/patient/') ||
+    location.pathname.startsWith('/doctor/') ||
+    location.pathname.startsWith('/laboratory/');
+
+  const formContent = (
+      <div className="space-y-6">
+        <div className="bg-slate-50 p-4 rounded-xl border border-borderLight">
+          <Stepper
+            steps={steps}
+            currentStepIndex={currentStep}
+            onStepClick={(idx) => {
+              if (idx < currentStep || validateStep(currentStep)) {
+                setCurrentStep(idx);
+              }
+            }}
+          />
         </div>
 
-        <h2 className="text-2xl sm:text-3xl font-extrabold text-navy tracking-tight">
-          {isEditMode ? 'Edit Your Profile' : 'Complete Your Profile'}
-        </h2>
-        <p className="mt-1.5 text-xs sm:text-sm text-textSecondary max-w-lg mx-auto">
-          Please provide the necessary information to personalize your AAROVYA experience.
-        </p>
-      </div>
-
-      <div className="mt-6 sm:mx-auto sm:w-full sm:max-w-3xl px-4">
-        <div className="bg-white py-8 px-5 sm:px-8 shadow-elevated rounded-3xl border border-borderLight">
-          <form onSubmit={handleSaveProfile} className="space-y-8">
-            {/* SECTION A: BASIC PERSONAL INFORMATION */}
+        <form
+          ref={formRef}
+          noValidate
+          onSubmit={
+            currentStep === steps.length - 1
+              ? handleSaveProfile
+              : (e) => {
+                  e.preventDefault();
+                  handleNextStep();
+                }
+          }
+        >
+          {currentStep === 0 && (
             <div className="space-y-4">
-              <div className="border-b border-borderLight pb-3 flex items-center justify-between">
-                <div>
-                  <h3 className="text-sm font-bold text-navy uppercase tracking-wider flex items-center gap-2">
-                    <UserIcon className="w-4 h-4 text-primary" />
-                    Section A: Basic Personal Information
-                  </h3>
-                  <p className="text-xs text-textSecondary mt-0.5">
-                    Universal demographic and contact identity for your verified profile
-                  </p>
-                </div>
-                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-primary border border-borderLight capitalize">
-                  {role === 'laboratory' ? 'Laboratory Staff' : role}
-                </span>
+              <div className="border-b border-borderLight pb-2">
+                <h2 className="type-subsection-heading flex items-center gap-2">
+                  <UserIcon className="w-4 h-4 text-primary" aria-hidden="true" />
+                  <span>Personal &amp; Contact Information</span>
+                </h2>
               </div>
 
-              {/* Profile Photo Upload / Preset Avatar Selection */}
-              <div>
-                <label className="block text-xs font-bold text-navy mb-2 flex items-center gap-1.5">
-                  <Camera className="w-3.5 h-3.5 text-primary" />
-                  Profile Photo (Optional)
-                </label>
-                <div className="flex items-center gap-4">
-                  <img
-                    src={avatar}
-                    alt="Profile Avatar"
-                    className="w-14 h-14 rounded-full object-cover ring-2 ring-primary/20 border border-borderLight"
-                  />
-                  <div className="space-y-1">
-                    <p className="text-[11px] text-textSecondary">Choose an avatar preset or provide photo URL:</p>
-                    <div className="flex items-center gap-2">
-                      {avatarPresets.map((p, idx) => (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => setAvatar(p)}
-                          className={`w-7 h-7 rounded-full overflow-hidden border-2 transition-all ${
-                            avatar === p ? 'border-primary ring-2 ring-primary/30' : 'border-transparent opacity-70 hover:opacity-100'
-                          }`}
-                        >
-                          <img src={p} alt={`Preset ${idx}`} className="w-full h-full object-cover" />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Full Name */}
-              <div>
-                <label className="block text-xs font-bold text-navy mb-1.5">Full Legal Name</label>
-                <input
-                  type="text"
-                  required
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <Input
+                  label="Full Name"
+                  isRequired
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="e.g. Patient1 or Dr. Priya Sharma"
-                  className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                  error={errors.fullName}
+                  placeholder="Enter your full name"
                 />
-              </div>
 
-              {/* Date of Birth & Gender */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-navy mb-1.5 flex items-center gap-1.5">
-                    <Calendar className="w-3.5 h-3.5 text-primary" />
-                    Date of Birth
-                  </label>
-                  <input
-                    type="date"
-                    required
-                    value={dateOfBirth}
-                    onChange={(e) => setDateOfBirth(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                  />
-                </div>
+                <Select
+                  label="Gender"
+                  isRequired={role === 'patient'}
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value)}
+                  error={errors.gender}
+                  placeholder="Select gender"
+                  options={[
+                    { value: 'Female', label: 'Female' },
+                    { value: 'Male', label: 'Male' },
+                    { value: 'Other', label: 'Other' },
+                  ]}
+                />
 
-                <div>
-                  <label className="block text-xs font-bold text-navy mb-1.5">Gender</label>
-                  <select
-                    value={gender}
-                    onChange={(e) => setGender(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                  >
-                    <option value="Male">Male</option>
-                    <option value="Female">Female</option>
-                    <option value="Other">Other</option>
-                    <option value="Prefer not to say">Prefer not to say</option>
-                  </select>
-                </div>
-              </div>
+                <Input
+                  label="Date of Birth"
+                  type="date"
+                  max={maxDob}
+                  isRequired={role === 'patient'}
+                  value={dateOfBirth}
+                  onChange={(e) => setDateOfBirth(e.target.value)}
+                  error={errors.dateOfBirth}
+                />
 
-              {/* Email & Mobile Number */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-navy mb-1.5">Email Address</label>
-                  <input
+                <Input
+                  label="Mobile Number"
+                  type="tel"
+                  isRequired
+                  value={mobileNumber}
+                  onChange={(e) => setMobileNumber(e.target.value)}
+                  error={errors.mobileNumber}
+                  placeholder="Enter mobile number"
+                />
+
+                <div className="sm:col-span-2">
+                  <Input
+                    label="Email Address"
                     type="email"
-                    required
+                    isRequired
                     value={emailAddress}
                     onChange={(e) => setEmailAddress(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                    error={errors.emailAddress}
+                    placeholder="Enter your email address"
                   />
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-navy mb-1.5">Mobile Number</label>
-                  <input
+                <Input
+                  label="Address"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  placeholder="Enter street address"
+                />
+
+                <Input
+                  label="City / State"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
+                  placeholder="Enter city and state"
+                />
+              </div>
+            </div>
+          )}
+
+          {currentStep === 1 && (
+            <div className="space-y-4">
+              <div className="border-b border-borderLight pb-2">
+                <h2 className="type-subsection-heading flex items-center gap-2">
+                  <IdCard className="w-4 h-4 text-primary" aria-hidden="true" />
+                  <span>{role === 'patient' ? 'Medical Summary' : 'Professional Registration Details'}</span>
+                </h2>
+              </div>
+
+              {role === 'patient' ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <Select
+                    label="Blood Group"
+                    value={bloodGroup}
+                    onChange={(e) => setBloodGroup(e.target.value)}
+                    placeholder="Select blood group"
+                    options={['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((bg) => ({
+                      value: bg,
+                      label: bg,
+                    }))}
+                  />
+
+                  <Input
+                    label="Existing Conditions"
+                    value={conditions}
+                    onChange={(e) => setConditions(e.target.value)}
+                    placeholder="e.g. Asthma, Diabetes, None"
+                  />
+
+                  <div className="sm:col-span-2">
+                    <Input
+                      label="Known Allergies"
+                      value={allergies}
+                      onChange={(e) => setAllergies(e.target.value)}
+                      placeholder="e.g. Penicillin, Peanuts, None"
+                    />
+                  </div>
+                </div>
+              ) : role === 'doctor' ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <Input
+                    label="Medical Registration Number"
+                    isRequired
+                    value={licenseNumber}
+                    onChange={(e) => setLicenseNumber(e.target.value)}
+                    error={errors.licenseNumber}
+                    placeholder="e.g. NMC-REG-10293"
+                  />
+
+                  <Input
+                    label="Specialization"
+                    isRequired
+                    value={specialization}
+                    onChange={(e) => setSpecialization(e.target.value)}
+                    error={errors.specialization}
+                    placeholder="e.g. General Medicine, Cardiology"
+                  />
+
+                  <Input
+                    label="Qualifications"
+                    value={qualifications}
+                    onChange={(e) => setQualifications(e.target.value)}
+                    placeholder="e.g. MBBS, MD"
+                  />
+
+                  <Input
+                    label="Hospital / Clinic Affiliation"
+                    value={facilityName}
+                    onChange={(e) => setFacilityName(e.target.value)}
+                    placeholder="Primary clinic or hospital"
+                  />
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <Input
+                    label="Laboratory Name"
+                    isRequired
+                    value={facilityName}
+                    onChange={(e) => setFacilityName(e.target.value)}
+                    error={errors.facilityName}
+                    placeholder="Diagnostic laboratory name"
+                  />
+
+                  <Input
+                    label="Laboratory Registration Number"
+                    isRequired
+                    value={licenseNumber}
+                    onChange={(e) => setLicenseNumber(e.target.value)}
+                    error={errors.licenseNumber}
+                    placeholder="Accreditation / registration ID"
+                  />
+                </div>
+              )}
+            </div>
+          )}
+
+          {currentStep === 2 && (
+            <div className="space-y-4">
+              <div className="border-b border-borderLight pb-2">
+                <h2 className="type-subsection-heading flex items-center gap-2">
+                  <Lock className="w-4 h-4 text-primary" aria-hidden="true" />
+                  <span>Emergency &amp; Recovery Contact</span>
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <Input
+                    label="Emergency Contact Name"
+                    isRequired={role === 'patient'}
+                    value={emergencyContactName}
+                    onChange={(e) => setEmergencyContactName(e.target.value)}
+                    error={errors.emergencyContactName}
+                    placeholder="Enter contact person name"
+                  />
+
+                  <Input
+                    label="Relationship"
+                    isRequired={role === 'patient'}
+                    value={emergencyRelation}
+                    onChange={(e) => setEmergencyRelation(e.target.value)}
+                    error={errors.emergencyRelation}
+                    placeholder="e.g. Parent, Spouse, Sibling"
+                  />
+
+                  <Input
+                    label="Emergency Phone Number"
                     type="tel"
-                    required
-                    value={mobileNumber}
-                    onChange={(e) => setMobileNumber(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                    isRequired={role === 'patient'}
+                    value={emergencyContact}
+                    onChange={(e) => setEmergencyContact(e.target.value)}
+                    error={errors.emergencyContact}
+                    placeholder="Enter emergency phone number"
                   />
-                </div>
-              </div>
 
-              {/* Residential Street Address & City */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-navy mb-1.5 flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-primary" />
-                    Residential Street Address
-                  </label>
-                  <input
-                    type="text"
-                    value={address}
-                    onChange={(e) => setAddress(e.target.value)}
-                    placeholder="e.g. Flat 402, Royal Palms"
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
+                  <Input
+                    label="Recovery Email"
+                    type="email"
+                    value={recoveryEmail}
+                    onChange={(e) => setRecoveryEmail(e.target.value)}
+                    error={errors.recoveryEmail}
+                    placeholder="Enter recovery email address"
                   />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-navy mb-1.5">City & State</label>
-                  <input
-                    type="text"
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    placeholder="e.g. Pune, Maharashtra"
-                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all"
-                  />
-                </div>
               </div>
             </div>
+          )}
 
-            {/* SECTION B: ROLE-SPECIFIC INFORMATION */}
-            <div className="space-y-4 pt-2">
-              <div className="border-b border-borderLight pb-3">
-                <h3 className="text-sm font-bold text-navy uppercase tracking-wider flex items-center gap-2">
-                  {role === 'patient' && <HeartPulse className="w-4 h-4 text-primary" />}
-                  {role === 'doctor' && <Stethoscope className="w-4 h-4 text-primary" />}
-                  {role === 'laboratory' && <Building2 className="w-4 h-4 text-primary" />}
-                  Section B: Role-Specific Details ({role === 'laboratory' ? 'Laboratory Staff' : role.toUpperCase()})
-                </h3>
-                <p className="text-xs text-textSecondary mt-0.5">
-                  Parameters customized for your specific healthcare workflow
-                </p>
+          {currentStep === 3 && (
+            <div className="space-y-4">
+              <div className="border-b border-borderLight pb-2">
+                <h2 className="type-subsection-heading flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-success" aria-hidden="true" />
+                  <span>Review Your Details</span>
+                </h2>
               </div>
 
-              {/* B1. PATIENT SPECIFIC FIELDS */}
-              {role === 'patient' && (
-                <div className="space-y-4">
-                  {/* Blood Group & Clinical Parameters */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                      <label className="block text-xs font-bold text-navy mb-1.5">Blood Group</label>
-                      <select
-                        value={bloodGroup}
-                        onChange={(e) => setBloodGroup(e.target.value)}
-                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary font-bold"
-                      >
-                        {['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'].map((bg) => (
-                          <option key={bg} value={bg}>{bg}</option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-navy mb-1.5">Known Drug / Food Allergies</label>
-                      <input
-                        type="text"
-                        value={allergies}
-                        onChange={(e) => setAllergies(e.target.value)}
-                        placeholder="e.g. Penicillin, Peanuts (or None)"
-                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-navy mb-1.5">Chronic Medical Conditions</label>
-                      <input
-                        type="text"
-                        value={conditions}
-                        onChange={(e) => setConditions(e.target.value)}
-                        placeholder="e.g. Asthma, Hypertension (or None)"
-                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                      />
-                    </div>
-                  </div>
-
-                  {/* Emergency Contact Information */}
-                  <div className="p-4 rounded-2xl bg-rose-50/60 border border-rose-100 space-y-3">
-                    <h4 className="text-xs font-bold text-rose-900 uppercase tracking-wider flex items-center gap-2">
-                      <Phone className="w-3.5 h-3.5 text-danger" />
-                      Emergency Contact (Linked to QR Emergency Card)
-                    </h4>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                      <div>
-                        <label className="block text-[11px] font-bold text-navy mb-1">Contact Person Name</label>
-                        <input
-                          type="text"
-                          required
-                          value={emergencyContactName}
-                          onChange={(e) => setEmergencyContactName(e.target.value)}
-                          placeholder="e.g. PRQ"
-                          className="w-full px-3 py-2 text-xs bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-[11px] font-bold text-navy mb-1">Relationship</label>
-                        <select
-                          value={emergencyRelation}
-                          onChange={(e) => setEmergencyRelation(e.target.value)}
-                          className="w-full px-3 py-2 text-xs bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                        >
-                          <option value="Father">Father</option>
-                          <option value="Mother">Mother</option>
-                          <option value="Spouse">Spouse</option>
-                          <option value="Brother">Brother</option>
-                          <option value="Sister">Sister</option>
-                          <option value="Guardian">Guardian</option>
-                          <option value="Other">Other</option>
-                        </select>
-                      </div>
-
-                      <div>
-                        <label className="block text-[11px] font-bold text-navy mb-1">Emergency Phone</label>
-                        <input
-                          type="tel"
-                          required
-                          value={emergencyContact}
-                          onChange={(e) => setEmergencyContact(e.target.value)}
-                          placeholder="+91 98221 12345"
-                          className="w-full px-3 py-2 text-xs bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                        />
-                      </div>
-                    </div>
-                  </div>
+              <div className="p-4 rounded-xl bg-primary-50/60 border border-borderLight text-sm space-y-2.5">
+                <div className="flex justify-between gap-4 border-b border-borderLight pb-2">
+                  <span className="text-textSecondary">Name</span>
+                  <strong className="text-textPrimary">{fullName}</strong>
                 </div>
-              )}
-
-              {/* B2. DOCTOR SPECIFIC FIELDS */}
-              {role === 'doctor' && (
-                <div className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-bold text-navy mb-1.5">Medical Council License Number</label>
-                      <input
-                        type="text"
-                        required
-                        value={licenseNumber}
-                        onChange={(e) => setLicenseNumber(e.target.value)}
-                        placeholder="e.g. MCI-CARD-49210"
-                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy font-mono font-bold focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-navy mb-1.5">Specialization / Department</label>
-                      <select
-                        value={specialization}
-                        onChange={(e) => setSpecialization(e.target.value)}
-                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                      >
-                        <option value="Cardiologist">Cardiology</option>
-                        <option value="General Physician">General Medicine</option>
-                        <option value="Neurologist">Neurology</option>
-                        <option value="Pediatrician">Pediatrics</option>
-                        <option value="Orthopedic Surgeon">Orthopedics</option>
-                        <option value="Dermatologist">Dermatology</option>
-                        <option value="Oncologist">Oncology</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-bold text-navy mb-1.5">Hospital or Organization</label>
-                      <input
-                        type="text"
-                        required
-                        value={hospitalAffiliation}
-                        onChange={(e) => setHospitalAffiliation(e.target.value)}
-                        placeholder="e.g. ABC Hospital / City Hospital"
-                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-navy mb-1.5">Qualifications & Medical Degrees</label>
-                      <input
-                        type="text"
-                        required
-                        value={qualifications}
-                        onChange={(e) => setQualifications(e.target.value)}
-                        placeholder="e.g. MBBS, MD, DM"
-                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-bold text-navy mb-1.5">Department Unit</label>
-                      <input
-                        type="text"
-                        value={department}
-                        onChange={(e) => setDepartment(e.target.value)}
-                        placeholder="e.g. Department of Cardiovascular Care"
-                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-navy mb-1.5">Years of Clinical Experience</label>
-                      <input
-                        type="text"
-                        value={experience}
-                        onChange={(e) => setExperience(e.target.value)}
-                        placeholder="e.g. 10 Years"
-                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                      />
-                    </div>
-                  </div>
+                <div className="flex justify-between gap-4 border-b border-borderLight pb-2">
+                  <span className="text-textSecondary">Email</span>
+                  <strong className="text-textPrimary">{emailAddress}</strong>
                 </div>
-              )}
-
-              {/* B3. LABORATORY STAFF SPECIFIC FIELDS */}
-              {role === 'laboratory' && (
-                <div className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-bold text-navy mb-1.5">Laboratory Name</label>
-                      <input
-                        type="text"
-                        required
-                        value={labName}
-                        onChange={(e) => setLabName(e.target.value)}
-                        placeholder="e.g. ABC Diagnostics Central Lab"
-                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-navy mb-1.5">NABL / Clinical Establishment ID</label>
-                      <input
-                        type="text"
-                        required
-                        value={labLicense}
-                        onChange={(e) => setLabLicense(e.target.value)}
-                        placeholder="e.g. NABL-LAB-9041"
-                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy font-mono font-bold focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-navy mb-1.5">Diagnostic Testing Disciplines</label>
-                    <input
-                      type="text"
-                      required
-                      value={labDisciplines}
-                      onChange={(e) => setLabDisciplines(e.target.value)}
-                      placeholder="e.g. Pathology, Biochemistry, Microbiology, Hematology"
-                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="block text-xs font-bold text-navy mb-1.5">Lead Pathologist / Authorized Contact</label>
-                      <input
-                        type="text"
-                        value={labDirector}
-                        onChange={(e) => setLabDirector(e.target.value)}
-                        placeholder="e.g. Dr. S. K. Kulkarni"
-                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-navy mb-1.5">Dispatch Contact Phone</label>
-                      <input
-                        type="tel"
-                        value={labPhone}
-                        onChange={(e) => setLabPhone(e.target.value)}
-                        placeholder="+91 20 6789 0123"
-                        className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-navy mb-1.5">Laboratory Facility Address</label>
-                    <input
-                      type="text"
-                      value={labAddress}
-                      onChange={(e) => setLabAddress(e.target.value)}
-                      placeholder="Commercial Diagnostic Plaza, FC Road, Pune"
-                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-white border border-borderLight rounded-xl text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
-                    />
-                  </div>
+                <div className="flex justify-between gap-4 border-b border-borderLight pb-2">
+                  <span className="text-textSecondary">Mobile</span>
+                  <strong className="text-textPrimary">{mobileNumber}</strong>
                 </div>
-              )}
+                {role === 'patient' && (
+                  <div className="flex justify-between gap-4">
+                    <span className="text-textSecondary">Emergency Contact</span>
+                    <strong className="text-textPrimary">
+                      {emergencyContactName || '—'} {emergencyContact ? `(${emergencyContact})` : ''}
+                    </strong>
+                  </div>
+                )}
+                {role !== 'patient' && (
+                  <div className="flex justify-between gap-4">
+                    <span className="text-textSecondary">Registration No.</span>
+                    <strong className="text-textPrimary">{licenseNumber || '—'}</strong>
+                  </div>
+                )}
+              </div>
+
+              <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs text-textSecondary flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 text-primary flex-shrink-0 mt-0.5" aria-hidden="true" />
+                <span>Please confirm that the entered profile details are accurate before saving.</span>
+              </div>
             </div>
+          )}
 
-            {/* Security Compliance Note */}
-            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-textSecondary flex items-center gap-2.5">
-              <ShieldCheck className="w-5 h-5 text-primary flex-shrink-0" />
-              <span>
-                Personal and clinical parameters are encrypted end-to-end under ABDM and HIPAA health information frameworks.
-              </span>
-            </div>
+          <div className="flex items-center justify-between pt-6 border-t border-borderLight mt-6">
+            {currentStep > 0 ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="md"
+                onClick={handlePrevStep}
+                leftIcon={<ArrowLeft className="w-4 h-4" />}
+              >
+                Back
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="ghost"
+                size="md"
+                onClick={() => navigate(getDashboardPathForRole(role))}
+              >
+                Cancel
+              </Button>
+            )}
 
-            {/* Save Profile Button */}
-            <div className="pt-2">
+            {currentStep < steps.length - 1 ? (
+              <Button
+                type="button"
+                variant="primary"
+                size="md"
+                onClick={handleNextStep}
+                rightIcon={<ArrowRight className="w-4 h-4" />}
+              >
+                Continue
+              </Button>
+            ) : (
               <Button
                 type="submit"
                 variant="primary"
                 size="md"
-                fullWidth
                 isLoading={isLoading}
-                className="flex items-center justify-center gap-2"
+                leftIcon={<ShieldCheck className="w-4 h-4" />}
               >
-                <span>{isEditMode ? 'Save Changes & Return to Dashboard' : 'Save Profile & Open Dashboard'}</span>
-                <ArrowRight className="w-4 h-4" />
+                {isEditMode ? 'Save Profile' : 'Complete Setup'}
               </Button>
+            )}
+          </div>
+        </form>
+      </div>
+  );
+
+  const roleDisplayName =
+    role === 'laboratory' ? 'Laboratory Staff' : role.charAt(0).toUpperCase() + role.slice(1);
+
+  if (isEmbeddedInDashboard) {
+    return (
+      <div className="space-y-6 w-full">
+        <div className="pb-4 border-b border-borderLight flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 className="type-page-title">My Profile</h1>
+            <p className="text-[15px] text-textSecondary mt-1">
+              Review and update your personal, contact, and {roleDisplayName.toLowerCase()} details.
+            </p>
+          </div>
+          <span className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary-50 border border-primary/30 text-primary text-sm font-bold w-fit">
+            <UserIcon className="w-4 h-4" aria-hidden="true" />
+            <span>{roleDisplayName} Account</span>
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          {/* Left Main Multi-Step Form */}
+          <div className="xl:col-span-8 aarovya-card p-6 sm:p-8 border-t-4 border-t-primary">
+            {formContent}
+          </div>
+
+          {/* Right Live Profile Overview & Section Checklist */}
+          <aside className="xl:col-span-4 space-y-5">
+            <div className="aarovya-card p-6 border-t-4 border-t-primary space-y-4">
+              <div className="flex items-center gap-3.5 pb-4 border-b border-borderLight">
+                <div className="w-12 h-12 rounded-xl bg-primary text-white font-bold text-lg flex items-center justify-center flex-shrink-0">
+                  {(fullName || roleDisplayName).charAt(0).toUpperCase()}
+                </div>
+                <div className="min-w-0">
+                  <h2 className="text-base font-bold text-textPrimary truncate">
+                    {fullName || 'Your Name'}
+                  </h2>
+                  <p className="text-[13px] text-textSecondary truncate">
+                    {emailAddress || 'No email added'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-2.5 text-sm">
+                <div className="flex items-center justify-between p-3 rounded-xl bg-background border border-borderLight">
+                  <span className="text-textSecondary font-medium">Portal Role</span>
+                  <span className="font-bold text-primary">{roleDisplayName}</span>
+                </div>
+                <div className="flex items-center justify-between p-3 rounded-xl bg-background border border-borderLight">
+                  <span className="text-textSecondary font-medium">Mobile</span>
+                  <span className="font-semibold text-textPrimary">{mobileNumber || 'Not set'}</span>
+                </div>
+                <div className="flex items-center justify-between p-3 rounded-xl bg-background border border-borderLight">
+                  <span className="text-textSecondary font-medium">City</span>
+                  <span className="font-semibold text-textPrimary">{city || 'Not set'}</span>
+                </div>
+                {role === 'patient' ? (
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-background border border-borderLight">
+                    <span className="text-textSecondary font-medium">Blood Group</span>
+                    <span className="font-bold text-rose-700">{bloodGroup || 'Not set'}</span>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-background border border-borderLight">
+                    <span className="text-textSecondary font-medium">Registration ID</span>
+                    <span className="font-semibold text-textPrimary">{licenseNumber || 'Not set'}</span>
+                  </div>
+                )}
+              </div>
             </div>
-          </form>
+
+            <div className="aarovya-card p-5 space-y-3 border-t-4 border-t-sky-600">
+              <h3 className="text-sm font-bold text-textPrimary flex items-center gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-sky-600" />
+                <span>Profile Sections</span>
+              </h3>
+              <div className="space-y-2.5">
+                {steps.map((st, idx) => {
+                  const leftBorders = [
+                    'border-l-emerald-600',
+                    'border-l-sky-600',
+                    'border-l-amber-500',
+                    'border-l-violet-600',
+                  ];
+                  const activeBadges = [
+                    'bg-emerald-50 border-emerald-300 text-emerald-900',
+                    'bg-sky-50 border-sky-300 text-sky-900',
+                    'bg-amber-50 border-amber-300 text-amber-900',
+                    'bg-violet-50 border-violet-300 text-violet-900',
+                  ];
+                  const isCurrent = currentStep === idx;
+                  return (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => setCurrentStep(idx)}
+                    className={`w-full text-left px-3.5 py-2.5 rounded-xl border-2 border-l-4 ${leftBorders[idx % 4]} text-sm flex items-center justify-between transition-all ${
+                      isCurrent
+                        ? `${activeBadges[idx % 4]} font-bold shadow-xs`
+                        : 'bg-background/70 border-borderLight text-textPrimary hover:border-borderStrong font-semibold'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2">
+                      <span className="w-5 h-5 rounded-full bg-white border border-borderLight text-xs font-bold flex items-center justify-center">
+                        {idx + 1}
+                      </span>
+                      <span>{st.title}</span>
+                    </span>
+                    <span className="text-xs text-textSecondary">{st.description}</span>
+                  </button>
+                  );
+                })}
+              </div>
+            </div>
+          </aside>
         </div>
       </div>
-    </div>
+    );
+  }
+
+  return (
+    <AuthLayout
+      role={role}
+      roleBadge={`${role === 'laboratory' ? 'Laboratory Staff' : role.charAt(0).toUpperCase() + role.slice(1)} Profile`}
+      formMaxWidth="xl"
+      title={isEditMode ? 'Account Profile Settings' : 'Complete Your Profile'}
+      subtitle="Provide accurate contact and role details to configure your AAROVYA portal."
+    >
+      {formContent}
+    </AuthLayout>
   );
 };

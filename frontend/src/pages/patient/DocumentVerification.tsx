@@ -27,17 +27,15 @@ export const DocumentVerification: React.FC = () => {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Document Verification"
-        subtitle="Cryptographic validation of your diagnostic documents directly by accredited hospitals & labs"
+        title="Lab Reports & Document Verification"
+        subtitle="Track verification status of your uploaded medical reports and diagnostic records"
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: Featured Verification Showcase (Matching Panel 5) */}
-        <div className="lg:col-span-6 bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-6">
+        {/* Left: Featured Verification Showcase */}
+        <div className="lg:col-span-6 aarovya-card p-6 space-y-5 border-2 border-borderStrong/60 border-t-4 border-t-primary">
           <div className="border-b border-borderLight pb-4 flex items-center justify-between">
-            <h3 className="font-extrabold text-navy text-sm uppercase tracking-wider">
-              Document Details
-            </h3>
+            <h2 className="type-section-heading">Document Details</h2>
             <Badge variant={selectedRecord.verificationStatus} size="sm">
               {selectedRecord.verificationStatus === 'provider_verified'
                 ? 'Provider Verified'
@@ -47,44 +45,62 @@ export const DocumentVerification: React.FC = () => {
             </Badge>
           </div>
 
-          <div className="flex items-start gap-4">
-            <div className="p-3 rounded-2xl bg-blue-50 text-primary border border-borderLight flex-shrink-0">
-              <FileText className="w-8 h-8" />
+          <div className="flex items-start gap-4 p-4 rounded-xl bg-sky-50/50 border-2 border-sky-200 border-l-4 border-l-sky-600">
+            <div className="p-3 rounded-xl bg-white text-sky-700 border border-sky-200 flex-shrink-0">
+              <FileText className="w-7 h-7" />
             </div>
-            <div>
-              <h4 className="font-bold text-navy text-base">{selectedRecord.fileName}</h4>
-              <p className="text-xs text-textSecondary mt-0.5">
-                Medical Report • {selectedRecord.fileSize} • {selectedRecord.category.toUpperCase()}
+            <div className="min-w-0">
+              <h3 className="type-card-heading truncate">{selectedRecord.fileName}</h3>
+              <p className="text-sm text-textSecondary mt-0.5">
+                {selectedRecord.category.charAt(0).toUpperCase() + selectedRecord.category.slice(1)} · {selectedRecord.fileSize}
               </p>
             </div>
           </div>
 
           {/* Provider Verification Banner */}
-          <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200 flex items-start gap-3">
-            <ShieldCheck className="w-6 h-6 text-primary flex-shrink-0 mt-0.5" />
+          <div
+            className={`p-4 rounded-xl border-2 border-l-4 flex items-start gap-3 ${
+              selectedRecord.verificationStatus === 'pending'
+                ? 'bg-amber-50/70 border-amber-200 border-l-amber-500'
+                : 'bg-emerald-50/70 border-emerald-200 border-l-emerald-600'
+            }`}
+          >
+            <ShieldCheck
+              className={`w-5 h-5 flex-shrink-0 mt-0.5 ${
+                selectedRecord.verificationStatus === 'pending' ? 'text-warning' : 'text-primary'
+              }`}
+            />
             <div>
-              <h5 className="font-bold text-navy text-sm">Provider Verified</h5>
-              <p className="text-xs text-textSecondary mt-0.5 leading-relaxed">
-                Verified by <strong>{selectedRecord.provider}</strong> on{' '}
-                {selectedRecord.verificationDate || '25 Sep 2026, 10:20 AM'}.
+              <h4 className="font-semibold text-textPrimary text-sm">
+                {selectedRecord.verificationStatus === 'pending' ? 'Awaiting Provider Review' : 'Provider Verified'}
+              </h4>
+              <p className="text-sm text-textSecondary mt-0.5 leading-relaxed">
+                {selectedRecord.verificationStatus === 'pending' ? (
+                  <>Submitted to <strong>{selectedRecord.provider}</strong>.</>
+                ) : (
+                  <>
+                    Verified by <strong>{selectedRecord.provider}</strong>
+                    {selectedRecord.verificationDate ? ` on ${selectedRecord.verificationDate}` : ''}.
+                  </>
+                )}
               </p>
             </div>
           </div>
 
-          {/* Verification Timeline (Matching Panel 5) */}
-          <div className="space-y-4 pt-2">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-textSecondary">
+          {/* Verification Timeline */}
+          <div className="space-y-4 pt-1">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-textSecondary">
               Verification Audit Timeline
             </h4>
 
-            <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-blue-200">
+            <div className="relative pl-6 space-y-5 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-borderLight">
               <div className="relative">
                 <div className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center ring-4 ring-white">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                 </div>
                 <div>
-                  <h6 className="text-xs font-bold text-navy">Uploaded by Patient</h6>
-                  <p className="text-[11px] text-textSecondary">24 Sep 2026, 09:10 AM • Direct Secure Upload</p>
+                  <h5 className="text-sm font-semibold text-textPrimary">Uploaded by Patient</h5>
+                  <p className="text-xs text-textSecondary">{selectedRecord.uploadDate} · Document uploaded</p>
                 </div>
               </div>
 
@@ -93,56 +109,60 @@ export const DocumentVerification: React.FC = () => {
                   <CheckCircle2 className="w-3.5 h-3.5" />
                 </div>
                 <div>
-                  <h6 className="text-xs font-bold text-navy">Verification Requested</h6>
-                  <p className="text-[11px] text-textSecondary">24 Sep 2026, 09:36 AM • Automated Grid Notification</p>
+                  <h5 className="text-sm font-semibold text-textPrimary">Verification Requested</h5>
+                  <p className="text-xs text-textSecondary">Sent to {selectedRecord.provider}</p>
                 </div>
               </div>
 
               <div className="relative">
-                <div className="absolute -left-6 top-0.5 w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center ring-4 ring-white">
+                <div
+                  className={`absolute -left-6 top-0.5 w-5 h-5 rounded-full text-white flex items-center justify-center ring-4 ring-white ${
+                    selectedRecord.verificationStatus === 'pending' ? 'bg-amber-500' : 'bg-success'
+                  }`}
+                >
                   <ShieldCheck className="w-3.5 h-3.5" />
                 </div>
                 <div>
-                  <h6 className="text-xs font-bold text-emerald-950">Verified by Provider</h6>
-                  <p className="text-[11px] text-emerald-800">25 Sep 2026, 10:20 AM • Cryptographic Sign Authenticated</p>
+                  <h5 className="text-sm font-semibold text-textPrimary">
+                    {selectedRecord.verificationStatus === 'pending' ? 'Pending Provider Verification' : 'Verified by Provider'}
+                  </h5>
+                  <p className="text-xs text-textSecondary">
+                    {selectedRecord.verificationDate || 'Awaiting review'}
+                  </p>
                 </div>
               </div>
             </div>
           </div>
-
-          <div className="pt-2">
-            <Button
-              variant="outline"
-              size="sm"
-              fullWidth
-              leftIcon={<History className="w-4 h-4" />}
-              onClick={() => showToast('Full cryptographic blockchain hash: 0x7f9a...3b4c verified', 'info')}
-            >
-              View Verification History
-            </Button>
-          </div>
         </div>
 
         {/* Right: All Records Verification Queue */}
-        <div className="lg:col-span-6 bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-4">
+        <div className="lg:col-span-6 aarovya-card p-6 space-y-4 border-2 border-borderStrong/60 border-t-4 border-t-sky-600">
           <div className="flex items-center justify-between pb-3 border-b border-borderLight">
-            <h3 className="font-extrabold text-navy text-sm uppercase tracking-wider">
-              All Health Records & Verification Status
-            </h3>
-            <span className="text-xs text-textSecondary">{records.length} documents</span>
+            <h2 className="type-section-heading">All Health Records</h2>
+            <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-800">{records.length} documents</span>
           </div>
 
-          <div className="space-y-3 max-h-[500px] overflow-y-auto pr-1">
-            {records.map((rec) => (
-              <div
-                key={rec.id}
-                onClick={() => setSelectedRecord(rec)}
-                className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                  selectedRecord.id === rec.id
-                    ? 'border-primary bg-primary-50/30 shadow-xs'
-                    : 'border-borderLight hover:bg-slate-50'
-                }`}
-              >
+          <div className="space-y-3 max-h-[520px] overflow-y-auto pr-1">
+            {records.map((rec) => {
+              const isSelected = selectedRecord.id === rec.id;
+              const leftColor =
+                rec.verificationStatus === 'pending'
+                  ? 'border-l-amber-500'
+                  : rec.verificationStatus === 'rejected'
+                  ? 'border-l-rose-600'
+                  : rec.verificationStatus === 'provider_verified'
+                  ? 'border-l-sky-600'
+                  : 'border-l-emerald-600';
+              return (
+                <div
+                  key={rec.id}
+                  onClick={() => setSelectedRecord(rec)}
+                  className={`p-4 rounded-xl border-2 border-l-4 ${leftColor} transition-all cursor-pointer flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                    isSelected
+                      ? 'border-primary bg-primary-50/60 ring-2 ring-primary/25 shadow-card'
+                      : 'border-borderLight bg-white hover:border-borderStrong hover:bg-background/60'
+                  }`}
+                >
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
                     <span className="font-bold text-navy text-xs sm:text-sm truncate">{rec.title}</span>
@@ -176,7 +196,8 @@ export const DocumentVerification: React.FC = () => {
                   )}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

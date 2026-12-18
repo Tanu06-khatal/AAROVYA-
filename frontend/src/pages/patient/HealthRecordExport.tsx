@@ -20,7 +20,7 @@ export const HealthRecordExport: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-3xl mx-auto">
+    <div className="space-y-6 w-full">
       <PageHeader
         title="Health Record Export"
         subtitle="Generate portable, encrypted PDF summaries or full ZIP packages of your clinical data"
