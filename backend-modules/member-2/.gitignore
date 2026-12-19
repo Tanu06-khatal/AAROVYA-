@@ -1,0 +1,125 @@
+
+# ==========================================
+# AAROVYA MEMBER 2 - FINAL GITIGNORE
+# ==========================================
+
+# Spring Boot generated help
+HELP.md
+
+# ==========================================
+# Maven build files
+# ==========================================
+
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+*.class
+
+# ==========================================
+# Eclipse / Spring Tool Suite
+# ==========================================
+
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings/
+.springBeans
+.sts4-cache/
+.metadata/
+*.launch
+
+# ==========================================
+# IntelliJ IDEA
+# ==========================================
+
+.idea/
+*.iws
+*.iml
+*.ipr
+
+# ==========================================
+# NetBeans
+# ==========================================
+
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+build/
+
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# ==========================================
+# VS Code
+# ==========================================
+
+.vscode/
+
+# ==========================================
+# Environment variables and secrets
+# ==========================================
+
+.env
+.env.*
+!.env.example
+
+application-local.properties
+application-secrets.properties
+application-local.yml
+application-secrets.yml
+application-local.yaml
+application-secrets.yaml
+
+# ==========================================
+# Private keys and certificates
+# ==========================================
+
+*.pem
+*.key
+*.p12
+*.jks
+
+# ==========================================
+# Application logs
+# ==========================================
+
+*.log
+logs/
+
+# ==========================================
+# PostgreSQL database backups
+# ==========================================
+
+*.dump
+*.backup
+
+# ==========================================
+# Temporary source exports
+# ==========================================
+
+Controller_Source.txt
+MedicationService_Source.txt
+ReminderDelivery_Source.txt
+Security_Source.txt
+
+# ==========================================
+# Temporary files
+# ==========================================
+
+*.tmp
+*.bak
+
+# ==========================================
+# Operating system files
+# ==========================================
+
+.DS_Store
+Thumbs.db
+desktop.ini
