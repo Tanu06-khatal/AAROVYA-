@@ -1,0 +1,1499 @@
+{
+  "info": {
+    "name": "AAROVYA - Backend Member 3 - Records, Emergency, Administration and AI Gateway",
+    "description": "Phase 2\u20137 API contracts. Live requests require shared authentication, authorization and audit. File and verification evidence uploads require an approved malware scanner. Administration uses Member 1 accounts/audit and Member 2 professional profiles. The current foundation security configuration denies all routes. Use synthetic data and persisted IDs. AI gateway examples require shared authorization, secure source handoff and the AI member's internal service. Use synthetic data only. Interim corrections: positive contract items remain 36; execute QR revoke after review. The separate foundation checks still verify production deny-all.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api/v1"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "patientId",
+      "value": "1"
+    },
+    {
+      "key": "recordId",
+      "value": "1"
+    },
+    {
+      "key": "recordVersionId",
+      "value": "1"
+    },
+    {
+      "key": "recipientId",
+      "value": "2"
+    },
+    {
+      "key": "consentExpiresAt",
+      "value": ""
+    },
+    {
+      "key": "timelineFrom",
+      "value": "2026-12-01"
+    },
+    {
+      "key": "timelineTo",
+      "value": "2026-12-31"
+    },
+    {
+      "key": "emergencyProfileVersion",
+      "value": "null"
+    },
+    {
+      "key": "qrExpiresAt",
+      "value": ""
+    },
+    {
+      "key": "qrId",
+      "value": "1"
+    },
+    {
+      "key": "doctorAccessToken",
+      "value": ""
+    },
+    {
+      "key": "emergencyAdminToken",
+      "value": ""
+    },
+    {
+      "key": "emergencyReviewerToken",
+      "value": ""
+    },
+    {
+      "key": "patientHistoryToken",
+      "value": ""
+    },
+    {
+      "key": "emergencyToken",
+      "value": ""
+    },
+    {
+      "key": "emergencyRequestId",
+      "value": "1"
+    },
+    {
+      "key": "emergencyGrantId",
+      "value": "1"
+    },
+    {
+      "key": "accessDecision",
+      "value": "APPROVED"
+    },
+    {
+      "key": "reviewDecision",
+      "value": "ACCEPTED"
+    },
+    {
+      "key": "professionalAccessToken",
+      "value": ""
+    },
+    {
+      "key": "adminAccessToken",
+      "value": ""
+    },
+    {
+      "key": "doctorId",
+      "value": "1"
+    },
+    {
+      "key": "labId",
+      "value": "1"
+    },
+    {
+      "key": "verificationId",
+      "value": "1"
+    },
+    {
+      "key": "verificationStatusFilter",
+      "value": "PENDING"
+    },
+    {
+      "key": "verificationDecision",
+      "value": "APPROVED"
+    },
+    {
+      "key": "complaintId",
+      "value": "1"
+    },
+    {
+      "key": "complaintStatusFilter",
+      "value": "OPEN"
+    },
+    {
+      "key": "complaintDecision",
+      "value": "RESOLVED"
+    },
+    {
+      "key": "accountId",
+      "value": "2"
+    },
+    {
+      "key": "accountStatusFilter",
+      "value": "ACTIVE"
+    },
+    {
+      "key": "accountNewStatus",
+      "value": "SUSPENDED"
+    },
+    {
+      "key": "auditActionFilter",
+      "value": "VERIFICATION_DECIDE"
+    },
+    {
+      "key": "aiJobId",
+      "value": "1"
+    },
+    {
+      "key": "aiConversationId",
+      "value": "1"
+    },
+    {
+      "key": "recordTypeFilter",
+      "value": "LAB_REPORT"
+    }
+  ],
+  "item": [
+    {
+      "name": "Medical record APIs (after integration)",
+      "item": [
+        {
+          "name": "1. Upload record",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/patients/{{patientId}}/records",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "title",
+                  "type": "text",
+                  "value": "Synthetic lab report"
+                },
+                {
+                  "key": "recordType",
+                  "type": "text",
+                  "value": "LAB_REPORT"
+                },
+                {
+                  "key": "recordDate",
+                  "type": "text",
+                  "value": "2026-12-01"
+                },
+                {
+                  "key": "description",
+                  "type": "text",
+                  "value": "Synthetic development data"
+                },
+                {
+                  "key": "source",
+                  "type": "text",
+                  "value": "PATIENT_UPLOAD"
+                }
+              ]
+            },
+            "description": "Select a synthetic PDF, PNG or JPEG. Requires integrated authorization, timeline, audit and approved malware scanner."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set(\"recordId\", String(pm.response.json().data.recordId)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. List patient records",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/patients/{{patientId}}/records?page=0&size=20&recordType={{recordTypeFilter}}",
+            "description": " Remove the optional recordType query for all authorized record types."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Get record details",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/records/{{recordId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. List record versions",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/records/{{recordId}}/versions?page=0&size=20"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { const versions = pm.response.json().data; if (versions.length) pm.collectionVariables.set(\"recordVersionId\", String(versions[0].recordVersionId)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Upload new version",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/records/{{recordId}}/versions",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "description": "Select a different synthetic medical file."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set(\"recordVersionId\", String(pm.response.json().data.recordVersionId)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Download record version",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/record-versions/{{recordVersionId}}/download"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7. Share record",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/records/{{recordId}}/share",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipientId\": {{recipientId}},\n  \"purpose\": \"Synthetic report review\",\n  \"permissions\": {\n    \"read\": true,\n    \"download\": true\n  },\n  \"expiresAt\": \"{{consentExpiresAt}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Replace illustrative permissions with Member 1 approved permission keys. Provide a future expiry and persisted recipient ID."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8. Review authenticity",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/records/{{recordId}}/authenticity-reviews",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recordVersionId\": {{recordVersionId}},\n  \"decision\": \"VERIFIED\",\n  \"reason\": \"Synthetic review\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "description": "Use a verified and authorized professional token."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Medical timeline API (after integration)",
+      "item": [
+        {
+          "name": "9. Get patient medical timeline",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/patients/{{patientId}}/timeline?page=0&size=20&from={{timelineFrom}}&to={{timelineTo}}",
+            "description": "Use an authorized patient, guardian or doctor token after shared security integration. Date filters are optional inclusive UTC calendar dates (YYYY-MM-DD). Remove the from and to query parameters to list all dates. Events are newest first; counts contain only authorized events."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  const body = pm.response.json();",
+                  "  pm.test(\"Authorized page envelope\", function () {",
+                  "    pm.expect(body.data).to.be.an(\"array\");",
+                  "    pm.expect(body.meta.total).to.be.a(\"number\");",
+                  "    pm.expect(body.meta.requestId).to.be.a(\"string\");",
+                  "  });",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Emergency profile and QR (after integration)",
+      "item": [
+        {
+          "name": "11. Create or update emergency profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/patients/{{patientId}}/emergency-profile",
+            "description": "Use null version for first creation; send the current version for subsequent full replacements. Only synthetic medical information.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bloodGroup\": \"O+\",\n  \"allergies\": \"Synthetic allergy\",\n  \"medicalConditions\": \"Synthetic condition\",\n  \"essentialMedications\": \"Synthetic medication\",\n  \"emergencyNotes\": \"Synthetic development note\",\n  \"version\": {{emergencyProfileVersion}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"emergencyProfileVersion\", String(pm.response.json().data.version));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10. Get emergency profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/patients/{{patientId}}/emergency-profile",
+            "description": "Patient owner or verified guardian with profile-read scope. Create the profile first if it does not exist."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) pm.collectionVariables.set(\"emergencyProfileVersion\", String(pm.response.json().data.version));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12. Create or rotate emergency QR",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/patients/{{patientId}}/emergency-qr",
+            "description": "Patient owner only. Set qrExpiresAt to a future ISO timestamp within the approved configured lifetime. Rotation invalidates associated grants through the integrated Phase 5 hook. Treat the image as private.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"expiresAt\":\"{{qrExpiresAt}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set(\"qrId\", String(pm.response.json().data.qrId)); pm.test(\"QR response\", function () { pm.expect(pm.response.json().data.qrImageBase64).to.be.a(\"string\"); pm.expect(pm.response.json().data.tokenHash).to.equal(undefined); }); }"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Emergency access APIs (after integration)",
+      "item": [
+        {
+          "name": "14. Request emergency access",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/emergency-access/requests",
+            "description": "Use an active verified doctor token with MFA. Scan only a synthetic QR locally to obtain its opaque emergencyToken. The response discloses no medical information.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{doctorAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"token\":\"{{emergencyToken}}\",\"justification\":\"Synthetic emergency access justification\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { const data = pm.response.json().data; pm.collectionVariables.set(\"emergencyRequestId\", String(data.requestId)); pm.test(\"Pending and no medical information\", function () { pm.expect(data.status).to.equal(\"PENDING\"); pm.expect(data.bloodGroup).to.equal(undefined); }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15. Authorize or reject emergency request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/emergency-access/requests/{{emergencyRequestId}}/authorize",
+            "description": "Use a different scoped administrator token with MFA. Set accessDecision to APPROVED or REJECTED. Approved decisions return the grant ID.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{emergencyAdminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"decision\":\"{{accessDecision}}\",\"reason\":\"Synthetic administrator decision\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { const data = pm.response.json().data; if (data.grantId != null) pm.collectionVariables.set(\"emergencyGrantId\", String(data.grantId)); else pm.collectionVariables.unset(\"emergencyGrantId\"); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16. Read granted emergency profile",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/emergency-access/grants/{{emergencyGrantId}}/profile",
+            "description": "Use the original requesting doctor account with current MFA, while the QR and grant are active.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{doctorAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { const data = pm.response.json().data; pm.test(\"Minimum profile only\", function () { pm.expect(data.patientId).to.equal(undefined); pm.expect(data.emergencyProfileId).to.equal(undefined); pm.expect(data.version).to.equal(undefined); }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "17. List patient emergency access history",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/patients/{{patientId}}/emergency-access-history?page=0&size=20",
+            "description": "Use the patient owner or an authorized verified guardian. Requires the shared audit history adapter.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientHistoryToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { const body = pm.response.json(); pm.test(\"Patient-scoped page\", function () { pm.expect(body.data).to.be.an(\"array\"); pm.expect(body.meta.total).to.be.a(\"number\"); }); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "18. Review emergency access grant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/emergency-access/{{emergencyGrantId}}/reviews",
+            "description": "Use an independent scoped administrator with MFA, different from the requester and deciding admin. The illustrative outcome must be reconciled with the team review policy.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{emergencyReviewerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"decision\":\"{{reviewDecision}}\",\"notes\":\"Synthetic independent oversight notes\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13. Revoke emergency QR",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/emergency-qr/{{qrId}}/revoke",
+            "description": "Patient owner only; associated grants are revoked in the same transaction. The response body is empty. Execute after emergency approval, granted profile read and review. A subsequent grant read must return 403."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Verification management (after integration)",
+      "item": [
+        {
+          "name": "19. Submit verification",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/verifications",
+            "description": "Use an eligible owner of a pending professional profile. Include exactly one doctorId or labId and select a synthetic PDF, PNG or JPEG evidence file. A scanner and Member 2 adapter are required.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{professionalAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "evidence",
+                  "type": "file",
+                  "src": []
+                },
+                {
+                  "key": "doctorId",
+                  "type": "text",
+                  "value": "{{doctorId}}"
+                },
+                {
+                  "key": "labId",
+                  "type": "text",
+                  "value": "{{labId}}",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"verificationId\", String(pm.response.json().data.verificationId));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20. List verifications",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/admin/verifications?page=0&size=20&status={{verificationStatusFilter}}",
+            "description": "Use scoped administrator with current MFA. Remove status to list all visible applications.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21. Decide verification",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/verifications/{{verificationId}}/decision",
+            "description": "Use an independent scoped administrator with MFA. The professional profile is updated atomically through Member 2.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"decision\":\"{{verificationDecision}}\",\"reason\":\"Synthetic verification review\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Complaint management (after integration)",
+      "item": [
+        {
+          "name": "22. Submit complaint",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/complaints",
+            "description": "Use an authenticated reporter account and synthetic description.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"subject\":\"Synthetic issue\",\"description\":\"Synthetic complaint for API testing\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) pm.collectionVariables.set(\"complaintId\", String(pm.response.json().data.complaintId));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "23. List own complaints",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/complaints?page=0&size=20",
+            "description": "Only complaints belonging to the authenticated reporter are returned.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "24. List scoped complaints",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/admin/complaints?page=0&size=20&status={{complaintStatusFilter}}",
+            "description": "Use a scoped admin with current MFA. Remove the status filter if needed.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "25. Decide complaint",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/complaints/{{complaintId}}/decision",
+            "description": "Use a scoped admin with MFA. Allowed forward transitions are OPEN to IN_PROGRESS or RESOLVED, and IN_PROGRESS to RESOLVED.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"{{complaintDecision}}\",\"resolution\":\"Synthetic resolution or progress description\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Admin management (after integration)",
+      "item": [
+        {
+          "name": "26. List accounts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/admin/accounts?page=0&size=20&status={{accountStatusFilter}}",
+            "description": "Use a scoped admin with MFA; returns safe account metadata.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "27. Change account status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/admin/accounts/{{accountId}}",
+            "description": "Use an authorized scoped admin and a synthetic target account. Suspension revokes sessions through Member 1.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\":\"{{accountNewStatus}}\",\"reason\":\"Synthetic account status decision\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "28. List scoped audit events",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/admin/audit-events?page=0&size=20&action={{auditActionFilter}}",
+            "description": "Use a scoped administrator with MFA. Remove action to list all authorized audit metadata.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "29. Get dashboard",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/admin/dashboard",
+            "description": "Use an administrator with account aggregate, verification aggregate and complaint aggregate scopes. Missing shared counts fail safely.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminAccessToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Phase 7 - Java AI Gateway",
+      "item": [
+        {
+          "name": "Create AI processing job",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/records/{{recordId}}/ai-processings",
+            "description": "Use synthetic data with current patient and source authorization. Positive responses require shared integration. An explicit internal rate-limit rejection returns 429 and terminalizes that attempt; uncertain dispatch retains the original job ID for polling. Do not automatically retry an uncertain result.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recordVersionId\": {{recordVersionId}},\n  \"taskType\": \"EXTRACT\",\n  \"language\": \"en\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 202\", function () { pm.response.to.have.status(202); });",
+                  "if (pm.response.code === 202) { pm.collectionVariables.set(\"aiJobId\", String(pm.response.json().data.jobId)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Poll AI job",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/ai-jobs/{{aiJobId}}",
+            "description": "Use synthetic data with current patient and source authorization. Positive responses require shared integration."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List AI artifacts",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/records/{{recordId}}/ai-artifacts?page=0&size=20",
+            "description": "Use synthetic data with current patient and source authorization. Positive responses require shared integration."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create AI conversation",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/ai-conversations",
+            "description": "Use synthetic data with current patient and source authorization. Positive responses require shared integration.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": {{patientId}},\n  \"title\": \"Synthetic conversation\",\n  \"language\": \"mr\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { pm.collectionVariables.set(\"aiConversationId\", String(pm.response.json().data.conversationId)); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Send AI message",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/ai-conversations/{{aiConversationId}}/messages",
+            "description": "Use synthetic data with current patient and source authorization. Positive responses require shared integration.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Explain the synthetic report.\",\n  \"recordVersionIds\": [{{recordVersionId}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List AI messages",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/ai-conversations/{{aiConversationId}}/messages?page=0&size=20",
+            "description": "Use synthetic data with current patient and source authorization. Positive responses require shared integration."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Archive AI conversation",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/ai-conversations/{{aiConversationId}}",
+            "description": "Use synthetic data with current patient and source authorization. Positive responses require shared integration."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Current foundation check",
+      "item": [
+        {
+          "name": "Foundation security gate",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/records/{{recordId}}",
+            "description": "Expected during Phase 2 while the temporary security configuration denies all requests; positive API requests require shared integration."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Timeline foundation security gate",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/patients/{{patientId}}/timeline",
+            "description": "Expected HTTP 403 while the temporary foundation security configuration denies all routes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Emergency profile foundation security gate",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/patients/{{patientId}}/emergency-profile",
+            "description": "Expected during Phase 4 with the deny-all foundation security configuration."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Emergency access foundation security gate",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/emergency-access/grants/{{emergencyGrantId}}/profile",
+            "description": "The temporary foundation security configuration denies all live routes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Administration foundation security gate",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/admin/dashboard",
+            "description": "Expected with the temporary deny-all security configuration."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "AI gateway foundation security gate",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/ai-jobs/{{aiJobId}}",
+            "description": "Use synthetic data with current patient and source authorization. Positive responses require shared integration."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

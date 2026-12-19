@@ -1,0 +1,14 @@
+package com.aarovya.admin.enums;
+
+public enum AdminPermission {
+    VERIFICATION_LIST,
+    VERIFICATION_DECIDE,
+    COMPLAINT_LIST,
+    COMPLAINT_DECIDE,
+    ACCOUNT_LIST,
+    ACCOUNT_STATUS_CHANGE,
+    AUDIT_LIST,
+    DASHBOARD,
+    DASHBOARD_VERIFICATIONS,
+    DASHBOARD_COMPLAINTS
+}
