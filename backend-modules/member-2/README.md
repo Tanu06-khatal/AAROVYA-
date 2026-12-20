@@ -34,6 +34,11 @@ integration with the remaining AAROVYA backend modules.
 | Database Management | pgAdmin |
 | Database Migration | Flyway |
 
+The application defaults to port 8083. Set SERVER_PORT to another
+unused port when needed, and SERVER_ADDRESS to 127.0.0.1 for an
+isolated local launch. The complete stabilization HTTP regression
+was executed on 8083.
+
 ## 3. Implemented Modules
 
 - Doctor profile management
@@ -162,9 +167,11 @@ automatically modifying it.
 | V8 | Payment tables |
 | V9 | Appointment price snapshot |
 | V10 | Enhanced payment gateway support |
+| V11 | Durable notification outbox |
 
 The independent Member 2 database contains 21 application
-entities and corresponding JPA repositories.
+entities and corresponding JPA repositories, plus the JDBC-backed
+notification outbox table.
 
 Flyway also maintains its schema history table.
 
@@ -205,6 +212,11 @@ The development JWT secret must decode to at least
 Actual passwords, JWT secrets and webhook secrets
 must never be committed to GitHub.
 
+See [.env.example](.env.example) for the blank local environment
+template. Load those variables in the Eclipse launch configuration
+or process environment. The application does not automatically
+read a .env file.
+
 ## 9. Running the Project Using Eclipse
 
 1. Clone the GitHub repository.
@@ -225,7 +237,7 @@ Expected startup messages:
 
     The following 1 profile is active: "dev"
     Found 21 JPA repository interfaces.
-    Successfully validated 10 migrations.
+    Successfully validated 11 migrations.
     Tomcat started on port 8083 (http)
     Started AarovyaMember2Application
 
@@ -465,6 +477,16 @@ in production.
 The development audit gateway writes diagnostic logs
 and does not replace persistent audit storage.
 
+For independent API workflow tests, the optional `api-test`
+profile can be combined with `dev` or `test` on a disposable
+PostgreSQL database. It grants explicit permissions only to the
+named synthetic doctor and guardian for patient 1001, verifies
+specific synthetic professional registrations, and supplies an
+in-process medical record publication fixture. Production profiles
+exclude this configuration. Doctor and laboratory approval and
+role-separated laboratory staff must be explicitly provisioned
+for those synthetic records.
+
 ## 14. Payment Module
 
 The payment module currently supports simulated payments.
@@ -519,11 +541,12 @@ and concurrency testing before production use.
 The notification module supports in-application
 notification storage and retrieval.
 
-Notification event wiring exists for selected
-business workflows.
-
-Remaining consultation, prescription and laboratory
-notification integrations must be reviewed and completed.
+Appointment, payment, consultation, prescription and laboratory
+transitions publish in-application notifications. Business events
+also persist a pending notification outbox row in their transaction.
+Delivery creates the notification and removes the pending row in a
+separate transaction. Failed deliveries are retried by the scheduler.
+Shared identity and production audit integration remain necessary.
 
 Email and SMS delivery are not part of the current
 Member 2 notification implementation.
@@ -588,7 +611,7 @@ automated test execution is skipped.
 - [ ] Connect doctor and laboratory verification.
 - [ ] Connect medical record publication.
 - [ ] Coordinate Member 4 timeline integration.
-- [ ] Complete remaining notification event wiring.
+- [ ] Verify notification delivery and retry policy against shared integrations.
 - [ ] Verify frontend API contracts.
 - [ ] Review security configuration.
 - [ ] Execute automated tests.
@@ -598,25 +621,27 @@ automated test execution is skipped.
 
 ## 20. Testing Status
 
-Previously verified:
+Verified in isolated development testing:
 
 - Spring Boot application startup
 - PostgreSQL database connectivity
 - Flyway migration validation
 - JPA repository initialization
 - JAR artifact generation
+- Signed JWT authentication and authorization checks
+- Positive HTTP requests for all 49 API mappings and database verification
+- Simulated payment intent, webhook verification, idempotency and checkout
+- Medication reminder generation and delivery
+- Notification outbox rollback and failed-delivery retry
+- Competing profile, availability and appointment requests
 
-Pending verification:
+Pending integrated verification:
 
-- Final build after configuration updates
-- Complete automated test execution
-- All 49 API functional tests
-- Doctor profile creation retest
 - Cross-member authorization tests
-- Payment workflow tests
-- Medication scheduler tests
-- Notification workflow tests
-- Concurrency and transaction tests
+- Real professional approval, persistent audit and medical record publication
+- Approved sandbox payment provider and reconciliation tests
+- Distributed scheduler, notification, concurrency and performance tests
+- Populated historical-price upgrade and shared Flyway history
 - Frontend integration tests
 
 ## 21. GitHub and Security Guidelines
@@ -645,10 +670,22 @@ Status: Integration Candidate
 The core Member 2 backend implementation is available
 for team integration.
 
-Real cross-member integrations, remaining notification
-wiring and comprehensive testing are pending.
+Real cross-member integrations and integrated acceptance
+testing are pending.
 
 The project is not yet production-ready.
+
+## Integration handover
+
+- [Final readiness report](docs/AAROVYA-Member-2-Final-Readiness-Report.md)
+- [Frontend integration guide](docs/AAROVYA-Member-2-Frontend-Integration-Guide.md)
+- [OpenAPI specification](docs/AAROVYA-Member-2-OpenAPI.yaml)
+- [Backend integration guide](docs/AAROVYA-Member-2-Backend-Integration-Guide.md)
+- [Database documentation and ER diagram](docs/AAROVYA-Member-2-Database-Documentation.md)
+- [GitHub handover](docs/AAROVYA-Member-2-GitHub-Handover.md)
+- [API testing tracker](docs/AAROVYA-API-Test-Tracker.csv)
+- [Postman collection](docs/AAROVYA-Member-2.postman_collection.json)
+- [Local Postman environment template](docs/AAROVYA-Local-Dev.postman_environment.json)
 
 ## 23. Project Ownership
 

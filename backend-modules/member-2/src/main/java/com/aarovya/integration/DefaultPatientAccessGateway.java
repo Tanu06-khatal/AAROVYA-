@@ -1,16 +1,15 @@
-
 package com.aarovya.integration;
 
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import com.aarovya.exception.ServiceUnavailableException;
 import com.aarovya.security.PatientAccessPermission;
 
-
 @Component
+@Profile("(!dev & !test) | prod | production")
 public class DefaultPatientAccessGateway
         implements PatientAccessGateway {
-
 
     @Override
     public boolean isPatientOwner(
@@ -20,7 +19,6 @@ public class DefaultPatientAccessGateway
         throw new ServiceUnavailableException(
                 "Patient identity integration is unavailable");
     }
-
 
     @Override
     public boolean hasGuardianAccess(
@@ -32,7 +30,6 @@ public class DefaultPatientAccessGateway
                 "Guardian authorization integration is unavailable");
     }
 
-
     @Override
     public boolean hasDoctorAccess(
             Long doctorUserId,
@@ -42,5 +39,4 @@ public class DefaultPatientAccessGateway
         throw new ServiceUnavailableException(
                 "Doctor authorization integration is unavailable");
     }
-
 }

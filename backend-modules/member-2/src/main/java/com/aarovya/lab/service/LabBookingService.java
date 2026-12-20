@@ -52,6 +52,7 @@ import com.aarovya.exception.ResourceNotFoundException;
 import com.aarovya.integration.IdentityGateway;
 import com.aarovya.integration.VerificationGateway;
 import com.aarovya.integration.AuditGateway;
+import com.aarovya.notification.service.LabNotificationService;
 
 import com.aarovya.security.CurrentUserService;
 import com.aarovya.security.AuthorizationService;
@@ -96,6 +97,7 @@ public class LabBookingService {
     private final AuditGateway
             auditGateway;
 
+    private final LabNotificationService labNotifications;
     private final EntityManager
             entityManager;
 
@@ -113,7 +115,8 @@ public class LabBookingService {
             IdentityGateway identityGateway,
             VerificationGateway verificationGateway,
             AuditGateway auditGateway,
-            EntityManager entityManager) {
+            EntityManager entityManager,
+            LabNotificationService labNotifications) {
 
         this.labBookingRepository =
                 labBookingRepository;
@@ -138,6 +141,7 @@ public class LabBookingService {
 
         this.auditGateway =
                 auditGateway;
+        this.labNotifications = labNotifications;
 
         this.entityManager =
                 entityManager;
@@ -339,6 +343,7 @@ public class LabBookingService {
                 savedBooking.getBookingId(),
                 "LAB_BOOKING_CREATED");
 
+        labNotifications.labBookingCreated(savedBooking.getPatientId());
         return toBookingResponse(
                 savedBooking);
     }
@@ -678,6 +683,7 @@ public class LabBookingService {
                 savedBooking.getBookingId(),
                 "LAB_BOOKING_CANCELLED");
 
+        labNotifications.labBookingCancelled(savedBooking.getPatientId());
         return toBookingResponse(
                 savedBooking);
     }
@@ -871,6 +877,7 @@ public class LabBookingService {
                 booking.getBookingId(),
                 "LAB_BOOKING_COLLECTED");
 
+        labNotifications.specimenCollected(booking.getPatientId());
         return toSpecimenResponse(
                 savedSpecimen);
     }

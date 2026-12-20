@@ -1,0 +1,4204 @@
+{
+  "info": {
+    "name": "AAROVYA Member 2 \u00b7 API testing",
+    "description": "49 implemented Member 2 routes with 49 baseline negative requests and five stabilization checks. Direct HTTP regression was verified on port 8083; Postman runner itself has not been executed. Use disposable PostgreSQL and scoped development fixtures only.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Doctor profile",
+      "item": [
+        {
+          "name": "01 POST /doctors/me",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{doctorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/doctors/me",
+            "description": "Active doctor with no profile; unique synthetic registration\nIntegration: Member 1 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"specialization\": \"General Medicine\",\n  \"qualification\": \"Synthetic Test Qualification\",\n  \"registrationNumber\": \"AAROVYA-TEST-DOC-201-001\",\n  \"experienceYears\": 5,\n  \"consultationFee\": 500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);",
+                  "if (pm.response.code === 201) pm.environment.set('doctorId',pm.response.json().doctorId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "01 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/doctors/me",
+            "description": "Active doctor with no profile; unique synthetic registration\nIntegration: Member 1 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"specialization\": \"General Medicine\",\n  \"qualification\": \"Synthetic Test Qualification\",\n  \"registrationNumber\": \"AAROVYA-TEST-DOC-201-001\",\n  \"experienceYears\": 5,\n  \"consultationFee\": 500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 PATCH /doctors/me",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{doctorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/doctors/me",
+            "description": "Own pending profile from 01\nIntegration: Member 1 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consultationFee\": 550\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "02 Negative - missing JWT",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/doctors/me",
+            "description": "Own pending profile from 01\nIntegration: Member 1 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consultationFee\": 550\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Doctor directory",
+      "item": [
+        {
+          "name": "03 GET /doctors",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/doctors",
+            "description": "No database record needed for empty baseline; approved profile for populated result\nIntegration: Member 3 \u2014 `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "03 Negative - invalid input",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/doctors?size=0",
+            "description": "No database record needed for empty baseline; approved profile for populated result\nIntegration: Member 3 \u2014 `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (400)', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 GET /doctors/{doctorId}",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/doctors/{{doctorId}}",
+            "description": "Approved local profile and authoritative approval; missing ID for negative test\nIntegration: Member 3 \u2014 `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "04 Negative - invalid input",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/doctors/999999",
+            "description": "Approved local profile and authoritative approval; missing ID for negative test\nIntegration: Member 3 \u2014 `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (404)', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Doctor availability",
+      "item": [
+        {
+          "name": "05 POST /doctors/me/availability",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{doctorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/doctors/me/availability",
+            "description": "Approved own profile; future nonoverlapping interval\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `VerificationGateway.isDoctorApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startTime\": \"{{slotStart}}\",\n  \"endTime\": \"{{slotEnd}}\",\n  \"consultationMode\": \"ONLINE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);",
+                  "if (pm.response.code === 201) pm.environment.set('availabilityId',pm.response.json().availabilityId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "05 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/doctors/me/availability",
+            "description": "Approved own profile; future nonoverlapping interval\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `VerificationGateway.isDoctorApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"startTime\": \"{{slotStart}}\",\n  \"endTime\": \"{{slotEnd}}\",\n  \"consultationMode\": \"ONLINE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 GET /doctors/{doctorId}/availability",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/doctors/{{doctorId}}/availability",
+            "description": "Approved doctor; future AVAILABLE slots\nIntegration: Member 3 \u2014 `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "06 Negative - invalid input",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/doctors/999999/availability",
+            "description": "Approved doctor; future AVAILABLE slots\nIntegration: Member 3 \u2014 `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (404)', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 DELETE /availability/{availabilityId}",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{doctorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/availability/{{cancelSlotId}}",
+            "description": "Own separate future AVAILABLE slot from 05\nIntegration: Member 1 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 204', () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "07 Negative - missing JWT",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/availability/{{cancelSlotId}}",
+            "description": "Own separate future AVAILABLE slot from 05\nIntegration: Member 1 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Appointment",
+      "item": [
+        {
+          "name": "08 POST /appointments",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments",
+            "description": "Active patient, approved doctor, future AVAILABLE slot, fee snapshot; create distinct bookings for branches\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.findPatientIdByUserId`, `IdentityGateway.findUserIdByPatientId`, `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isDoctorApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"availabilityId\": {{availabilityId}},\n  \"reason\": \"Synthetic appointment\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);",
+                  "if (pm.response.code === 201) pm.environment.set('appointmentId',pm.response.json().appointmentId);",
+                  "if(pm.response.code===201) pm.environment.set('payableBookingId',pm.response.json().appointmentId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "08 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments",
+            "description": "Active patient, approved doctor, future AVAILABLE slot, fee snapshot; create distinct bookings for branches\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.findPatientIdByUserId`, `IdentityGateway.findUserIdByPatientId`, `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isDoctorApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"availabilityId\": {{availabilityId}},\n  \"reason\": \"Synthetic appointment\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 GET /appointments",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments",
+            "description": "Active patient; empty baseline or own booking from 08\nIntegration: Member 1, Member 3 \u2014 `IdentityGateway.findPatientIdByUserId`, `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasDoctorAccess`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "09 Negative - missing JWT",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments",
+            "description": "Active patient; empty baseline or own booking from 08\nIntegration: Member 1, Member 3 \u2014 `IdentityGateway.findPatientIdByUserId`, `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasDoctorAccess`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 GET /appointments/{appointmentId}",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}",
+            "description": "Own booking from 08; authorized patient\nIntegration: Member 1, Member 3 \u2014 `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10 Negative - missing JWT",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}",
+            "description": "Own booking from 08; authorized patient\nIntegration: Member 1, Member 3 \u2014 `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 POST /appointments/{appointmentId}/reschedule",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments/{{rescheduleAppointmentId}}/reschedule",
+            "description": "Own eligible booking; second available slot; no incompatible payment\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.findUserIdByPatientId`, `IdentityGateway.isUserActive`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isDoctorApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newAvailabilityId\": {{rescheduleSlotId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments/{{rescheduleAppointmentId}}/reschedule",
+            "description": "Own eligible booking; second available slot; no incompatible payment\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.findUserIdByPatientId`, `IdentityGateway.isUserActive`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isDoctorApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"newAvailabilityId\": {{rescheduleSlotId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Laboratory",
+      "item": [
+        {
+          "name": "12 POST /laboratories",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{labManagerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/laboratories",
+            "description": "Active lab account without existing lab membership; creates pending lab and manager\nIntegration: Member 1 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"labName\": \"AAROVYA Synthetic Lab\",\n  \"registrationNumber\": \"AAROVYA-TEST-LAB-301-001\",\n  \"address\": \"Synthetic test address\",\n  \"contactNumber\": \"9999990000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);",
+                  "if (pm.response.code === 201) pm.environment.set('labId',pm.response.json().labId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/laboratories",
+            "description": "Active lab account without existing lab membership; creates pending lab and manager\nIntegration: Member 1 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"labName\": \"AAROVYA Synthetic Lab\",\n  \"registrationNumber\": \"AAROVYA-TEST-LAB-301-001\",\n  \"address\": \"Synthetic test address\",\n  \"contactNumber\": \"9999990000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Laboratory directory",
+      "item": [
+        {
+          "name": "13 GET /laboratories",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/laboratories",
+            "description": "Empty baseline; approved lab for populated result\nIntegration: Member 3 \u2014 `VerificationGateway.isLaboratoryApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13 Negative - invalid input",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/laboratories?size=0",
+            "description": "Empty baseline; approved lab for populated result\nIntegration: Member 3 \u2014 `VerificationGateway.isLaboratoryApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (400)', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lab catalog",
+      "item": [
+        {
+          "name": "14 POST /laboratories/me/tests",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{labManagerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/laboratories/me/tests",
+            "description": "Approved lab and active manager from 12\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `VerificationGateway.isLaboratoryApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"testName\": \"Synthetic lab test\",\n  \"description\": \"Test only\",\n  \"price\": 125\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);",
+                  "if (pm.response.code === 201) pm.environment.set('testId',pm.response.json().testId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/laboratories/me/tests",
+            "description": "Approved lab and active manager from 12\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `VerificationGateway.isLaboratoryApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"testName\": \"Synthetic lab test\",\n  \"description\": \"Test only\",\n  \"price\": 125\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15 GET /laboratories/{labId}/tests",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/laboratories/{{labId}}/tests",
+            "description": "Approved lab and active tests from 14\nIntegration: Member 3 \u2014 `VerificationGateway.isLaboratoryApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15 Negative - invalid input",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/laboratories/999999/tests",
+            "description": "Approved lab and active tests from 14\nIntegration: Member 3 \u2014 `VerificationGateway.isLaboratoryApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (404)', () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16 PATCH /lab-tests/{testId}",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{labManagerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lab-tests/{{testId}}",
+            "description": "Own approved lab, manager, test from 14\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `VerificationGateway.isLaboratoryApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 150\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16 Negative - missing JWT",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lab-tests/{{testId}}",
+            "description": "Own approved lab, manager, test from 14\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `VerificationGateway.isLaboratoryApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 150\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lab booking",
+      "item": [
+        {
+          "name": "17 POST /lab-bookings",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lab-bookings",
+            "description": "Approved lab, active test, authorized patient and booking date; use separate bookings for cancellation and specimen workflows\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.findPatientIdByUserId`, `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isLaboratoryApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"testId\": {{testId}},\n  \"bookingTime\": \"{{labBookingTime}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);",
+                  "if (pm.response.code === 201) pm.environment.set('bookingId',pm.response.json().bookingId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "17 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lab-bookings",
+            "description": "Approved lab, active test, authorized patient and booking date; use separate bookings for cancellation and specimen workflows\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.findPatientIdByUserId`, `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isLaboratoryApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"testId\": {{testId}},\n  \"bookingTime\": \"{{labBookingTime}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "18 GET /lab-bookings",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lab-bookings",
+            "description": "Own patient scope; empty baseline or booking from 17\nIntegration: Member 1, Member 3 \u2014 `IdentityGateway.findPatientIdByUserId`, `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isLaboratoryApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "18 Negative - missing JWT",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lab-bookings",
+            "description": "Own patient scope; empty baseline or booking from 17\nIntegration: Member 1, Member 3 \u2014 `IdentityGateway.findPatientIdByUserId`, `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isLaboratoryApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19 GET /lab-bookings/{bookingId}",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lab-bookings/{{bookingId}}",
+            "description": "Authorized existing booking from 17\nIntegration: Member 1, Member 3 \u2014 `IdentityGateway.isUserActive`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isLaboratoryApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19 Negative - missing JWT",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lab-bookings/{{bookingId}}",
+            "description": "Authorized existing booking from 17\nIntegration: Member 1, Member 3 \u2014 `IdentityGateway.isUserActive`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isLaboratoryApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Payment",
+      "item": [
+        {
+          "name": "20 POST /payments/intents",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{intentKey}}"
+              }
+            ],
+            "url": "{{baseUrl}}/payments/intents",
+            "description": "Eligible owned positive-fee appointment or lab booking; mock provider and unique idempotency key\nIntegration: Member 1, mock provider \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `PaymentGateway.createOrder`, `PaymentGateway.getProviderName`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingType\": \"{{bookingType}}\",\n  \"bookingId\": {{payableBookingId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);",
+                  "if (pm.response.code === 201) pm.environment.set('paymentId',pm.response.json().paymentId);",
+                  "if(pm.response.code===201){const p=pm.response.json();pm.environment.set('providerOrderId',p.providerOrderId);pm.environment.set('amountInMinorUnits',p.amountInMinorUnits);if(pm.environment.get('bookingType')==='LAB_BOOKING')pm.environment.set('checkoutPaymentId',p.paymentId);}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{intentKey}}"
+              }
+            ],
+            "url": "{{baseUrl}}/payments/intents",
+            "description": "Eligible owned positive-fee appointment or lab booking; mock provider and unique idempotency key\nIntegration: Member 1, mock provider \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `PaymentGateway.createOrder`, `PaymentGateway.getProviderName`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookingType\": \"{{bookingType}}\",\n  \"bookingId\": {{payableBookingId}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21 GET /payments/{paymentId}",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/payments/{{paymentId}}",
+            "description": "Own payment from 20 and booking scope\nIntegration: Member 1, mock provider \u2014 `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "21 Negative - missing JWT",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/payments/{{paymentId}}",
+            "description": "Own payment from 20 and booking scope\nIntegration: Member 1, mock provider \u2014 `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "22 POST /payments/webhooks/{provider}",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Payment-Signature",
+                "value": "{{webhookSignature}}"
+              }
+            ],
+            "url": "{{baseUrl}}/payments/webhooks/mock",
+            "description": "MOCK provider, payment/order from 20, correctly signed raw body and unique event ID; use separate intent for checkout\nIntegration: mock provider \u2014 `PaymentGateway.getProviderName`, `PaymentGateway.verifyWebhook`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"{{webhookEventId}}\",\n  \"providerOrderId\": \"{{providerOrderId}}\",\n  \"providerPaymentId\": \"mock_pay_{{webhookEventId}}\",\n  \"currency\": \"INR\",\n  \"status\": \"SUCCESS\",\n  \"amountInMinorUnits\": {{amountInMinorUnits}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const key = await crypto.subtle.importKey('raw',new TextEncoder().encode(pm.environment.get('mockWebhookSecret')),{name:'HMAC',hash:'SHA-256'},false,['sign']);",
+                  "const raw = pm.variables.replaceIn(pm.request.body.raw);",
+                  "const bytes = new Uint8Array(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(raw)));",
+                  "pm.variables.set('webhookSignature',Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join(''));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "22 Negative - invalid signature",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Payment-Signature",
+                "value": "0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            ],
+            "url": "{{baseUrl}}/payments/webhooks/mock",
+            "description": "MOCK provider, payment/order from 20, correctly signed raw body and unique event ID; use separate intent for checkout\nIntegration: mock provider \u2014 `PaymentGateway.getProviderName`, `PaymentGateway.verifyWebhook`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"{{webhookEventId}}\",\n  \"providerOrderId\": \"{{providerOrderId}}\",\n  \"providerPaymentId\": \"mock_pay_{{webhookEventId}}\",\n  \"currency\": \"INR\",\n  \"status\": \"SUCCESS\",\n  \"amountInMinorUnits\": {{amountInMinorUnits}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid signature (403)', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "23 POST /payments/{paymentId}/mock-checkout",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/payments/{{checkoutPaymentId}}/mock-checkout",
+            "description": "Separate eligible pending mock payment from 20; payer scope\nIntegration: Member 1, mock provider \u2014 `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `PaymentGateway.getProviderName`, `PaymentGateway.verifyWebhook`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"successful\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "23 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/payments/{{checkoutPaymentId}}/mock-checkout",
+            "description": "Separate eligible pending mock payment from 20; payer scope\nIntegration: Member 1, mock provider \u2014 `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `PaymentGateway.getProviderName`, `PaymentGateway.verifyWebhook`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"successful\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Appointment",
+      "item": [
+        {
+          "name": "24 POST /appointments/{appointmentId}/confirm",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{doctorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}/confirm",
+            "description": "Assigned approved doctor with patient grant; REQUESTED appointment; payment success if fee applies\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.findUserIdByPatientId`, `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "24 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}/confirm",
+            "description": "Assigned approved doctor with patient grant; REQUESTED appointment; payment success if fee applies\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.findUserIdByPatientId`, `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "25 POST /appointments/{appointmentId}/cancel",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments/{{cancelAppointmentId}}/cancel",
+            "description": "Separate cancellable appointment, authorized actor; no incompatible payment or consultation\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.findUserIdByPatientId`, `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isDoctorApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Synthetic cancellation\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "25 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments/{{cancelAppointmentId}}/cancel",
+            "description": "Separate cancellable appointment, authorized actor; no incompatible payment or consultation\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.findUserIdByPatientId`, `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isDoctorApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Synthetic cancellation\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Consultation",
+      "item": [
+        {
+          "name": "26 POST /appointments/{appointmentId}/consultations",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{doctorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}/consultations",
+            "description": "Confirmed booking from 24; assigned approved doctor, consent\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);",
+                  "if (pm.response.code === 201) pm.environment.set('consultationId',pm.response.json().consultationId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "26 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/appointments/{{appointmentId}}/consultations",
+            "description": "Confirmed booking from 24; assigned approved doctor, consent\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "27 GET /consultations/{consultationId}",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/consultations/{{consultationId}}",
+            "description": "Existing consultation from 26 and authorized participant\nIntegration: Member 1, Member 3 \u2014 `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "27 Negative - missing JWT",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/consultations/{{consultationId}}",
+            "description": "Existing consultation from 26 and authorized participant\nIntegration: Member 1, Member 3 \u2014 `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "28 POST /consultations/{consultationId}/messages",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/consultations/{{consultationId}}/messages",
+            "description": "Open consultation and authorized participant\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isDoctorApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Synthetic message\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);",
+                  "if (pm.response.code === 201) pm.environment.set('messageId',pm.response.json().messageId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "28 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/consultations/{{consultationId}}/messages",
+            "description": "Open consultation and authorized participant\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isDoctorApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Synthetic message\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "29 GET /consultations/{consultationId}/messages",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/consultations/{{consultationId}}/messages",
+            "description": "Existing consultation and authorized participant; message from 28\nIntegration: Member 1, Member 3 \u2014 `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "29 Negative - missing JWT",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/consultations/{{consultationId}}/messages",
+            "description": "Existing consultation and authorized participant; message from 28\nIntegration: Member 1, Member 3 \u2014 `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Clinical note",
+      "item": [
+        {
+          "name": "30 POST /consultations/{consultationId}/notes",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{doctorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/consultations/{{consultationId}}/notes",
+            "description": "Eligible consultation; assigned approved doctor, consent\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `VerificationGateway.isDoctorApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Synthetic clinical note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);",
+                  "if (pm.response.code === 201) pm.environment.set('noteId',pm.response.json().noteId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "30 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/consultations/{{consultationId}}/notes",
+            "description": "Eligible consultation; assigned approved doctor, consent\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `VerificationGateway.isDoctorApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Synthetic clinical note\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "31 POST /consultation-notes/{noteId}/finalize",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{doctorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/consultation-notes/{{noteId}}/finalize",
+            "description": "Own draft note from 30 with eligible consultation\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "31 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/consultation-notes/{{noteId}}/finalize",
+            "description": "Own draft note from 30 with eligible consultation\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Prescription",
+      "item": [
+        {
+          "name": "32 POST /consultations/{consultationId}/prescriptions",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{doctorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/consultations/{{consultationId}}/prescriptions",
+            "description": "Eligible consultation; assigned approved doctor with consent; prescription items\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `VerificationGateway.isDoctorApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"medicineName\": \"Synthetic medicine\",\n      \"dosage\": \"1 test unit\",\n      \"frequency\": \"DAILY\",\n      \"duration\": \"7 days\",\n      \"instructions\": \"test only\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);",
+                  "if (pm.response.code === 201) pm.environment.set('prescriptionId',pm.response.json().prescriptionId);",
+                  "if(pm.response.code===201) pm.environment.set('prescriptionItemId',pm.response.json().items[0].itemId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "32 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/consultations/{{consultationId}}/prescriptions",
+            "description": "Eligible consultation; assigned approved doctor with consent; prescription items\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `VerificationGateway.isDoctorApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"items\": [\n    {\n      \"medicineName\": \"Synthetic medicine\",\n      \"dosage\": \"1 test unit\",\n      \"frequency\": \"DAILY\",\n      \"duration\": \"7 days\",\n      \"instructions\": \"test only\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "33 GET /consultations/{consultationId}/prescriptions",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/consultations/{{consultationId}}/prescriptions",
+            "description": "Authorized consultation; issued prescription for populated positive result\nIntegration: Member 1, Member 3 \u2014 `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "33 Negative - missing JWT",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/consultations/{{consultationId}}/prescriptions",
+            "description": "Authorized consultation; issued prescription for populated positive result\nIntegration: Member 1, Member 3 \u2014 `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Consultation",
+      "item": [
+        {
+          "name": "34 POST /consultations/{consultationId}/close",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{doctorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/consultations/{{consultationId}}/close",
+            "description": "Open consultation; assigned approved doctor with consent\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "34 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/consultations/{{consultationId}}/close",
+            "description": "Open consultation; assigned approved doctor with consent\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `PatientAccessGateway.hasDoctorAccess`, `VerificationGateway.isDoctorApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lab booking",
+      "item": [
+        {
+          "name": "35 POST /lab-bookings/{bookingId}/cancel",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lab-bookings/{{cancelBookingId}}/cancel",
+            "description": "Separate cancellable booking, authorized scope; no incompatible payment or specimen\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isLaboratoryApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Synthetic cancellation\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "35 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lab-bookings/{{cancelBookingId}}/cancel",
+            "description": "Separate cancellable booking, authorized scope; no incompatible payment or specimen\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isLaboratoryApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Synthetic cancellation\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Specimen",
+      "item": [
+        {
+          "name": "36 POST /lab-bookings/{bookingId}/specimens",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{labTechnicianToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lab-bookings/{{bookingId}}/specimens",
+            "description": "Eligible paid/free booking, approved lab, manager or technician\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `VerificationGateway.isLaboratoryApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"specimenCode\": \"AAROVYA-SPEC-001\",\n  \"specimenType\": \"SYNTHETIC\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);",
+                  "if (pm.response.code === 201) pm.environment.set('specimenId',pm.response.json().specimenId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "36 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lab-bookings/{{bookingId}}/specimens",
+            "description": "Eligible paid/free booking, approved lab, manager or technician\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `VerificationGateway.isLaboratoryApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"specimenCode\": \"AAROVYA-SPEC-001\",\n  \"specimenType\": \"SYNTHETIC\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Lab result",
+      "item": [
+        {
+          "name": "37 POST /lab-bookings/{bookingId}/results",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{labTechnicianToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lab-bookings/{{bookingId}}/results",
+            "description": "Eligible collected specimen/booking; approved lab, technician or manager\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `VerificationGateway.isLaboratoryApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resultData\": {\n    \"syntheticValue\": 10,\n    \"units\": \"test\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);",
+                  "if (pm.response.code === 201) pm.environment.set('resultId',pm.response.json().resultId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "37 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lab-bookings/{{bookingId}}/results",
+            "description": "Eligible collected specimen/booking; approved lab, technician or manager\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `VerificationGateway.isLaboratoryApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"resultData\": {\n    \"syntheticValue\": 10,\n    \"units\": \"test\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "38 POST /lab-results/{resultId}/validate",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{labValidatorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lab-results/{{resultId}}/validate",
+            "description": "Draft result from 37; approved lab, distinct validator membership\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `VerificationGateway.isLaboratoryApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "38 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lab-results/{{resultId}}/validate",
+            "description": "Draft result from 37; approved lab, distinct validator membership\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `VerificationGateway.isLaboratoryApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "39 POST /lab-results/{resultId}/publish",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{labValidatorToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lab-results/{{resultId}}/publish",
+            "description": "Validated result from 38; approved lab, publication adapter\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `MedicalRecordGateway.publishLabResult`, `VerificationGateway.isLaboratoryApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idempotencyKey\": \"{{publicationKey}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "39 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lab-results/{{resultId}}/publish",
+            "description": "Validated result from 38; approved lab, publication adapter\nIntegration: Member 1, Member 3 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `MedicalRecordGateway.publishLabResult`, `VerificationGateway.isLaboratoryApproved`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idempotencyKey\": \"{{publicationKey}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "40 GET /lab-results/{resultId}",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lab-results/{{resultId}}",
+            "description": "Existing result; published for patient-facing positive test; authorized scope\nIntegration: Member 1, Member 3 \u2014 `IdentityGateway.isUserActive`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isLaboratoryApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "40 Negative - missing JWT",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/lab-results/{{resultId}}",
+            "description": "Existing result; published for patient-facing positive test; authorized scope\nIntegration: Member 1, Member 3 \u2014 `IdentityGateway.isUserActive`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`, `VerificationGateway.isLaboratoryApproved`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Medication",
+      "item": [
+        {
+          "name": "41 POST /patients/{patientId}/medications",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/patients/{{patientId}}/medications",
+            "description": "Active patient 101/1001; manual source; prescription-linked branch needs 32\nIntegration: Member 1 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source\": \"PRESCRIPTION\",\n  \"prescriptionItemId\": {{prescriptionItemId}},\n  \"startDate\": \"{{today}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);",
+                  "if (pm.response.code === 201) pm.environment.set('medicationId',pm.response.json().medicationId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "41 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/patients/{{patientId}}/medications",
+            "description": "Active patient 101/1001; manual source; prescription-linked branch needs 32\nIntegration: Member 1 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"source\": \"PRESCRIPTION\",\n  \"prescriptionItemId\": {{prescriptionItemId}},\n  \"startDate\": \"{{today}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "42 GET /patients/{patientId}/medications",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/patients/{{patientId}}/medications",
+            "description": "Own patient scope; medication from 41 for populated result\nIntegration: Member 1 \u2014 `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "42 Negative - missing JWT",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/patients/{{patientId}}/medications",
+            "description": "Own patient scope; medication from 41 for populated result\nIntegration: Member 1 \u2014 `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "43 PATCH /medications/{medicationId}",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/medications/{{medicationId}}",
+            "description": "Own eligible medication from 41\nIntegration: Member 1 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"endDate\": \"{{weekLater}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "43 Negative - missing JWT",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/medications/{{medicationId}}",
+            "description": "Own eligible medication from 41\nIntegration: Member 1 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"endDate\": \"{{weekLater}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Medication schedule",
+      "item": [
+        {
+          "name": "44 POST /medications/{medicationId}/schedules",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/medications/{{medicationId}}/schedules",
+            "description": "Own active medication, valid recurrence, date and timezone\nIntegration: Member 1 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doseTime\": \"00:01:00\",\n  \"timezone\": \"UTC\",\n  \"frequency\": \"DAILY\",\n  \"effectiveFrom\": \"{{today}}\",\n  \"effectiveUntil\": \"{{weekLater}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 201', () => pm.response.to.have.status(201));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);",
+                  "if (pm.response.code === 201) pm.environment.set('scheduleId',pm.response.json().scheduleId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "44 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/medications/{{medicationId}}/schedules",
+            "description": "Own active medication, valid recurrence, date and timezone\nIntegration: Member 1 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doseTime\": \"00:01:00\",\n  \"timezone\": \"UTC\",\n  \"frequency\": \"DAILY\",\n  \"effectiveFrom\": \"{{today}}\",\n  \"effectiveUntil\": \"{{weekLater}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "45 PATCH /medication-schedules/{scheduleId}",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/medication-schedules/{{scheduleId}}",
+            "description": "Own eligible schedule from 44\nIntegration: Member 1 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doseTime\": \"01:01:00\",\n  \"effectiveFrom\": \"{{tomorrow}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);",
+                  "if (pm.response.code === 200) pm.environment.set('revisedScheduleId',pm.response.json().scheduleId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "45 Negative - missing JWT",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/medication-schedules/{{scheduleId}}",
+            "description": "Own eligible schedule from 44\nIntegration: Member 1 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"doseTime\": \"01:01:00\",\n  \"effectiveFrom\": \"{{tomorrow}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dose event",
+      "item": [
+        {
+          "name": "46 GET /patients/{patientId}/dose-events",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/patients/{{patientId}}/dose-events?fromDate={{today}}&toDate={{tomorrow}}",
+            "description": "Own patient scope, schedule from 44/45 and valid bounded date range\nIntegration: Member 1 \u2014 `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "46 Negative - missing JWT",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/patients/{{patientId}}/dose-events?fromDate={{today}}&toDate={{tomorrow}}",
+            "description": "Own patient scope, schedule from 44/45 and valid bounded date range\nIntegration: Member 1 \u2014 `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Dose report",
+      "item": [
+        {
+          "name": "47 POST /medication-schedules/{scheduleId}/dose-reports",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/medication-schedules/{{scheduleId}}/dose-reports",
+            "description": "Own eligible schedule and valid occurrence from 46\nIntegration: Member 1 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scheduledAt\": \"{{today}}T00:01:00Z\",\n  \"doseStatus\": \"TAKEN\",\n  \"notes\": \"Synthetic dose\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);",
+                  "if (pm.response.code === 200) pm.environment.set('doseReportId',pm.response.json().doseReportId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "47 Negative - missing JWT",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/medication-schedules/{{scheduleId}}/dose-reports",
+            "description": "Own eligible schedule and valid occurrence from 46\nIntegration: Member 1 \u2014 `AuditGateway.record`, `IdentityGateway.isUserActive`, `IdentityGateway.patientExists`, `PatientAccessGateway.hasGuardianAccess`, `PatientAccessGateway.isPatientOwner`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"scheduledAt\": \"{{today}}T00:01:00Z\",\n  \"doseStatus\": \"TAKEN\",\n  \"notes\": \"Synthetic dose\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Notification",
+      "item": [
+        {
+          "name": "48 GET /notifications",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/notifications",
+            "description": "Active recipient; empty baseline or synthetic stored notification; appointment/payment events or authorized fixture\nIntegration: Member 1 \u2014 `IdentityGateway.isUserActive`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);",
+                  "if(pm.response.code===200 && pm.response.json().content.length) pm.environment.set('notificationId',pm.response.json().content[0].notificationId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "48 Negative - missing JWT",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/notifications",
+            "description": "Active recipient; empty baseline or synthetic stored notification; appointment/payment events or authorized fixture\nIntegration: Member 1 \u2014 `IdentityGateway.isUserActive`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "49 PATCH /notifications/{notificationId}",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{patientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/notifications/{{notificationId}}",
+            "description": "Existing notification owned by active recipient; synthetic fixture or event from earlier workflow\nIntegration: Member 1 \u2014 `IdentityGateway.isUserActive`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isRead\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('JSON response', () => pm.response.to.be.json);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "49 Negative - missing JWT",
+          "request": {
+            "method": "PATCH",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/notifications/{{notificationId}}",
+            "description": "Existing notification owned by active recipient; synthetic fixture or event from earlier workflow\nIntegration: Member 1 \u2014 `IdentityGateway.isUserActive`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isRead\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Reject invalid request (401)', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Stabilization security checks",
+      "item": [
+        {
+          "name": "22 Oversized webhook",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Payment-Signature",
+                "value": "0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            ],
+            "url": "{{baseUrl}}/payments/webhooks/mock",
+            "description": "MOCK provider, payment/order from 20, correctly signed raw body and unique event ID; use separate intent for checkout\nIntegration: mock provider \u2014 `PaymentGateway.getProviderName`, `PaymentGateway.verifyWebhook`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{{oversizedWebhookBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.variables.set('oversizedWebhookBody', JSON.stringify({padding:'x'.repeat(16385)}));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "22 Signed duplicate JSON fields",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Payment-Signature",
+                "value": "{{webhookSignature}}"
+              }
+            ],
+            "url": "{{baseUrl}}/payments/webhooks/mock",
+            "description": "MOCK provider, payment/order from 20, correctly signed raw body and unique event ID; use separate intent for checkout\nIntegration: mock provider \u2014 `PaymentGateway.getProviderName`, `PaymentGateway.verifyWebhook`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"{{webhookEventId}}\",\n  \"providerOrderId\": \"{{providerOrderId}}\",\n  \"providerPaymentId\": \"mock_pay_{{webhookEventId}}\",\n  \"currency\": \"INR\",\n  \"status\":\"FAILED\",\"status\":\"SUCCESS\",\n  \"amountInMinorUnits\": {{amountInMinorUnits}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const key = await crypto.subtle.importKey('raw',new TextEncoder().encode(pm.environment.get('mockWebhookSecret')),{name:'HMAC',hash:'SHA-256'},false,['sign']);",
+                  "const raw = pm.variables.replaceIn(pm.request.body.raw);",
+                  "const bytes = new Uint8Array(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(raw)));",
+                  "pm.variables.set('webhookSignature',Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join(''));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "22 Signed trailing JSON",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Payment-Signature",
+                "value": "{{webhookSignature}}"
+              }
+            ],
+            "url": "{{baseUrl}}/payments/webhooks/mock",
+            "description": "MOCK provider, payment/order from 20, correctly signed raw body and unique event ID; use separate intent for checkout\nIntegration: mock provider \u2014 `PaymentGateway.getProviderName`, `PaymentGateway.verifyWebhook`.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"eventId\": \"{{webhookEventId}}\",\n  \"providerOrderId\": \"{{providerOrderId}}\",\n  \"providerPaymentId\": \"mock_pay_{{webhookEventId}}\",\n  \"currency\": \"INR\",\n  \"status\": \"SUCCESS\",\n  \"amountInMinorUnits\": {{amountInMinorUnits}}\n}{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const key = await crypto.subtle.importKey('raw',new TextEncoder().encode(pm.environment.get('mockWebhookSecret')),{name:'HMAC',hash:'SHA-256'},false,['sign']);",
+                  "const raw = pm.variables.replaceIn(pm.request.body.raw);",
+                  "const bytes = new Uint8Array(await crypto.subtle.sign('HMAC',key,new TextEncoder().encode(raw)));",
+                  "pm.variables.set('webhookSignature',Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join(''));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CORS http://localhost:5173 \u2014 200",
+          "request": {
+            "method": "OPTIONS",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Origin",
+                "value": "http://localhost:5173"
+              },
+              {
+                "key": "Access-Control-Request-Method",
+                "value": "POST"
+              },
+              {
+                "key": "Access-Control-Request-Headers",
+                "value": "authorization,content-type"
+              }
+            ],
+            "url": "{{baseUrl}}/doctors/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Configured origin returned', () => pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.eql('http://localhost:5173'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "CORS https://untrusted.invalid \u2014 403",
+          "request": {
+            "method": "OPTIONS",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Origin",
+                "value": "https://untrusted.invalid"
+              },
+              {
+                "key": "Access-Control-Request-Method",
+                "value": "POST"
+              },
+              {
+                "key": "Access-Control-Request-Headers",
+                "value": "authorization,content-type"
+              }
+            ],
+            "url": "{{baseUrl}}/doctors/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('HTTP 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const now = new Date();",
+          "const date = d => d.toISOString().slice(0,10);",
+          "pm.environment.set('today',date(now));",
+          "pm.environment.set('tomorrow',date(new Date(now.getTime()+86400000)));",
+          "pm.environment.set('weekLater',date(new Date(now.getTime()+7*86400000)));",
+          "if (!pm.environment.get('slotStart')) {",
+          "  pm.environment.set('slotStart',new Date(now.getTime()+600000).toISOString());",
+          "  pm.environment.set('slotEnd',new Date(now.getTime()+2400000).toISOString());",
+          "}",
+          "if (!pm.environment.get('labBookingTime')) pm.environment.set('labBookingTime',new Date(now.getTime()+600000).toISOString());",
+          "if (!pm.environment.get('intentKey')) pm.environment.set('intentKey',pm.variables.replaceIn('{{$guid}}'));",
+          "if (!pm.environment.get('publicationKey')) pm.environment.set('publicationKey',pm.variables.replaceIn('{{$guid}}'));",
+          "if (!pm.environment.get('webhookEventId')) pm.environment.set('webhookEventId',pm.variables.replaceIn('{{$guid}}'));"
+        ]
+      }
+    }
+  ]
+}

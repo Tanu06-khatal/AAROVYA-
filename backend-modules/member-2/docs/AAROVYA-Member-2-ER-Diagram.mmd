@@ -1,0 +1,256 @@
+erDiagram
+    appointments {
+        bigint appointment_id PK
+        bigint patient_id
+        bigint availability_id FK
+        text reason
+        varchar status
+        integer version
+        timestamptz created_at
+        timestamptz updated_at
+        numeric price_at_booking
+    }
+    clinicalNotes {
+        bigint note_id PK
+        bigint consultation_id FK
+        bigint doctor_id FK
+        bigint previous_note_id FK
+        text notes
+        varchar status
+        timestamptz finalized_at
+        timestamptz created_at
+    }
+    consultationMessages {
+        bigint message_id PK
+        bigint consultation_id FK
+        bigint sender_id
+        text message
+        timestamptz sent_at
+    }
+    consultations {
+        bigint consultation_id PK
+        bigint appointment_id FK, UK
+        varchar status
+        timestamptz started_at
+        timestamptz completed_at
+        timestamptz created_at
+    }
+    doctorAvailability {
+        bigint availability_id PK
+        bigint doctor_id FK
+        timestamptz start_time
+        timestamptz end_time
+        varchar consultation_mode
+        varchar status
+    }
+    doctorProfiles {
+        bigint doctor_id PK
+        bigint user_id UK
+        varchar specialization
+        varchar qualification
+        varchar registration_number UK
+        integer experience_years
+        numeric consultation_fee
+        varchar verification_status
+        timestamptz created_at
+    }
+    doseReports {
+        bigint dose_report_id PK
+        bigint schedule_id FK
+        timestamptz scheduled_at
+        bigint reported_by
+        varchar dose_status
+        timestamptz reported_at
+        text notes
+    }
+    flyway_schema_history {
+        integer installed_rank PK
+        varchar version
+        varchar description
+        varchar type
+        varchar script
+        integer checksum
+        varchar installed_by
+        timestamp_without_time_zone installed_on
+        integer execution_time
+        boolean success
+    }
+    labBookings {
+        bigint booking_id PK
+        bigint patient_id
+        bigint test_id FK
+        timestamptz booking_time
+        varchar status
+        numeric price_at_booking
+        timestamptz created_at
+    }
+    labResults {
+        bigint result_id PK
+        bigint booking_id FK
+        bigint record_version_id
+        bigint previous_result_id FK
+        jsonb result_data
+        varchar status
+        bigint created_by
+        bigint validated_by
+        timestamptz validated_at
+        timestamptz published_at
+        timestamptz created_at
+    }
+    labStaff {
+        bigint staff_id PK
+        bigint lab_id FK
+        bigint user_id
+        varchar staff_role
+        varchar status
+    }
+    labTests {
+        bigint test_id PK
+        bigint lab_id FK
+        varchar test_name
+        text description
+        numeric price
+        varchar status
+    }
+    laboratories {
+        bigint lab_id PK
+        bigint owner_id
+        varchar lab_name
+        varchar registration_number UK
+        text address
+        varchar contact_number
+        varchar verification_status
+        timestamptz created_at
+    }
+    medicationReminders {
+        bigint reminder_id PK
+        bigint schedule_id FK
+        timestamptz reminder_time
+        varchar status
+        timestamptz sent_at
+    }
+    medicationSchedules {
+        bigint schedule_id PK
+        bigint medication_id FK
+        bigint previous_schedule_id FK
+        time dose_time
+        varchar timezone
+        varchar frequency
+        date effective_from
+        date effective_until
+        varchar status
+    }
+    medications {
+        bigint medication_id PK
+        bigint patient_id
+        bigint prescription_item_id FK
+        varchar medicine_name
+        varchar dosage
+        varchar source
+        date start_date
+        date end_date
+        varchar status
+        timestamptz created_at
+    }
+    notification_outbox {
+        uuid event_id PK
+        bigint recipient_id
+        varchar title
+        varchar message
+        varchar notification_type
+        timestamptz created_at
+        timestamptz retry_after
+        integer attempt_count
+    }
+    notifications {
+        bigint notification_id PK
+        bigint user_id
+        varchar title
+        text message
+        varchar notification_type
+        boolean is_read
+        timestamptz created_at
+        timestamptz read_at
+    }
+    payment_events {
+        bigint payment_event_id PK
+        bigint payment_id FK
+        varchar provider
+        varchar provider_event_id
+        varchar event_type
+        varchar provider_order_id
+        varchar provider_payment_id
+        numeric amount
+        character currency
+        varchar processing_status
+        timestamptz received_at
+        timestamptz processed_at
+        varchar failure_reason
+    }
+    payments {
+        bigint payment_id PK
+        bigint payer_id
+        bigint appointment_id FK
+        bigint booking_id FK
+        numeric amount
+        character currency
+        varchar provider_reference UK
+        varchar idempotency_key UK
+        varchar status
+        timestamptz created_at
+        timestamptz updated_at
+        varchar provider
+        varchar provider_order_id
+    }
+    prescriptionItems {
+        bigint item_id PK
+        bigint prescription_id FK
+        varchar medicine_name
+        varchar dosage
+        varchar frequency
+        varchar duration
+        text instructions
+    }
+    prescriptions {
+        bigint prescription_id PK
+        bigint consultation_id FK
+        bigint doctor_id FK
+        bigint previous_prescription_id FK
+        text instructions
+        varchar status
+        timestamptz issued_at
+    }
+    specimens {
+        bigint specimen_id PK
+        bigint booking_id FK
+        varchar specimen_code UK
+        varchar specimen_type
+        bigint collected_by
+        timestamptz collected_at
+        varchar status
+    }
+    doctorAvailability ||--o{ appointments : "fk_appointment_availability"
+    doctorProfiles ||--o{ doctorAvailability : "fk_availability_doctor"
+    labTests ||--o{ labBookings : "fk_booking_lab_test"
+    consultations ||--o{ clinicalNotes : "fk_clinical_note_consultation"
+    doctorProfiles ||--o{ clinicalNotes : "fk_clinical_note_doctor"
+    clinicalNotes |o--o{ clinicalNotes : "fk_clinical_note_previous"
+    appointments ||--o| consultations : "fk_consultation_appointment"
+    medicationSchedules ||--o{ doseReports : "fk_dose_report_schedule"
+    prescriptions ||--o{ prescriptionItems : "fk_item_prescription"
+    prescriptionItems |o--o{ medications : "fk_medication_prescription_item"
+    consultations ||--o{ consultationMessages : "fk_message_consultation"
+    appointments |o--o{ payments : "fk_payment_appointment"
+    payments ||--o{ payment_events : "fk_payment_event_payment"
+    labBookings |o--o{ payments : "fk_payment_lab_booking"
+    consultations ||--o{ prescriptions : "fk_prescription_consultation"
+    doctorProfiles ||--o{ prescriptions : "fk_prescription_doctor"
+    prescriptions |o--o{ prescriptions : "fk_prescription_previous"
+    medicationSchedules ||--o{ medicationReminders : "fk_reminder_schedule"
+    labBookings ||--o{ labResults : "fk_result_booking"
+    labResults |o--o{ labResults : "fk_result_previous"
+    medications ||--o{ medicationSchedules : "fk_schedule_medication"
+    medicationSchedules |o--o{ medicationSchedules : "fk_schedule_previous"
+    labBookings ||--o{ specimens : "fk_specimen_booking"
+    laboratories ||--o{ labStaff : "fk_staff_laboratory"
+    laboratories ||--o{ labTests : "fk_test_laboratory"
