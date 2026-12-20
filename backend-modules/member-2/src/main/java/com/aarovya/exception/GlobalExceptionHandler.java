@@ -1,4 +1,3 @@
-
 package com.aarovya.exception;
 
 import java.sql.SQLException;
@@ -9,9 +8,6 @@ import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import org.springframework.core.env.Environment;
-import org.springframework.core.env.Profiles;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.PessimisticLockingFailureException;
@@ -49,12 +45,6 @@ public class GlobalExceptionHandler {
 
     private static final Logger logger =
             LoggerFactory.getLogger(GlobalExceptionHandler.class);
-
-    private final Environment environment;
-
-    public GlobalExceptionHandler(Environment environment) {
-        this.environment = environment;
-    }
 
     // ==========================================
     // 1. Resource not found - 404
@@ -142,17 +132,9 @@ public class GlobalExceptionHandler {
             HttpServletRequest request) {
 
         logger.error(
-                "SERVICE UNAVAILABLE | Method: {} | Path: {}",
+                "Service unavailable. Method: {}, Type: {}",
                 request.getMethod(),
-                request.getRequestURI());
-
-        if (isDevelopmentProfile()) {
-
-            logger.error(
-                    "DEV 503 ROOT CAUSE: {}",
-                    ex.getMessage(),
-                    ex);
-        }
+                ex.getClass().getSimpleName());
 
         return buildResponse(
                 HttpStatus.SERVICE_UNAVAILABLE,
@@ -481,17 +463,6 @@ public class GlobalExceptionHandler {
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "An unexpected server error occurred",
                 request);
-    }
-
-    // ==========================================
-    // 23. Development profile check
-    // ==========================================
-
-    private boolean isDevelopmentProfile() {
-
-        return environment.acceptsProfiles(
-                Profiles.of(
-                        "(dev | test) & !prod & !production"));
     }
 
     // ==========================================

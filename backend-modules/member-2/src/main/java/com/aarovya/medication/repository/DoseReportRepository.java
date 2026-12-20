@@ -2,6 +2,7 @@
 package com.aarovya.medication.repository;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -76,6 +77,16 @@ public interface DoseReportRepository
             Long scheduleId,
             OffsetDateTime scheduledAt);
 
+    @Query("""
+        SELECT d FROM DoseReport d
+        WHERE d.schedule.scheduleId IN :scheduleIds
+          AND d.scheduledAt >= :startTime
+          AND d.scheduledAt < :endTime
+        """)
+    List<DoseReport> findReportsForSchedulesBetween(
+            @Param("scheduleIds") List<Long> scheduleIds,
+            @Param("startTime") OffsetDateTime startTime,
+            @Param("endTime") OffsetDateTime endTime);
 
     // Prevent duplicate dose reporting
 

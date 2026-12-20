@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import com.aarovya.exception.BadRequestException;
@@ -191,7 +192,7 @@ public class MockPaymentGateway
 
         if (rawBody == null
                 || rawBody.isBlank()
-                || rawBody.length() > 16384) {
+                || rawBody.getBytes(StandardCharsets.UTF_8).length > MAX_WEBHOOK_BODY_BYTES) {
 
             throw new BadRequestException(
                     "Invalid webhook body");
@@ -235,7 +236,10 @@ public class MockPaymentGateway
         try {
 
             JsonNode root =
-                    objectMapper.readTree(rawBody);
+                    objectMapper.reader()
+                        .with(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY,
+                                DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+                        .readTree(rawBody);
 
 
             if (root == null

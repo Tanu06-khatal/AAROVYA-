@@ -1,7 +1,6 @@
 
 package com.aarovya.lab.service;
 
-import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -44,6 +43,7 @@ import com.aarovya.integration.IdentityGateway;
 import com.aarovya.integration.VerificationGateway;
 import com.aarovya.integration.MedicalRecordGateway;
 import com.aarovya.integration.AuditGateway;
+import com.aarovya.notification.service.LabNotificationService;
 
 import com.aarovya.security.CurrentUserService;
 import com.aarovya.security.AuthorizationService;
@@ -93,6 +93,7 @@ public class LabResultService {
     private final AuditGateway
             auditGateway;
 
+    private final LabNotificationService labNotifications;
     private final EntityManager
             entityManager;
 
@@ -112,7 +113,8 @@ public class LabResultService {
             VerificationGateway verificationGateway,
             MedicalRecordGateway medicalRecordGateway,
             AuditGateway auditGateway,
-            EntityManager entityManager) {
+            EntityManager entityManager,
+            LabNotificationService labNotifications) {
 
         this.labResultRepository = labResultRepository;
         this.labBookingRepository = labBookingRepository;
@@ -124,6 +126,7 @@ public class LabResultService {
         this.verificationGateway = verificationGateway;
         this.medicalRecordGateway = medicalRecordGateway;
         this.auditGateway = auditGateway;
+        this.labNotifications = labNotifications;
         this.entityManager = entityManager;
     }
 
@@ -681,6 +684,7 @@ public class LabResultService {
                 savedResult,
                 "LAB_RESULT_PUBLISHED");
 
+        labNotifications.labResultPublished(booking.getPatientId());
         return toResponse(
                 savedResult);
     }

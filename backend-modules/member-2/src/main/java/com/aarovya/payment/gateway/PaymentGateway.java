@@ -3,6 +3,8 @@ package com.aarovya.payment.gateway;
 
 public interface PaymentGateway {
 
+    int MAX_WEBHOOK_BODY_BYTES = 16384;
+
     // Payment provider name
 
     String getProviderName();

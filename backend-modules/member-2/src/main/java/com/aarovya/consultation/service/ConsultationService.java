@@ -46,6 +46,7 @@ import com.aarovya.exception.ResourceNotFoundException;
 import com.aarovya.integration.IdentityGateway;
 import com.aarovya.integration.VerificationGateway;
 import com.aarovya.integration.AuditGateway;
+import com.aarovya.notification.service.ClinicalNotificationService;
 
 import com.aarovya.security.CurrentUserService;
 import com.aarovya.security.AuthorizationService;
@@ -92,6 +93,7 @@ public class ConsultationService {
     private final AuditGateway
             auditGateway;
 
+    private final ClinicalNotificationService clinicalNotifications;
 
     // ==========================================
     // CONSTRUCTOR INJECTION
@@ -106,7 +108,8 @@ public class ConsultationService {
             AuthorizationService authorizationService,
             IdentityGateway identityGateway,
             VerificationGateway verificationGateway,
-            AuditGateway auditGateway) {
+            AuditGateway auditGateway,
+            ClinicalNotificationService clinicalNotifications) {
 
         this.consultationRepository =
                 consultationRepository;
@@ -134,6 +137,7 @@ public class ConsultationService {
 
         this.auditGateway =
                 auditGateway;
+        this.clinicalNotifications = clinicalNotifications;
     }
 
 
@@ -268,6 +272,7 @@ public class ConsultationService {
                 savedConsultation,
                 "CONSULTATION_STARTED");
 
+        clinicalNotifications.consultationStarted(appointment.getPatientId());
 
         return toResponse(savedConsultation);
     }
@@ -517,6 +522,7 @@ public class ConsultationService {
                 AuditGateway.Outcome.SUCCESS,
                 null);
 
+        clinicalNotifications.consultationCompleted(appointment.getPatientId());
 
         return toResponse(consultation);
     }

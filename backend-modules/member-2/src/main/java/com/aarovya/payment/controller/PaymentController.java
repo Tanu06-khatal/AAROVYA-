@@ -1,6 +1,10 @@
 
 package com.aarovya.payment.controller;
 
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+
 import org.springframework.beans.factory.ObjectProvider;
 
 import org.springframework.http.HttpStatus;
@@ -24,8 +28,11 @@ import com.aarovya.payment.service.PaymentService;
 import com.aarovya.payment.service.PaymentOrderService;
 import com.aarovya.payment.service.PaymentWebhookService;
 import com.aarovya.payment.service.MockCheckoutService;
+import com.aarovya.payment.gateway.PaymentGateway;
 
+import com.aarovya.exception.BadRequestException;
 import com.aarovya.exception.ResourceNotFoundException;
+import jakarta.servlet.http.HttpServletRequest;
 
 import jakarta.validation.Valid;
 
@@ -136,8 +143,21 @@ public class PaymentController {
                 @RequestHeader("X-Payment-Signature")
                 String signature,
 
-                @RequestBody
-                String rawBody) {
+                HttpServletRequest request) {
+
+        String rawBody;
+        try {
+            if (request.getContentLengthLong() > PaymentGateway.MAX_WEBHOOK_BODY_BYTES) {
+                throw new BadRequestException("Invalid webhook body");
+            }
+            byte[] body = request.getInputStream().readNBytes(PaymentGateway.MAX_WEBHOOK_BODY_BYTES + 1);
+            if (body.length == 0 || body.length > PaymentGateway.MAX_WEBHOOK_BODY_BYTES) {
+                throw new BadRequestException("Invalid webhook body");
+            }
+            rawBody = StandardCharsets.UTF_8.newDecoder().decode(ByteBuffer.wrap(body)).toString();
+        } catch (IOException ex) {
+            throw new BadRequestException("Invalid webhook body");
+        }
 
         PaymentWebhookService.WebhookResult response =
                 paymentWebhookService.processWebhook(

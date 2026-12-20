@@ -1,12 +1,16 @@
 package com.aarovya.medication.service;
 
 import java.time.LocalDate;
+import java.time.Instant;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import org.springframework.data.domain.PageImpl;
@@ -1004,6 +1008,23 @@ public class MedicationService {
                     "Too many schedules; request a smaller date range");
         }
 
+        // UTC bounds include every local occurrence across supported time zones.
+        record DoseOccurrence(Long scheduleId, Instant instant) {}
+        Map<DoseOccurrence, DoseReport> reports = new HashMap<>();
+        if (!schedules.isEmpty()) {
+            List<Long> scheduleIds = schedules.stream()
+                    .map(MedicationSchedule::getScheduleId).toList();
+            OffsetDateTime startTime = fromDate.minusDays(1).atStartOfDay()
+                    .atOffset(ZoneOffset.UTC);
+            OffsetDateTime endTime = toDate.plusDays(2).atStartOfDay()
+                    .atOffset(ZoneOffset.UTC);
+            for (DoseReport report : doseReportRepository.findReportsForSchedulesBetween(
+                    scheduleIds, startTime, endTime)) {
+                reports.put(new DoseOccurrence(report.getSchedule().getScheduleId(),
+                        report.getScheduledAt().toInstant()), report);
+            }
+        }
+
         List<DoseEventResponse> events =
                 new ArrayList<>();
 
@@ -1038,10 +1059,8 @@ public class MedicationService {
 
                             .toOffsetDateTime();
 
-                DoseReport report =
-                        findDoseReport(
-                                schedule.getScheduleId(),
-                                scheduledAt);
+                DoseReport report = reports.get(new DoseOccurrence(
+                        schedule.getScheduleId(), scheduledAt.toInstant()));
 
                 // Suppress unreported future events
                 // for stopped schedules or medications.

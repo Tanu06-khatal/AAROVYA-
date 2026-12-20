@@ -46,6 +46,7 @@ import com.aarovya.exception.ResourceNotFoundException;
 import com.aarovya.integration.IdentityGateway;
 import com.aarovya.integration.VerificationGateway;
 import com.aarovya.integration.AuditGateway;
+import com.aarovya.notification.service.ClinicalNotificationService;
 
 import com.aarovya.security.CurrentUserService;
 import com.aarovya.security.AuthorizationService;
@@ -93,6 +94,7 @@ public class PrescriptionService {
     private final AuditGateway
             auditGateway;
 
+    private final ClinicalNotificationService clinicalNotifications;
     private final EntityManager
             entityManager;
 
@@ -111,7 +113,8 @@ public class PrescriptionService {
             IdentityGateway identityGateway,
             VerificationGateway verificationGateway,
             AuditGateway auditGateway,
-            EntityManager entityManager) {
+            EntityManager entityManager,
+            ClinicalNotificationService clinicalNotifications) {
 
         this.prescriptionRepository =
                 prescriptionRepository;
@@ -139,6 +142,7 @@ public class PrescriptionService {
 
         this.auditGateway =
                 auditGateway;
+        this.clinicalNotifications = clinicalNotifications;
 
         this.entityManager =
                 entityManager;
@@ -343,6 +347,8 @@ public class PrescriptionService {
                 savedPrescription,
                 action);
 
+        clinicalNotifications.prescriptionIssued(savedPrescription.getConsultation()
+                .getAppointment().getPatientId());
 
         // Return response
 
