@@ -98,7 +98,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({ onToggleSidebar }) => 
                 <div className="flex items-center gap-2">
                   <h4 className="text-sm font-bold text-navy">Administrative Alerts</h4>
                   {unreadCount > 0 && (
-                    <span className="text-[10px] bg-primary text-white font-bold px-1.5 py-0.5 rounded-full">
+                    <span className="text-[12px] bg-primary text-white font-semibold px-2 py-0.5 rounded-full">
                       {unreadCount} new
                     </span>
                   )}
@@ -123,7 +123,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({ onToggleSidebar }) => 
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-navy">{notif.title}</span>
-                      <span className="text-[10px] text-textSecondary">{notif.timestamp}</span>
+                      <span className="text-[12px] text-textSecondary">{notif.timestamp}</span>
                     </div>
                     <p className="text-textSecondary mt-1 line-clamp-2">{notif.message}</p>
                   </div>
@@ -153,10 +153,10 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({ onToggleSidebar }) => 
             </div>
 
             <div className="hidden md:flex flex-col text-left">
-              <span className="text-xs font-bold text-navy leading-tight truncate max-w-[130px]">
+              <span className="text-[13px] font-semibold text-navy leading-tight truncate max-w-[140px]">
                 {user?.name || 'Dr. Rajesh Varma'}
               </span>
-              <span className="text-[10px] text-textSecondary capitalize truncate max-w-[130px]">
+              <span className="text-[12px] text-textSecondary capitalize truncate max-w-[140px]">
                 Super Administrator
               </span>
             </div>
@@ -171,9 +171,9 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({ onToggleSidebar }) => 
           {showProfileMenu && (
             <div className="absolute right-0 mt-2 w-64 bg-white border border-borderLight rounded-2xl shadow-elevated p-2 z-50 animate-in fade-in-0 zoom-in-95">
               <div className="p-2.5 border-b border-borderLight mb-1 bg-slate-50/70 rounded-xl">
-                <p className="text-xs font-bold text-navy">{user?.name || 'Dr. Rajesh Varma'}</p>
-                <p className="text-[11px] text-textSecondary truncate">{user?.email || 'admin@aarovya.gov.in'}</p>
-                <span className="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">
+                <p className="text-[13.5px] font-semibold text-navy">{user?.name || 'Dr. Rajesh Varma'}</p>
+                <p className="text-[12px] text-textSecondary truncate">{user?.email || 'admin@aarovya.gov.in'}</p>
+                <span className="inline-block mt-1.5 text-[12px] font-medium px-2 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">
                   Clearance Level 5 · Super Admin
                 </span>
               </div>

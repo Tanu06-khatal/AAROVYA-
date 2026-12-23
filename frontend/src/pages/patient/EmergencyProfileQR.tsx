@@ -115,35 +115,32 @@ export const EmergencyProfileQR: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5 w-full min-w-0">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="min-w-0">
-          <PageHeader
-            title="Emergency Profile & SOS QR"
-            subtitle="Share essential emergency details like blood group, allergies, and contacts with emergency responders."
-          />
-        </div>
+    <div className="space-y-6 w-full min-w-0">
+      <PageHeader
+        title="Emergency Profile & SOS QR"
+        subtitle="Share essential emergency details like blood group, allergies, and contacts with emergency responders."
+        action={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              leftIcon={<Sliders className="w-4 h-4" />}
+              onClick={() => setTogglesModalOpen(true)}
+            >
+              Disclosure Controls
+            </Button>
 
-        <div className="flex flex-wrap items-center gap-2.5 flex-shrink-0">
-          <Button
-            variant="outline"
-            size="sm"
-            leftIcon={<Sliders className="w-4 h-4" />}
-            onClick={() => setTogglesModalOpen(true)}
-          >
-            Disclosure Controls
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            leftIcon={<History className="w-4 h-4" />}
-            onClick={() => setAuditModalOpen(true)}
-          >
-            Access Audit ({audits.length})
-          </Button>
-        </div>
-      </div>
+            <Button
+              variant="outline"
+              size="sm"
+              leftIcon={<History className="w-4 h-4" />}
+              onClick={() => setAuditModalOpen(true)}
+            >
+              Access Audit ({audits.length})
+            </Button>
+          </>
+        }
+      />
 
       {/* Compact Sleek Emergency Alert Banner */}
       <div className="bg-gradient-to-r from-danger to-red-700 text-white px-4 py-3 sm:px-5 sm:py-3.5 rounded-2xl shadow-card flex flex-wrap items-center justify-between gap-3">
@@ -176,9 +173,9 @@ export const EmergencyProfileQR: React.FC = () => {
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
         {/* Left: Scannable Emergency QR Code Card */}
-        <div className="xl:col-span-5 min-w-0 bg-gradient-to-b from-rose-50/40 to-white rounded-2xl border-2 border-rose-200 border-t-4 border-t-emergency p-5 sm:p-6 shadow-card text-center flex flex-col items-center justify-between space-y-4">
+        <div className="xl:col-span-5 min-w-0 h-full bg-gradient-to-b from-rose-50/40 to-white rounded-2xl border-2 border-rose-200 border-t-4 border-t-emergency p-5 sm:p-6 shadow-card text-center flex flex-col items-center justify-between space-y-4">
           <div className="space-y-1 w-full">
             <div className="flex items-center justify-between text-xs text-textSecondary font-bold uppercase tracking-wider">
               <span>Emergency QR Code</span>
@@ -191,21 +188,21 @@ export const EmergencyProfileQR: React.FC = () => {
           </div>
 
           {/* QR Code Container */}
-          <div className="p-4 bg-white rounded-2xl border-2 border-slate-200 shadow-sm relative group w-full max-w-xs">
+          <div className="p-3.5 bg-white rounded-2xl border-2 border-slate-200 shadow-sm relative group inline-flex flex-col items-center mx-auto w-fit max-w-full">
             {tokenRecord.status === 'active' ? (
               <>
                 <img
                   src={profile.qrCodeUrl}
                   alt="Emergency QR Code"
-                  className="w-48 h-48 mx-auto object-contain"
+                  className="w-52 h-52 sm:w-56 sm:h-56 block object-contain rounded-lg"
                 />
-                <div className="mt-2 text-[11px] font-bold text-slate-600 flex items-center justify-center gap-1">
-                  <Lock className="w-3.5 h-3.5 text-emerald-600" />
+                <div className="mt-2 text-[11px] font-bold text-slate-600 flex items-center justify-center gap-1 whitespace-nowrap">
+                  <Lock className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
                   <span>Protected Emergency Access Code</span>
                 </div>
               </>
             ) : (
-              <div className="w-48 h-48 mx-auto flex flex-col items-center justify-center bg-slate-50 rounded-xl border border-dashed border-rose-300 text-danger p-4 space-y-2">
+              <div className="w-52 h-52 sm:w-56 sm:h-56 flex flex-col items-center justify-center bg-slate-50 rounded-xl border border-dashed border-rose-300 text-danger p-4 space-y-2">
                 <XCircle className="w-10 h-10 text-danger" />
                 <span className="font-bold text-xs">QR TOKEN REVOKED</span>
                 <p className="text-[10px] text-textSecondary">
@@ -283,7 +280,7 @@ export const EmergencyProfileQR: React.FC = () => {
         </div>
 
         {/* Right: Emergency Details Card */}
-        <div className="xl:col-span-7 min-w-0 bg-white rounded-2xl border-2 border-borderLight border-t-4 border-t-primary p-5 sm:p-6 shadow-card space-y-5">
+        <div className="xl:col-span-7 min-w-0 h-full bg-white rounded-2xl border-2 border-borderLight border-t-4 border-t-primary p-5 sm:p-6 shadow-card flex flex-col space-y-5">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-borderLight pb-3">
             <div>
               <h3 className="font-bold text-textPrimary text-base">
@@ -305,38 +302,44 @@ export const EmergencyProfileQR: React.FC = () => {
           </div>
 
           {/* Vitals Grid based on Toggles */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-stretch">
             {/* Blood Group */}
-            <div className="p-4 rounded-2xl bg-rose-50/70 border-2 border-rose-200 border-t-4 border-t-rose-600 text-center space-y-1">
-              <span className="text-xs font-bold text-rose-800 uppercase tracking-wider block">
+            <div className="h-full p-4 rounded-2xl bg-rose-50/70 border-2 border-rose-200 border-t-4 border-t-rose-600 text-center flex flex-col items-center justify-between">
+              <span className="text-xs font-bold text-rose-800 uppercase tracking-wider leading-none">
                 Blood Group
               </span>
-              <span className="text-2xl font-extrabold text-danger block">
+              <span className="flex-1 flex items-center justify-center my-2 min-h-[2.5rem] text-2xl font-extrabold text-danger leading-tight">
                 {toggles.showBloodGroup ? profile.bloodGroup : 'Restricted'}
               </span>
-              <span className="text-xs text-rose-700 font-medium">Donor Compatible</span>
+              <span className="text-xs text-rose-700 font-medium leading-none">
+                Donor Compatible
+              </span>
             </div>
 
             {/* Allergies */}
-            <div className="p-4 rounded-2xl bg-amber-50/70 border-2 border-amber-200 border-t-4 border-t-amber-500 text-center space-y-1">
-              <span className="text-xs font-bold text-amber-800 uppercase tracking-wider block">
+            <div className="h-full p-4 rounded-2xl bg-amber-50/70 border-2 border-amber-200 border-t-4 border-t-amber-500 text-center flex flex-col items-center justify-between">
+              <span className="text-xs font-bold text-amber-800 uppercase tracking-wider leading-none">
                 Allergies
               </span>
-              <span className="text-[13.5px] font-bold text-amber-950 block leading-snug">
+              <span className="flex-1 flex items-center justify-center my-2 min-h-[2.5rem] text-[13.5px] font-bold text-amber-950 leading-snug">
                 {toggles.showAllergies ? profile.allergies.join(', ') : 'Hidden'}
               </span>
-              <span className="text-xs text-amber-700 font-medium">Allergy Alert</span>
+              <span className="text-xs text-amber-700 font-medium leading-none">
+                Allergy Alert
+              </span>
             </div>
 
             {/* Medical Conditions */}
-            <div className="p-4 rounded-2xl bg-sky-50/70 border-2 border-sky-200 border-t-4 border-t-sky-600 text-center space-y-1">
-              <span className="text-xs font-bold text-sky-800 uppercase tracking-wider block">
+            <div className="h-full p-4 rounded-2xl bg-sky-50/70 border-2 border-sky-200 border-t-4 border-t-sky-600 text-center flex flex-col items-center justify-between">
+              <span className="text-xs font-bold text-sky-800 uppercase tracking-wider leading-none">
                 Conditions
               </span>
-              <span className="text-[13.5px] font-bold text-sky-950 block leading-snug">
+              <span className="flex-1 flex items-center justify-center my-2 min-h-[2.5rem] text-[13.5px] font-bold text-sky-950 leading-snug">
                 {toggles.showChronicConditions ? profile.conditions.join(', ') : 'Hidden'}
               </span>
-              <span className="text-xs text-sky-700 font-medium">Ongoing Care</span>
+              <span className="text-xs text-sky-700 font-medium leading-none">
+                Ongoing Care
+              </span>
             </div>
           </div>
 

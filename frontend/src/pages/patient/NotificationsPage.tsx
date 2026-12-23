@@ -127,10 +127,10 @@ export const NotificationsPage: React.FC = () => {
               <div
                 key={item.id}
                 onClick={() => markAsRead(item.id)}
-                className={`p-4 sm:p-5 rounded-3xl border-[1.5px] transition-all cursor-pointer flex items-start justify-between gap-4 shadow-card ${
+                className={`notification-card p-4 sm:p-5 rounded-3xl border-[1.5px] transition-all cursor-pointer flex items-start justify-between gap-4 shadow-card ${
                   !item.read
-                    ? 'bg-primary-50/45 border-primary/50 hover:border-primary'
-                    : 'bg-surface border-borderLight hover:bg-surfaceElevated'
+                    ? 'notification-card-unread bg-primary-50/45 border-primary/50 hover:border-primary'
+                    : 'notification-card-read bg-surface border-borderLight hover:bg-surfaceElevated'
                 }`}
               >
                 <div className="flex items-start gap-3.5">

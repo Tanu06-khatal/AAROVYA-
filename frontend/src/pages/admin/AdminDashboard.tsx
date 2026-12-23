@@ -366,9 +366,9 @@ export const AdminDashboard: React.FC = () => {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* 1. Compact Administrator Welcome Header */}
-      <section className="bg-surface rounded-2xl border-[1.5px] border-border border-l-4 border-l-primary px-5 py-4 shadow-xs">
+      <section className="admin-page-heading bg-surface rounded-2xl border-[1.5px] border-border border-l-4 border-l-primary px-5 py-4 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
@@ -408,7 +408,7 @@ export const AdminDashboard: React.FC = () => {
 
       {/* 2. Vibrant Multi-Color KPI Cards + Circular Metric Gauges */}
       {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 items-stretch">
           {[1, 2, 3, 4, 5].map((i) => (
             <Skeleton key={i} className="h-28 rounded-2xl" />
           ))}
@@ -416,13 +416,13 @@ export const AdminDashboard: React.FC = () => {
       ) : (
         <section
           aria-label="Platform account metrics"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 items-stretch"
         >
           {/* Card 1: Gradient Royal Violet */}
           <button
             type="button"
             onClick={() => navigate('/admin/users')}
-            className="relative overflow-hidden text-left rounded-2xl p-4 text-white bg-gradient-to-br from-[#6D28D9] via-[#7C3AED] to-[#8B5CF6] shadow-card hover:shadow-elevated hover:-translate-y-0.5 transition-all"
+            className="relative overflow-hidden text-left rounded-2xl p-4 h-full flex flex-col justify-between text-white bg-gradient-to-br from-[#6D28D9] via-[#7C3AED] to-[#8B5CF6] shadow-card hover:shadow-elevated hover:-translate-y-0.5 transition-all"
           >
             <div className="pointer-events-none absolute -right-5 -top-5 w-20 h-20 rounded-full bg-white/15" />
             <div className="flex items-start justify-between gap-2 relative z-10">
@@ -443,7 +443,7 @@ export const AdminDashboard: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/admin/verifications')}
-            className="relative overflow-hidden text-left rounded-2xl p-4 text-white bg-gradient-to-br from-[#EA580C] via-[#F97316] to-[#F59E0B] shadow-card hover:shadow-elevated hover:-translate-y-0.5 transition-all"
+            className="relative overflow-hidden text-left rounded-2xl p-4 h-full flex flex-col justify-between text-white bg-gradient-to-br from-[#EA580C] via-[#F97316] to-[#F59E0B] shadow-card hover:shadow-elevated hover:-translate-y-0.5 transition-all"
           >
             <div className="pointer-events-none absolute -right-5 -top-5 w-20 h-20 rounded-full bg-white/15" />
             <div className="flex items-start justify-between gap-2 relative z-10">
@@ -464,7 +464,7 @@ export const AdminDashboard: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/admin/doctors')}
-            className="relative overflow-hidden text-left rounded-2xl p-4 text-white bg-gradient-to-br from-[#1D4ED8] via-[#2563EB] to-[#4F46E5] shadow-card hover:shadow-elevated hover:-translate-y-0.5 transition-all"
+            className="relative overflow-hidden text-left rounded-2xl p-4 h-full flex flex-col justify-between text-white bg-gradient-to-br from-[#1D4ED8] via-[#2563EB] to-[#4F46E5] shadow-card hover:shadow-elevated hover:-translate-y-0.5 transition-all"
           >
             <div className="pointer-events-none absolute -right-5 -top-5 w-20 h-20 rounded-full bg-white/15" />
             <div className="flex items-start justify-between gap-2 relative z-10">
@@ -487,7 +487,7 @@ export const AdminDashboard: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/admin/accounts')}
-            className="text-left rounded-2xl p-4 bg-surface border-[1.5px] border-border shadow-xs hover:border-emerald-400 hover:shadow-card transition-all flex items-center justify-between gap-3"
+            className="text-left rounded-2xl p-4 h-full bg-surface border-[1.5px] border-border shadow-xs hover:border-emerald-400 hover:shadow-card transition-all flex items-center justify-between gap-3"
           >
             <div className="min-w-0">
               <p className="text-xs font-semibold text-textSecondary">{tr('Active Account Rate')}</p>
@@ -505,7 +505,7 @@ export const AdminDashboard: React.FC = () => {
           <button
             type="button"
             onClick={() => navigate('/admin/patients')}
-            className="text-left rounded-2xl p-4 bg-surface border-[1.5px] border-border shadow-xs hover:border-cyan-400 hover:shadow-card transition-all flex items-center justify-between gap-3"
+            className="text-left rounded-2xl p-4 h-full bg-surface border-[1.5px] border-border shadow-xs hover:border-cyan-400 hover:shadow-card transition-all flex items-center justify-between gap-3"
           >
             <div className="min-w-0">
               <p className="text-xs font-semibold text-textSecondary">{tr('Patient Accounts')}</p>
@@ -522,7 +522,7 @@ export const AdminDashboard: React.FC = () => {
       )}
 
       {/* 3. Analytics & Spotlight Row: Donut Chart + Featured Spotlight + Multi-Color Bar Chart */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Card A: Multi-Segment Role & Queue Donut */}
         <section className="lg:col-span-4 aarovya-card p-5 flex flex-col justify-between gap-4">
           <div className="flex items-center justify-between pb-3 border-b border-borderLight">
@@ -721,7 +721,7 @@ export const AdminDashboard: React.FC = () => {
       </div>
 
       {/* 4. Operational Queue & Recent Audit Activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         <section className="lg:col-span-7 aarovya-card p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-borderLight">
             <div className="flex items-center gap-2.5">

@@ -39,6 +39,7 @@ export const Stepper: React.FC<StepperProps> = ({
           return (
             <li
               key={step.id}
+              data-step-state={isCompleted ? 'completed' : isCurrent ? 'current' : 'upcoming'}
               className={`relative flex-1 flex flex-col items-center ${
                 index !== steps.length - 1 ? 'pr-4 sm:pr-8' : ''
               }`}
@@ -46,6 +47,7 @@ export const Stepper: React.FC<StepperProps> = ({
               {/* Connector line */}
               {index !== steps.length - 1 && (
                 <div
+                  data-step-connector="true"
                   aria-hidden="true"
                   className={`absolute top-4.5 left-1/2 w-full h-1 rounded-full -z-0 transition-colors duration-200 ${
                     index < currentStepIndex ? 'bg-primary' : 'bg-slate-200'

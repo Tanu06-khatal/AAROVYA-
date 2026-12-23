@@ -1,0 +1,175 @@
+/* ==========================================================================
+   AAROVYA CENTRALIZED EQUAL-HEIGHT CARD & GRID ALIGNMENT SYSTEM
+   Theme-neutral layout primitives shared across all four portals.
+   Responsive column rules live in ./responsive.css.
+   ========================================================================== */
+
+.aarovya-grid-kpi-5,
+.aarovya-grid-kpi-4,
+.aarovya-grid-kpi-3 {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: var(--spacing-md);
+  align-items: stretch;
+}
+
+.aarovya-grid-cards-2,
+.aarovya-grid-cards-3 {
+  display: grid;
+  grid-template-columns: repeat(1, minmax(0, 1fr));
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.aarovya-card-equal {
+  height: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.aarovya-card-footer {
+  margin-top: auto;
+}
+
+/* Keep all four portals' grid items aligned without clipping hover shadows */
+.patient-portal .aarovya-grid-kpi-5 > *,
+.patient-portal .aarovya-grid-kpi-4 > *,
+.patient-portal .aarovya-grid-kpi-3 > *,
+.patient-portal .aarovya-grid-cards-2 > *,
+.patient-portal .aarovya-grid-cards-3 > *,
+.doctor-portal .aarovya-grid-kpi-5 > *,
+.doctor-portal .aarovya-grid-kpi-4 > *,
+.doctor-portal .aarovya-grid-kpi-3 > *,
+.doctor-portal .aarovya-grid-cards-2 > *,
+.doctor-portal .aarovya-grid-cards-3 > *,
+.lab-portal .aarovya-grid-kpi-5 > *,
+.lab-portal .aarovya-grid-kpi-4 > *,
+.lab-portal .aarovya-grid-kpi-3 > *,
+.lab-portal .aarovya-grid-cards-2 > *,
+.lab-portal .aarovya-grid-cards-3 > *,
+.admin-portal .aarovya-grid-kpi-5 > *,
+.admin-portal .aarovya-grid-kpi-4 > *,
+.admin-portal .aarovya-grid-kpi-3 > *,
+.admin-portal .aarovya-grid-cards-2 > *,
+.admin-portal .aarovya-grid-cards-3 > * {
+  min-width: 0;
+}
+
+/* ==========================================================================
+   PATIENT, DOCTOR & LAB PROFILE EQUAL-HEIGHT TWO-COLUMN ALIGNMENT
+   Guarantees top & bottom horizontal alignment across all profile steps
+   without arbitrary fixed heights.
+   ========================================================================== */
+.patient-portal .profile-grid,
+.doctor-portal .profile-grid,
+.lab-portal .profile-grid {
+  align-items: stretch;
+}
+
+.patient-portal .profile-form-card,
+.doctor-portal .profile-form-card,
+.lab-portal .profile-form-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+}
+
+.patient-portal .profile-form-shell,
+.doctor-portal .profile-form-shell,
+.lab-portal .profile-form-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 1.5rem;
+}
+
+.patient-portal .profile-form-shell > .space-y-6,
+.patient-portal .profile-form-element,
+.doctor-portal .profile-form-shell > .space-y-6,
+.doctor-portal .profile-form-element,
+.lab-portal .profile-form-shell > .space-y-6,
+.lab-portal .profile-form-element {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.patient-portal .profile-form-body,
+.doctor-portal .profile-form-body,
+.lab-portal .profile-form-body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.patient-portal .profile-form-actions,
+.doctor-portal .profile-form-actions,
+.lab-portal .profile-form-actions {
+  margin-top: auto;
+  padding-top: 1.5rem;
+  flex-shrink: 0;
+}
+
+.patient-portal .profile-sidebar,
+.doctor-portal .profile-sidebar,
+.lab-portal .profile-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  height: 100%;
+  min-width: 0;
+  margin-top: 0;
+}
+
+/* Neutralize Tailwind space-y-5 vertical margin inside flex-gap sidebar */
+.patient-portal .profile-sidebar > * + *,
+.doctor-portal .profile-sidebar > * + *,
+.lab-portal .profile-sidebar > * + * {
+  margin-top: 0;
+}
+
+.patient-portal .profile-overview-card,
+.doctor-portal .profile-overview-card,
+.lab-portal .profile-overview-card {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.patient-portal .profile-sections-card,
+.doctor-portal .profile-sections-card,
+.lab-portal .profile-sections-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+.patient-portal .profile-sections-list,
+.doctor-portal .profile-sections-list,
+.lab-portal .profile-sections-list {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 0.625rem;
+  margin-top: 0.75rem;
+}
+
+.patient-portal .profile-sections-list > * + *,
+.doctor-portal .profile-sections-list > * + *,
+.lab-portal .profile-sections-list > * + * {
+  margin-top: 0;
+}
+
+/* Neutralize Tailwind space-y-6 margin when flex gap controls spacing */
+.patient-portal .profile-page > * + *,
+.patient-portal .profile-form-shell > * + *,
+.doctor-portal .profile-page > * + *,
+.doctor-portal .profile-form-shell > * + *,
+.lab-portal .profile-page > * + *,
+.lab-portal .profile-form-shell > * + * {
+  margin-top: 0;
+}

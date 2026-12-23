@@ -147,7 +147,7 @@ export const ConsentPrivacyCenter: React.FC = () => {
       />
 
       {/* Summary Strip with Decorative Color-Coded Borders */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="aarovya-grid-kpi-3">
         <div className="p-4 rounded-2xl bg-white border-2 border-emerald-200 border-l-4 border-l-emerald-600 shadow-card flex items-center justify-between">
           <div>
             <span className="text-xs font-bold uppercase tracking-wide text-emerald-800 block">Active Grants</span>

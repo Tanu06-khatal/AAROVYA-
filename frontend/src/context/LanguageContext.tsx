@@ -363,6 +363,14 @@ const PHRASE_TRANSLATIONS: Record<string, { hi: string; mr: string }> = {
     mr: 'वापरकर्ता खाती व्यवस्थापित करा, डॉक्टर व प्रयोगशाळा नोंदणी सत्यापित करा, ऑडिट लॉग पहा आणि सेटिंग्ज कॉन्फिगर करा.',
   },
   'AAROVYA Live Care Pulse': { hi: 'AAROVYA लाइव केयर पल्स', mr: 'AAROVYA लाइव्ह केअर पल्स' },
+  'Pause AAROVYA Live Care Pulse': {
+    hi: 'AAROVYA लाइव केयर पल्स रोकें',
+    mr: 'AAROVYA लाइव्ह केअर पल्स थांबवा',
+  },
+  'Resume AAROVYA Live Care Pulse': {
+    hi: 'AAROVYA लाइव केयर पल्स फिर से शुरू करें',
+    mr: 'AAROVYA लाइव्ह केअर पल्स पुन्हा सुरू करा',
+  },
   'Active heartbeat · Click to pause': {
     hi: 'सक्रिय धड़कन · रोकने के लिए क्लिक करें',
     mr: 'सक्रिय हृदयाचे ठोके · थांबवण्यासाठी क्लिक करा',

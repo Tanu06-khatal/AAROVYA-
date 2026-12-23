@@ -1,0 +1,744 @@
+/* ==========================================================================
+   AAROVYA DOCTOR PORTAL — COMPLETE UI/UX ENHANCEMENT & STANDARDIZATION
+   Strictly scoped to .doctor-portal (mounted on /doctor/* routes only).
+   Preserves the Doctor Portal's clinical blue identity (#0369A1 / #0284C7 /
+   #E3EEF8). Does NOT affect Patient, Laboratory, Admin, Landing, or Auth.
+   Design tokens live in ./variables.css under [data-theme="doctor"].
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Soft Clinical Blue Canvas & Shell Background
+   -------------------------------------------------------------------------- */
+.doctor-portal {
+  background-color: var(--color-background);
+  background-image: var(--doctor-bg-gradient);
+}
+
+.doctor-portal main,
+.doctor-portal #main-content {
+  background-color: transparent;
+  background-image: var(--doctor-bg-gradient);
+  background-attachment: local;
+}
+
+.doctor-portal .auth-form-panel {
+  background-color: transparent;
+  background-image: var(--doctor-bg-gradient);
+}
+
+/* Refined Clinical Blue Scrollbars */
+.doctor-portal ::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.doctor-portal ::-webkit-scrollbar-track {
+  background: rgba(3, 105, 161, 0.04);
+}
+
+.doctor-portal ::-webkit-scrollbar-thumb {
+  background: rgba(3, 105, 161, 0.28);
+  border-radius: 9999px;
+}
+
+.doctor-portal ::-webkit-scrollbar-thumb:hover {
+  background: rgba(3, 105, 161, 0.48);
+}
+
+/* Navbar & Footer Seamless Depth on Clinical Blue Canvas */
+.doctor-portal > header {
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(3, 105, 161, 0.18);
+  border-top: 3px solid var(--color-primary);
+  box-shadow: var(--doctor-shadow-header);
+}
+
+.doctor-portal > footer {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-top: 1px solid rgba(3, 105, 161, 0.16);
+  box-shadow: 0 -2px 10px rgba(16, 45, 73, 0.04);
+}
+
+/* Elevated Header Popovers (Search, Notifications, Profile) */
+.doctor-portal header .shadow-elevated {
+  border-color: var(--doctor-card-border-accent);
+  box-shadow:
+    0 6px 16px rgba(16, 45, 73, 0.09),
+    0 20px 44px -6px rgba(16, 45, 73, 0.16);
+}
+
+/* --------------------------------------------------------------------------
+   2. Standardized Full-Width Page Heading Container (.doctor-page-heading)
+      Single source of truth for Doctor Dashboard, Profile, and ALL Doctor
+      Portal sub-pages using <PageHeader />.
+      Solid white surface, complete symmetrical 4-sided clinical blue border,
+      no gradients, permanent layered shadow, stronger hover elevation.
+   -------------------------------------------------------------------------- */
+.doctor-portal .doctor-page-heading,
+.doctor-portal .profile-page-header {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: var(--doctor-heading-bg);
+  background-color: var(--doctor-heading-bg);
+  background-image: none;
+  border: var(--doctor-heading-border-width) solid var(--doctor-heading-border-color);
+  border-top: 3.5px solid var(--color-primary);
+  border-radius: var(--doctor-heading-radius);
+  padding: var(--doctor-heading-padding);
+  box-shadow: var(--doctor-heading-shadow);
+  transition: var(--doctor-transition);
+}
+
+.doctor-portal .doctor-page-heading h1,
+.doctor-portal .profile-page-header h1 {
+  font-size: clamp(1.5rem, 0.6vw + 1.35rem, 1.75rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+}
+
+.doctor-portal .doctor-page-heading p,
+.doctor-portal .profile-page-header p {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   3. Default Elevated White Content Cards & Panels (Permanent Lift)
+   -------------------------------------------------------------------------- */
+.doctor-portal .aarovya-card,
+.doctor-portal .aarovya-section-box,
+.doctor-portal .section-box,
+.doctor-portal main .bg-white.rounded-3xl,
+.doctor-portal main .bg-white.rounded-2xl:not(.doctor-page-heading),
+.doctor-portal main .bg-surface.rounded-3xl,
+.doctor-portal main .bg-surface.rounded-2xl:not(.doctor-page-heading),
+.doctor-portal main .rounded-2xl.\!bg-white:not(.doctor-page-heading) {
+  background-color: var(--color-surface);
+  box-shadow: var(--doctor-shadow-card);
+  transition: var(--doctor-transition);
+}
+
+.doctor-portal .aarovya-card,
+.doctor-portal .section-box {
+  border-top: 3px solid var(--color-primary);
+  border-right: 1px solid var(--doctor-card-border);
+  border-bottom: 1px solid var(--doctor-card-border);
+  border-left: 1px solid var(--doctor-card-border);
+  border-radius: var(--doctor-card-radius);
+}
+
+.doctor-portal .aarovya-section-box {
+  border: 1px solid var(--doctor-card-border);
+  border-radius: var(--doctor-card-radius);
+  box-shadow: var(--doctor-shadow-card-subtle);
+}
+
+/* Subtle clinical blue border for plain rounded cards WITHOUT overwriting
+   directional accent or semantic alert borders */
+.doctor-portal main .bg-white.rounded-3xl:not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-dashed"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-sky-"]):not([class*="border-blue-"]):not([class*="border-primary"]),
+.doctor-portal main .bg-white.rounded-2xl:not(.doctor-page-heading):not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-dashed"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-sky-"]):not([class*="border-blue-"]):not([class*="border-primary"]),
+.doctor-portal main .bg-surface.rounded-3xl:not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-dashed"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-sky-"]):not([class*="border-blue-"]):not([class*="border-primary"]),
+.doctor-portal main .bg-surface.rounded-2xl:not(.doctor-page-heading):not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-dashed"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-sky-"]):not([class*="border-blue-"]):not([class*="border-primary"]) {
+  border: 1px solid var(--doctor-card-border);
+}
+
+/* Preserve semantic left-accent borders (Appointments, Access Requests,
+   Console Header Bar, Queue Rows) while softening other sides */
+.doctor-portal main [class*="border-l-4"].bg-white.rounded-2xl:not(.doctor-page-heading),
+.doctor-portal main [class*="border-l-4"].bg-white.rounded-3xl:not(.doctor-page-heading),
+.doctor-portal main [class*="border-l-4"].bg-surface.rounded-2xl:not(.doctor-page-heading),
+.doctor-portal main [class*="border-l-4"].bg-surface.rounded-3xl:not(.doctor-page-heading),
+.doctor-portal main [class*="border-l-4"].rounded-2xl.\!bg-white:not(.doctor-page-heading) {
+  border-top-width: 1px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+  border-top-color: var(--doctor-card-border);
+  border-right-color: var(--doctor-card-border);
+  border-bottom-color: var(--doctor-card-border);
+}
+
+/* Preserve semantic top-accent borders (DocumentCard, Vault, Console Tabs,
+   Filter Bar, Prescription Writer, Diagnostic Orders, Referrals) */
+.doctor-portal main [class*="border-t-4"].bg-white.rounded-2xl,
+.doctor-portal main [class*="border-t-4"].bg-white.rounded-3xl,
+.doctor-portal main [class*="border-t-4"].bg-surface.rounded-2xl,
+.doctor-portal main [class*="border-t-4"].bg-surface.rounded-3xl,
+.doctor-portal main [class*="border-t-4"].rounded-2xl.\!bg-white,
+.doctor-portal main [class*="border-t-[3px]"].bg-surface.rounded-2xl,
+.doctor-portal main [class*="border-t-[3px]"].bg-surface.rounded-3xl,
+.doctor-portal main [class*="border-t-[3px]"].bg-white.rounded-2xl,
+.doctor-portal main [class*="border-t-[3px]"].bg-white.rounded-3xl,
+.doctor-portal main [class*="border-t-[3px]"].rounded-2xl.\!bg-white {
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+  border-right-color: var(--doctor-card-border);
+  border-bottom-color: var(--doctor-card-border);
+  border-left-color: var(--doctor-card-border);
+}
+
+/* Dashed EmptyState containers stay subtly separated */
+.doctor-portal main .border-dashed.rounded-2xl,
+.doctor-portal main .border-dashed.rounded-3xl {
+  border-color: rgba(3, 105, 161, 0.30);
+  box-shadow: var(--doctor-shadow-card-subtle);
+}
+
+/* Gauge KPI Card & White StatCard permanent lift */
+.doctor-portal main button.rounded-2xl.bg-surface,
+.doctor-portal main div.rounded-2xl.bg-surface.flex.items-center.justify-between {
+  box-shadow: var(--doctor-shadow-card);
+  transition: var(--doctor-transition);
+}
+
+/* Tab Bars & Segmented Controls */
+.doctor-portal main .inline-flex.bg-surface.rounded-2xl,
+.doctor-portal main .flex.bg-surface.rounded-2xl.p-1\.5 {
+  background-color: var(--color-surface);
+  border: 1px solid var(--doctor-card-border-accent);
+  box-shadow: var(--doctor-shadow-card-subtle);
+}
+
+/* Nested queue / row cards inside Doctor Dashboard & panels */
+.doctor-portal .aarovya-subcard,
+.doctor-portal main .aarovya-card .space-y-2\.5 > div.rounded-xl,
+.doctor-portal main .aarovya-card .space-y-2\.5 > button.rounded-xl {
+  border-top-width: 1px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+  border-top-color: rgba(3, 105, 161, 0.15);
+  border-right-color: rgba(3, 105, 161, 0.15);
+  border-bottom-color: rgba(3, 105, 161, 0.15);
+  box-shadow: var(--doctor-shadow-inset-card);
+  transition: var(--doctor-transition);
+}
+
+/* Nested small white boxes stay subordinate */
+.doctor-portal main .aarovya-card .bg-white.rounded-xl,
+.doctor-portal main .bg-white.rounded-3xl .bg-white.rounded-xl,
+.doctor-portal main .bg-white.rounded-2xl .bg-white.rounded-xl,
+.doctor-portal main .bg-surface.rounded-3xl .bg-white.rounded-xl,
+.doctor-portal main .bg-surface.rounded-2xl .bg-white.rounded-xl {
+  border-color: rgba(3, 105, 161, 0.16);
+  box-shadow: var(--doctor-shadow-inset-card);
+}
+
+/* Keep badges & chips flat */
+.doctor-portal main span.rounded-full,
+.doctor-portal main span.rounded-md {
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   4. Gradient Statistics Cards — Preserve Original Colors + Matched Depth
+   -------------------------------------------------------------------------- */
+.doctor-portal main [class*="bg-gradient-to-br"][class*="from-[#1D4ED8]"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    var(--doctor-shadow-kpi-blue);
+  transition: var(--doctor-transition);
+}
+
+.doctor-portal main [class*="bg-gradient-to-br"][class*="from-[#0E7490]"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    var(--doctor-shadow-kpi-teal);
+  transition: var(--doctor-transition);
+}
+
+.doctor-portal main [class*="bg-gradient-to-br"][class*="from-[#EA580C]"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    var(--doctor-shadow-kpi-amber);
+  transition: var(--doctor-transition);
+}
+
+.doctor-portal main [class*="bg-gradient-to-br"][class*="from-[#3730A3]"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    var(--doctor-shadow-kpi-indigo);
+  transition: var(--doctor-transition);
+}
+
+.doctor-portal main [class*="bg-gradient-to-br"][class*="from-[#125C40]"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    var(--doctor-shadow-kpi-emerald);
+  transition: var(--doctor-transition);
+}
+
+.doctor-portal main [class*="bg-gradient-to-br"][class*="from-[#6D28D9]"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    var(--doctor-shadow-kpi-violet);
+  transition: var(--doctor-transition);
+}
+
+.doctor-portal main [class*="bg-gradient-to-br"][class*="from-[#9A3412]"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    var(--doctor-shadow-kpi-orange);
+  transition: var(--doctor-transition);
+}
+
+.doctor-portal main [class*="bg-gradient-to-br"][class*="from-[#B91C1C]"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    var(--doctor-shadow-kpi-rose);
+  transition: var(--doctor-transition);
+}
+
+/* --------------------------------------------------------------------------
+   5. Dark Clinical-Blue Next Consultation Spotlight Card
+   -------------------------------------------------------------------------- */
+.doctor-portal main [class*="bg-gradient-to-br"][class*="from-[#102D49]"] {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    var(--doctor-shadow-dark);
+  transition: var(--doctor-transition);
+}
+
+/* --------------------------------------------------------------------------
+   6. Tables, Charts, Forms, Message Bubbles & Modals
+   -------------------------------------------------------------------------- */
+.doctor-portal main div.overflow-hidden.rounded-2xl:has(> div > table),
+.doctor-portal main div.overflow-hidden.rounded-3xl:has(> div > table) {
+  background-color: var(--color-surface);
+  border-top: 3px solid var(--color-primary);
+  border-right: 1px solid var(--doctor-card-border);
+  border-bottom: 1px solid var(--doctor-card-border);
+  border-left: 1px solid var(--doctor-card-border);
+  box-shadow: var(--doctor-shadow-card);
+  transition: var(--doctor-transition);
+}
+
+.doctor-portal main table thead tr {
+  background-color: #E3F0FB;
+  border-bottom: 1.5px solid rgba(3, 105, 161, 0.22);
+}
+
+.doctor-portal main table tbody tr {
+  transition: background-color 160ms ease;
+}
+
+.doctor-portal main table tbody tr:hover {
+  background-color: #F1F7FC;
+}
+
+.doctor-portal main section:has(.recharts-responsive-container),
+.doctor-portal main div.rounded-3xl:has(.recharts-responsive-container),
+.doctor-portal main div.rounded-2xl:has(.recharts-responsive-container) {
+  background-color: var(--color-surface);
+  box-shadow: var(--doctor-shadow-card);
+}
+
+/* Crisp Form Panels & Async Chat Bubbles */
+.doctor-portal main form.rounded-2xl {
+  box-shadow: var(--doctor-shadow-card);
+  transition: var(--doctor-transition);
+}
+
+.doctor-portal main div[class*="rounded-[22px]"] {
+  box-shadow:
+    0 2px 6px rgba(16, 45, 73, 0.06),
+    0 8px 18px -2px rgba(16, 45, 73, 0.10);
+}
+
+.doctor-portal [role="dialog"] {
+  border: 1px solid var(--doctor-card-border-accent);
+  box-shadow:
+    0 10px 26px rgba(16, 45, 73, 0.12),
+    0 28px 56px -10px rgba(16, 45, 73, 0.22);
+}
+
+/* --------------------------------------------------------------------------
+   7. Unified Doctor Profile Enhancement (/doctor/profile)
+      Solid white heading (inherited from .doctor-page-heading), equal-height
+      aligned columns (from layout.css & alignment.css), clinical blue theme.
+   -------------------------------------------------------------------------- */
+.doctor-portal .profile-role-badge {
+  background-color: var(--color-highlight);
+  border: 1px solid rgba(3, 105, 161, 0.28);
+  color: var(--color-primary);
+  box-shadow: 0 1px 3px rgba(16, 45, 73, 0.06);
+}
+
+.doctor-portal .profile-form-card,
+.doctor-portal .profile-overview-card,
+.doctor-portal .profile-sections-card {
+  border-radius: var(--doctor-card-radius);
+  border-right: 1px solid var(--doctor-card-border);
+  border-bottom: 1px solid var(--doctor-card-border);
+  border-left: 1px solid var(--doctor-card-border);
+  background: #FFFFFF;
+  background-color: var(--color-surface);
+  background-image: none;
+  box-shadow: var(--doctor-shadow-card);
+  transition: var(--doctor-transition);
+}
+
+.doctor-portal .profile-form-card {
+  border-top: 4px solid var(--color-primary);
+  padding: 1.5rem 1.75rem;
+}
+
+.doctor-portal .profile-overview-card {
+  border-top: 4px solid var(--color-primary);
+  padding: 1.5rem;
+}
+
+.doctor-portal .profile-sections-card {
+  border-top: 4px solid var(--color-accent);
+  padding: 1.5rem;
+}
+
+.doctor-portal .profile-stepper-box {
+  background: #F1F7FC;
+  background-image: none;
+  border: 1px solid rgba(3, 105, 161, 0.18);
+  border-radius: 14px;
+  box-shadow: var(--doctor-shadow-inset-card);
+}
+
+.doctor-portal .profile-overview-row {
+  background-color: #F1F7FC;
+  border: 1px solid rgba(3, 105, 161, 0.16);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(16, 45, 73, 0.03);
+}
+
+.doctor-portal .profile-section-item {
+  min-height: 52px;
+  border-top-width: 1px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+  box-shadow: var(--doctor-shadow-inset-card);
+  transition: var(--doctor-transition);
+}
+
+.doctor-portal .profile-form-actions {
+  border-top: 1px solid rgba(3, 105, 161, 0.16);
+}
+
+/* --------------------------------------------------------------------------
+   8. Doctor Account Settings Standardization (/doctor/settings)
+      Uses Doctor Portal clinical blue tokens (#0369A1 / #E0F2FE / #F1F7FC).
+   -------------------------------------------------------------------------- */
+.doctor-portal .patient-settings-tabs {
+  background: #FFFFFF;
+  background-color: var(--color-surface);
+  background-image: none;
+  border: var(--doctor-heading-border-width) solid var(--doctor-card-border-accent);
+  border-radius: var(--doctor-card-radius);
+  box-shadow: var(--doctor-shadow-card-subtle);
+}
+
+.doctor-portal .patient-settings-tabs button[role="tab"][aria-selected="true"] {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(3, 105, 161, 0.22);
+}
+
+.doctor-portal .patient-settings-tabs button[role="tab"][aria-selected="false"] {
+  background-color: #F1F7FC;
+  border-color: rgba(3, 105, 161, 0.16);
+  color: var(--color-text-primary);
+}
+
+.doctor-portal .patient-settings-tabs button[role="tab"][aria-selected="false"]:hover {
+  background-color: var(--color-highlight);
+  border-color: rgba(3, 105, 161, 0.36);
+  color: var(--color-primary);
+}
+
+.doctor-portal .patient-settings-card {
+  background: #FFFFFF;
+  background-color: var(--color-surface);
+  background-image: none;
+  border-top: 3px solid var(--color-primary);
+  border-right: 1px solid var(--doctor-card-border);
+  border-bottom: 1px solid var(--doctor-card-border);
+  border-left: 1px solid var(--doctor-card-border);
+  border-radius: var(--doctor-card-radius);
+  box-shadow: var(--doctor-shadow-card);
+  transition: var(--doctor-transition);
+}
+
+.doctor-portal .patient-settings-section,
+.doctor-portal .patient-settings-item {
+  background: #FFFFFF;
+  background-color: var(--color-surface);
+  background-image: none;
+  border-top: 1px solid var(--doctor-card-border);
+  border-right: 1px solid var(--doctor-card-border);
+  border-bottom: 1px solid var(--doctor-card-border);
+  border-left: 4px solid var(--color-primary);
+  border-radius: 14px;
+  box-shadow: var(--doctor-shadow-inset-card);
+  transition: var(--doctor-transition);
+}
+
+.doctor-portal .patient-settings-export-bar {
+  background-color: #F1F7FC;
+  border: 1px solid rgba(3, 105, 161, 0.20);
+}
+
+.doctor-portal .patient-settings-divider {
+  border-color: rgba(3, 105, 161, 0.16);
+}
+
+.doctor-portal .patient-settings-option {
+  background-color: #FFFFFF;
+  border: 1.5px solid rgba(3, 105, 161, 0.20);
+  color: var(--color-text-primary);
+  box-shadow: 0 1px 3px rgba(16, 45, 73, 0.04);
+  transition: var(--doctor-transition);
+}
+
+.doctor-portal .patient-settings-option .patient-settings-dot {
+  background-color: rgba(3, 105, 161, 0.30);
+}
+
+.doctor-portal .patient-settings-option-icon {
+  background-color: #F1F7FC;
+  border-color: rgba(3, 105, 161, 0.20);
+  color: var(--color-primary);
+}
+
+.doctor-portal .patient-settings-option.patient-settings-option-active {
+  background-color: var(--color-highlight);
+  border-color: var(--color-primary);
+  color: var(--color-primary-900);
+  box-shadow:
+    0 0 0 2px rgba(3, 105, 161, 0.16),
+    0 2px 8px rgba(16, 45, 73, 0.08);
+}
+
+.doctor-portal .patient-settings-option.patient-settings-option-active .patient-settings-dot {
+  background-color: var(--color-primary);
+}
+
+.doctor-portal .patient-settings-option.patient-settings-option-active .patient-settings-option-icon {
+  background-color: #FFFFFF;
+  border-color: rgba(3, 105, 161, 0.32);
+  color: var(--color-primary);
+}
+
+.doctor-portal .patient-settings-checkbox,
+.doctor-portal .patient-settings-radio {
+  accent-color: var(--color-primary);
+}
+
+.doctor-portal .patient-settings-page input:not([type="checkbox"]):not([type="radio"]),
+.doctor-portal .patient-settings-page select,
+.doctor-portal .patient-settings-page textarea {
+  background-color: #FFFFFF;
+  border: 1.5px solid rgba(3, 105, 161, 0.26);
+  color: var(--color-text-primary);
+  box-shadow: 0 1px 2px rgba(16, 45, 73, 0.04);
+}
+
+.doctor-portal .patient-settings-page input:not([type="checkbox"]):not([type="radio"]):focus,
+.doctor-portal .patient-settings-page select:focus,
+.doctor-portal .patient-settings-page textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+  outline: none;
+}
+
+.doctor-portal .patient-settings-notice {
+  background-color: #FFFBEB;
+  border: 1px solid #FDE68A;
+  box-shadow: 0 1px 4px rgba(180, 83, 9, 0.06);
+}
+
+.doctor-portal .patient-settings-danger-zone {
+  background-color: #FEF2F2;
+  border: 1px solid #FECACA;
+  box-shadow: 0 1px 4px rgba(185, 28, 28, 0.06);
+}
+
+/* --------------------------------------------------------------------------
+   9. Desktop Premium Hover Elevation (Disabled on Touch Devices)
+   -------------------------------------------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  .doctor-portal .doctor-page-heading:hover,
+  .doctor-portal .profile-page-header:hover {
+    transform: translateY(-2px);
+    border-color: var(--doctor-heading-border-hover);
+    box-shadow: var(--doctor-heading-shadow-hover);
+  }
+
+  .doctor-portal .aarovya-card:hover,
+  .doctor-portal .aarovya-section-box:hover,
+  .doctor-portal .section-box:hover,
+  .doctor-portal main .bg-white.rounded-3xl:not([class*="opacity-"]):hover,
+  .doctor-portal main .bg-white.rounded-2xl:not(.doctor-page-heading):hover,
+  .doctor-portal main .bg-surface.rounded-3xl:hover,
+  .doctor-portal main .bg-surface.rounded-2xl:not(.doctor-page-heading):hover,
+  .doctor-portal main .rounded-2xl.\!bg-white:not(.doctor-page-heading):hover,
+  .doctor-portal .profile-form-card:hover,
+  .doctor-portal .profile-overview-card:hover,
+  .doctor-portal .profile-sections-card:hover,
+  .doctor-portal .patient-settings-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--doctor-shadow-card-hover);
+  }
+
+  .doctor-portal .aarovya-card:hover,
+  .doctor-portal .section-box:hover,
+  .doctor-portal .profile-form-card:hover,
+  .doctor-portal .profile-overview-card:hover,
+  .doctor-portal .profile-sections-card:hover,
+  .doctor-portal .patient-settings-card:hover {
+    border-right-color: var(--doctor-card-border-hover);
+    border-bottom-color: var(--doctor-card-border-hover);
+    border-left-color: var(--doctor-card-border-hover);
+  }
+
+  .doctor-portal .aarovya-section-box:hover,
+  .doctor-portal main .bg-white.rounded-3xl:not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-dashed"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-sky-"]):not([class*="border-blue-"]):not([class*="border-primary"]):hover,
+  .doctor-portal main .bg-white.rounded-2xl:not(.doctor-page-heading):not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-dashed"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-sky-"]):not([class*="border-blue-"]):not([class*="border-primary"]):hover,
+  .doctor-portal main .bg-surface.rounded-3xl:not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-dashed"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-sky-"]):not([class*="border-blue-"]):not([class*="border-primary"]):hover,
+  .doctor-portal main .bg-surface.rounded-2xl:not(.doctor-page-heading):not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-dashed"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-sky-"]):not([class*="border-blue-"]):not([class*="border-primary"]):hover {
+    border-color: var(--doctor-card-border-hover);
+  }
+
+  /* Do not lift static tab bars, dashed empty states, or full form consoles */
+  .doctor-portal main .inline-flex.bg-surface.rounded-2xl:hover,
+  .doctor-portal main .flex.bg-surface.rounded-2xl.p-1\.5:hover,
+  .doctor-portal main .border-dashed.rounded-2xl:hover,
+  .doctor-portal main .border-dashed.rounded-3xl:hover,
+  .doctor-portal main form.rounded-2xl:not([class*="border-t-4"]):hover,
+  .doctor-portal main .bg-surface.rounded-2xl.border-t-4:hover,
+  .doctor-portal main .\!bg-white.rounded-2xl.border-t-4:hover,
+  .doctor-portal main .bg-white.rounded-2xl.border-t-4:hover,
+  .doctor-portal main .bg-white.rounded-3xl.overflow-hidden:has(> div > table):hover,
+  .doctor-portal main .bg-surface.rounded-3xl.overflow-hidden:has(> div > table):hover,
+  .doctor-portal main .bg-surface.rounded-2xl.overflow-hidden:has(> div > table):hover,
+  .doctor-portal main .bg-white.rounded-2xl.overflow-hidden:has(> div > table):hover {
+    transform: none;
+  }
+
+  /* Nested Item Cards & Checklist Buttons (Subtle 2px lift) */
+  .doctor-portal .aarovya-subcard:hover,
+  .doctor-portal main .aarovya-card .space-y-2\.5 > div.rounded-xl:hover,
+  .doctor-portal main .aarovya-card .space-y-2\.5 > button.rounded-xl:hover,
+  .doctor-portal .profile-section-item:hover,
+  .doctor-portal .patient-settings-section:hover,
+  .doctor-portal .patient-settings-item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--doctor-shadow-inset-card-hover);
+  }
+
+  .doctor-portal .patient-settings-option:hover {
+    border-color: var(--doctor-card-border-hover);
+    background-color: #F1F7FC;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(16, 45, 73, 0.08);
+  }
+
+  .doctor-portal .patient-settings-option.patient-settings-option-active:hover {
+    background-color: var(--color-highlight);
+    border-color: var(--color-primary);
+  }
+
+  /* Gradient KPI Cards Hover (Matched Deeper Shadows) */
+  .doctor-portal main [class*="bg-gradient-to-br"][class*="from-[#1D4ED8]"]:hover {
+    transform: translateY(-4px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), var(--doctor-shadow-kpi-blue-hover);
+  }
+
+  .doctor-portal main [class*="bg-gradient-to-br"][class*="from-[#0E7490]"]:hover {
+    transform: translateY(-4px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), var(--doctor-shadow-kpi-teal-hover);
+  }
+
+  .doctor-portal main [class*="bg-gradient-to-br"][class*="from-[#EA580C]"]:hover {
+    transform: translateY(-4px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), var(--doctor-shadow-kpi-amber-hover);
+  }
+
+  .doctor-portal main [class*="bg-gradient-to-br"][class*="from-[#3730A3]"]:hover {
+    transform: translateY(-4px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), var(--doctor-shadow-kpi-indigo-hover);
+  }
+
+  .doctor-portal main [class*="bg-gradient-to-br"][class*="from-[#125C40]"]:hover {
+    transform: translateY(-4px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), var(--doctor-shadow-kpi-emerald-hover);
+  }
+
+  .doctor-portal main [class*="bg-gradient-to-br"][class*="from-[#6D28D9]"]:hover {
+    transform: translateY(-4px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), var(--doctor-shadow-kpi-violet-hover);
+  }
+
+  .doctor-portal main [class*="bg-gradient-to-br"][class*="from-[#9A3412]"]:hover {
+    transform: translateY(-4px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), var(--doctor-shadow-kpi-orange-hover);
+  }
+
+  .doctor-portal main [class*="bg-gradient-to-br"][class*="from-[#B91C1C]"]:hover {
+    transform: translateY(-4px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), var(--doctor-shadow-kpi-rose-hover);
+  }
+
+  /* Dark Clinical-Blue Spotlight Card Hover */
+  .doctor-portal main [class*="bg-gradient-to-br"][class*="from-[#102D49]"]:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.26);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      var(--doctor-shadow-dark-hover);
+  }
+
+  .doctor-portal main button.rounded-2xl.bg-surface:hover {
+    transform: translateY(-4px);
+    border-color: var(--doctor-card-border-hover);
+    box-shadow: var(--doctor-shadow-card-hover);
+  }
+
+  /* Table Container shadow deepen (steady scrolling) */
+  .doctor-portal main div.overflow-hidden.rounded-2xl:has(> div > table):hover,
+  .doctor-portal main div.overflow-hidden.rounded-3xl:has(> div > table):hover {
+    box-shadow: var(--doctor-shadow-card-hover);
+    border-right-color: var(--doctor-card-border-hover);
+    border-bottom-color: var(--doctor-card-border-hover);
+    border-left-color: var(--doctor-card-border-hover);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   10. Accessible Focus-Visible Rings & Typography Polish
+   -------------------------------------------------------------------------- */
+.doctor-portal main .aarovya-card:focus-visible,
+.doctor-portal main button.rounded-2xl:focus-visible,
+.doctor-portal main a.rounded-xl:focus-visible,
+.doctor-portal main button.rounded-xl:focus-visible,
+.doctor-portal main div[tabindex]:focus-visible,
+.doctor-portal .profile-section-item:focus-visible,
+.doctor-portal .patient-settings-option:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px rgba(3, 105, 161, 0.28),
+    var(--doctor-shadow-card-hover);
+}
+
+.doctor-portal main .aarovya-card > .border-b {
+  border-bottom-color: rgba(3, 105, 161, 0.14);
+}
+
+.doctor-portal main .type-section-heading,
+.doctor-portal main .type-card-heading {
+  letter-spacing: -0.01em;
+}

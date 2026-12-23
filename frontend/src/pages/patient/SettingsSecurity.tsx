@@ -143,7 +143,7 @@ export const SettingsSecurity: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 w-full">
+    <div className="patient-settings-page space-y-6 w-full">
       <PageHeader
         title="Account Settings & Privacy"
         subtitle="Manage account password, security preferences, data exports, and grievances"
@@ -151,6 +151,7 @@ export const SettingsSecurity: React.FC = () => {
 
       {/* Navigation Tabs */}
       <Tabs
+        className="patient-settings-tabs"
         tabs={[
           { id: 'security', label: 'Security & Password', icon: <Lock className="w-4 h-4" /> },
           { id: 'export', label: 'Data Export', count: exports.length, icon: <Download className="w-4 h-4" /> },
@@ -165,9 +166,9 @@ export const SettingsSecurity: React.FC = () => {
           TAB 1: SECURITY & TWO-FACTOR AUTHENTICATION
       ======================================================== */}
       {activeTab === 'security' && (
-        <div className="bg-surface rounded-2xl border-[1.5px] border-borderLight border-t-4 border-t-primary p-6 sm:p-8 shadow-card space-y-6">
+        <div className="patient-settings-card bg-surface rounded-2xl border-[1.5px] border-borderLight border-t-4 border-t-primary p-6 sm:p-8 shadow-card space-y-6">
           {/* App Display Language Selection */}
-          <div className="p-5 rounded-2xl bg-surfaceElevated border-[1.5px] border-borderLight border-l-4 border-l-indigo-600 space-y-3">
+          <div className="patient-settings-section p-5 rounded-2xl bg-surfaceElevated border-[1.5px] border-borderLight border-l-4 border-l-indigo-600 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h3 className="font-bold text-textPrimary text-base">{t('displayLanguageTitle')}</h3>
@@ -211,11 +212,11 @@ export const SettingsSecurity: React.FC = () => {
                       setLanguage(langOpt.id);
                       showToast(`Language changed to ${langOpt.label}.`, 'success');
                     }}
-                    className={`p-3.5 rounded-xl border-2 text-left transition-all flex items-center gap-3 cursor-pointer ${
-                      isSelected ? langOpt.active : langOpt.idle
-                    }`}
+                    className={`patient-settings-option ${
+                      isSelected ? 'patient-settings-option-active ' + langOpt.active : langOpt.idle
+                    } p-3.5 rounded-xl border-2 text-left transition-all flex items-center gap-3 cursor-pointer`}
                   >
-                    <div className="w-9 h-9 rounded-lg bg-white border border-borderLight flex items-center justify-center flex-shrink-0 text-primary">
+                    <div className="patient-settings-option-icon w-9 h-9 rounded-lg bg-white border border-borderLight flex items-center justify-center flex-shrink-0 text-primary">
                       <Globe className="w-4 h-4" aria-hidden="true" />
                     </div>
                     <div className="min-w-0">
@@ -228,7 +229,7 @@ export const SettingsSecurity: React.FC = () => {
             </div>
           </div>
 
-          <div className="border-b border-borderLight pb-3">
+          <div className="patient-settings-divider border-b border-borderLight pb-3">
             <h3 className="font-bold text-textPrimary text-lg">Security &amp; Authentication</h3>
             <p className="text-sm text-textSecondary mt-0.5">
               Protect your AAROVYA account with two-factor authentication and a strong password.
@@ -236,7 +237,7 @@ export const SettingsSecurity: React.FC = () => {
           </div>
 
           <form onSubmit={handleUpdateSecuritySettings} className="space-y-5">
-            <div className="p-5 rounded-2xl bg-surfaceElevated border-[1.5px] border-borderLight border-l-4 border-l-primary space-y-4">
+            <div className="patient-settings-section p-5 rounded-2xl bg-surfaceElevated border-[1.5px] border-borderLight border-l-4 border-l-primary space-y-4">
               <div className="flex items-center justify-between gap-4">
                 <div className="space-y-0.5">
                   <span className="font-bold text-textPrimary text-[15px] flex items-center gap-2">
@@ -251,12 +252,12 @@ export const SettingsSecurity: React.FC = () => {
                   type="checkbox"
                   checked={twoFactorEnabled}
                   onChange={(e) => setTwoFactorEnabled(e.target.checked)}
-                  className="w-5 h-5 text-primary rounded border-borderStrong cursor-pointer"
+                  className="patient-settings-checkbox w-5 h-5 text-primary rounded border-borderStrong cursor-pointer"
                 />
               </div>
 
               {twoFactorEnabled && (
-                <div className="pt-3 border-t border-borderLight">
+                <div className="patient-settings-divider pt-3 border-t border-borderLight">
                   <label className="text-[13px] font-bold text-textPrimary block mb-2.5">
                     Preferred Verification Method:
                   </label>
@@ -288,9 +289,9 @@ export const SettingsSecurity: React.FC = () => {
                       return (
                         <label
                           key={m.id}
-                          className={`flex items-center justify-between gap-2.5 p-3.5 rounded-xl border-2 cursor-pointer transition-all ${
-                            active ? m.activeClass : m.idleClass
-                          }`}
+                          className={`patient-settings-option ${
+                            active ? 'patient-settings-option-active ' + m.activeClass : m.idleClass
+                          } flex items-center justify-between gap-2.5 p-3.5 rounded-xl border-2 cursor-pointer transition-all`}
                         >
                           <div className="flex items-center gap-2.5">
                             <input
@@ -298,11 +299,11 @@ export const SettingsSecurity: React.FC = () => {
                               name="mfaMethod"
                               checked={active}
                               onChange={() => setMfaMethod(m.id as any)}
-                              className="text-primary"
+                              className="patient-settings-radio text-primary"
                             />
                             <span className="font-bold text-[13.5px]">{m.label}</span>
                           </div>
-                          <span className={`w-2.5 h-2.5 rounded-full flex-shrink-0 ${m.dotClass}`} />
+                          <span className={`patient-settings-dot w-2.5 h-2.5 rounded-full flex-shrink-0 ${m.dotClass}`} />
                         </label>
                       );
                     })}
@@ -311,7 +312,7 @@ export const SettingsSecurity: React.FC = () => {
               )}
             </div>
 
-            <div className="p-5 rounded-2xl bg-surfaceElevated border-[1.5px] border-borderLight border-l-4 border-l-emerald-600 space-y-4">
+            <div className="patient-settings-section p-5 rounded-2xl bg-surfaceElevated border-[1.5px] border-borderLight border-l-4 border-l-emerald-600 space-y-4">
               <Input
                 label="Account Recovery Email"
                 type="email"
@@ -328,7 +329,7 @@ export const SettingsSecurity: React.FC = () => {
           </form>
 
           {/* Password Change */}
-          <form onSubmit={handlePasswordChange} className="p-5 rounded-2xl bg-surfaceElevated border-[1.5px] border-borderLight border-l-4 border-l-sky-600 space-y-4">
+          <form onSubmit={handlePasswordChange} className="patient-settings-section p-5 rounded-2xl bg-surfaceElevated border-[1.5px] border-borderLight border-l-4 border-l-sky-600 space-y-4">
             <h4 className="font-bold text-textPrimary text-base">Change Password</h4>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <Input
@@ -348,7 +349,7 @@ export const SettingsSecurity: React.FC = () => {
                 placeholder="At least 8 characters"
               />
             </div>
-            <Button type="submit" variant="outline" size="md">
+            <Button type="submit" variant="primary" size="md">
               Update Password
             </Button>
           </form>
@@ -360,15 +361,15 @@ export const SettingsSecurity: React.FC = () => {
       ======================================================== */}
       {activeTab === 'export' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-2xl border-2 border-borderLight border-t-4 border-t-primary p-6 sm:p-8 shadow-card space-y-5">
-            <div className="border-b border-borderLight pb-3">
+          <div className="patient-settings-card bg-white rounded-2xl border-2 border-borderLight border-t-4 border-t-primary p-6 sm:p-8 shadow-card space-y-5">
+            <div className="patient-settings-divider border-b border-borderLight pb-3">
               <h3 className="font-bold text-textPrimary text-lg">Data Export &amp; Downloads</h3>
               <p className="text-sm text-textSecondary mt-0.5">
                 Download a complete copy of your records and account history in standard formats.
               </p>
             </div>
 
-            <div className="p-4 rounded-2xl bg-primary-50/50 border border-primary/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
+            <div className="patient-settings-section patient-settings-export-bar p-4 rounded-2xl bg-primary-50/50 border border-primary/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-xs">
               <div className="space-y-1">
                 <span className="font-bold text-navy block text-sm">Generate Complete Health Archive:</span>
                 <p className="text-textSecondary">
@@ -376,7 +377,7 @@ export const SettingsSecurity: React.FC = () => {
                 </p>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <Select
                   value={exportFormat}
                   onChange={(e) => setExportFormat(e.target.value as any)}
@@ -402,22 +403,22 @@ export const SettingsSecurity: React.FC = () => {
             <div className="space-y-3 pt-3">
               <h4 className="font-bold text-navy text-xs uppercase tracking-wider">Available Export Packages:</h4>
               {exports.map((exp) => (
-                <div key={exp.id} className="p-4 rounded-2xl bg-surfaceElevated border-[1.5px] border-borderLight border-l-4 border-l-primary flex items-center justify-between text-xs">
+                <div key={exp.id} className="patient-settings-item p-4 rounded-2xl bg-surfaceElevated border-[1.5px] border-borderLight border-l-4 border-l-primary flex flex-wrap items-center justify-between gap-3 text-xs">
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <FileArchive className="w-4 h-4 text-primary" />
                       <strong className="text-navy">AAROVYA Health Export ({exp.format})</strong>
                       <Badge variant="verified">Ready for Download</Badge>
                     </div>
-                    <span className="text-slate-400 text-[11px] block mt-1">Generated: {exp.requestDate} · Valid for {exp.expiresAt}</span>
+                    <span className="patient-settings-meta text-slate-400 text-[11px] block mt-1">Generated: {exp.requestDate} · Valid for {exp.expiresAt}</span>
                   </div>
 
                   <a
                     href={exp.downloadUrl || '#'}
                     download={`aarovya_export_${exp.format.toLowerCase()}.zip`}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-primary text-white text-xs font-bold rounded-xl hover:bg-primary-dark transition-colors"
+                    className="aarovya-btn aarovya-btn--primary aarovya-btn--sm"
                   >
-                    <Download className="w-3.5 h-3.5" />
+                    <Download className="w-4 h-4" aria-hidden="true" />
                     <span>Download ZIP</span>
                   </a>
                 </div>
@@ -432,8 +433,8 @@ export const SettingsSecurity: React.FC = () => {
       ======================================================== */}
       {activeTab === 'grievance' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-2xl border-2 border-borderLight border-t-4 border-t-primary p-6 sm:p-8 shadow-card space-y-5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-borderLight gap-3">
+          <div className="patient-settings-card bg-white rounded-2xl border-2 border-borderLight border-t-4 border-t-primary p-6 sm:p-8 shadow-card space-y-5">
+            <div className="patient-settings-divider flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-borderLight gap-3">
               <div>
                 <h3 className="font-bold text-textPrimary text-lg">
                   {activeRole === 'patient'
@@ -459,7 +460,7 @@ export const SettingsSecurity: React.FC = () => {
               {complaints.map((c) => (
                 <div
                   key={c.id}
-                  className="p-5 rounded-2xl bg-surfaceElevated border-[1.5px] border-borderLight border-l-4 border-l-primary text-sm space-y-3"
+                  className="patient-settings-item p-5 rounded-2xl bg-surfaceElevated border-[1.5px] border-borderLight border-l-4 border-l-primary text-sm space-y-3"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
@@ -479,7 +480,7 @@ export const SettingsSecurity: React.FC = () => {
                     </Badge>
                   </div>
 
-                  <div className="bg-white p-3.5 rounded-xl border border-borderStrong/60 text-textPrimary text-[13.5px] leading-relaxed shadow-xs">
+                  <div className="patient-settings-note bg-white p-3.5 rounded-xl border border-borderStrong/60 text-textPrimary text-[13.5px] leading-relaxed shadow-xs">
                     {c.description}
                   </div>
 
@@ -499,15 +500,15 @@ export const SettingsSecurity: React.FC = () => {
           TAB 4: RETENTION & LEGAL-HOLD RESTRICTIONS
       ======================================================== */}
       {activeTab === 'lifecycle' && (
-        <div className="bg-surface rounded-3xl border-[1.5px] border-borderLight border-t-4 border-t-primary p-6 sm:p-8 shadow-card space-y-6">
-          <div className="border-b border-borderLight pb-3">
+        <div className="patient-settings-card bg-surface rounded-3xl border-[1.5px] border-borderLight border-t-4 border-t-primary p-6 sm:p-8 shadow-card space-y-6">
+          <div className="patient-settings-divider border-b border-borderLight pb-3">
             <h3 className="font-extrabold text-navy text-base">Statutory Retention & Account Lifecycle Rights</h3>
             <p className="text-xs text-textSecondary mt-0.5">
               ABDM and medical governance legal-hold compliance rules
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
+          <div className="patient-settings-notice p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
             <span className="font-bold text-sm block flex items-center gap-1.5">
               <Scale className="w-4 h-4 text-amber-600" />
               Statutory Medical Retention Policy:
@@ -518,7 +519,7 @@ export const SettingsSecurity: React.FC = () => {
           </div>
 
           {/* Account Closure Section */}
-          <div className="p-5 rounded-2xl bg-rose-50/40 border border-rose-200 text-xs space-y-3">
+          <div className="patient-settings-danger-zone p-5 rounded-2xl bg-rose-50/40 border border-rose-200 text-xs space-y-3">
             <div>
               <h4 className="font-extrabold text-danger text-sm">Account Deletion & Data Erasure</h4>
               <p className="text-textSecondary mt-0.5">
@@ -570,15 +571,15 @@ export const SettingsSecurity: React.FC = () => {
             ]}
           />
           <Input label="Subject" isRequired value={complaintSubject} onChange={(e) => setComplaintSubject(e.target.value)} placeholder="Summary of dispute" />
-          <div className="space-y-1">
-            <label className="font-bold text-navy uppercase tracking-wider block text-[11px]">Detailed Statement of Grievance</label>
+          <div className="space-y-1.5">
+            <label className="type-form-label block">Detailed Statement of Grievance</label>
             <textarea
               required
               rows={4}
               value={complaintDesc}
               onChange={(e) => setComplaintDesc(e.target.value)}
               placeholder="Provide exact event timestamps, practitioner names, and reference records..."
-              className="w-full px-3 py-2 text-xs border border-borderLight rounded-xl"
+              className="w-full px-3.5 py-2.5 text-[14.5px] placeholder:text-[13px] border border-borderLight rounded-xl"
             />
           </div>
           <div className="pt-4 flex justify-end gap-2 border-t border-borderLight">

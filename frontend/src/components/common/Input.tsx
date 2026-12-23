@@ -35,7 +35,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-[13.5px] font-semibold text-textPrimary leading-[1.4]"
+            className="block text-[14.5px] font-semibold text-textPrimary leading-[1.4]"
           >
             {label}
             {isRequired && <span className="text-danger ml-0.5" aria-hidden="true">*</span>}
@@ -59,8 +59,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             aria-invalid={!!error}
             aria-describedby={error ? errorId : helperText ? helperId : undefined}
             className={`
-              w-full min-h-[44px] text-[15px] leading-[1.4] bg-inputSurface border-[1.5px] rounded-lg text-textPrimary transition-all duration-150 shadow-2xs
-              placeholder:text-textMuted placeholder:text-sm focus:bg-white focus:outline-none focus:ring-4
+              w-full min-h-[44px] text-[14.5px] leading-[1.4] bg-inputSurface border-[1.5px] rounded-lg text-textPrimary transition-all duration-150 shadow-2xs
+              placeholder:text-textMuted placeholder:text-[13px] placeholder:font-normal focus:bg-white focus:outline-none focus:ring-4
               disabled:bg-slate-100 disabled:text-slate-500 disabled:border-slate-200 disabled:cursor-not-allowed
               ${leftIcon ? 'pl-10' : 'pl-3.5'}
               ${rightIcon || error ? 'pr-10' : 'pr-3.5'}
@@ -94,7 +94,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         )}
 
         {!error && helperText && (
-          <p id={helperId} className="text-xs text-textSecondary leading-[1.4] mt-1">
+          <p id={helperId} className="text-[12.5px] text-textSecondary leading-[1.4] mt-1">
             {helperText}
           </p>
         )}

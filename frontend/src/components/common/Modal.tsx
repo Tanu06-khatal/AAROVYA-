@@ -109,15 +109,15 @@ export const Modal: React.FC<ModalProps> = ({
           {(title || showCloseButton) && (
             <div className="flex items-start justify-between pb-4 border-b border-borderLight flex-shrink-0">
               <div>
-                {title && <h3 id={titleId} className="text-lg font-bold text-navy">{title}</h3>}
-                {description && <p id={descId} className="text-xs sm:text-sm text-textSecondary mt-0.5">{description}</p>}
+                {title && <h3 id={titleId} className="text-[18px] font-semibold leading-[1.35] text-navy">{title}</h3>}
+                {description && <p id={descId} className="text-[13.5px] leading-[1.45] text-textSecondary mt-1">{description}</p>}
               </div>
               {showCloseButton && (
                 <button
                   type="button"
                   onClick={onClose}
                   aria-label="Close dialog"
-                  className="rounded-lg p-1.5 text-textSecondary hover:text-navy hover:bg-slate-100 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary -mr-1"
+                  className="aarovya-btn aarovya-btn--ghost aarovya-btn--icon-sm -mr-1"
                 >
                   <X className="w-5 h-5" aria-hidden="true" />
                 </button>

@@ -41,7 +41,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         {label && (
           <label
             htmlFor={selectId}
-            className="block text-[13.5px] font-semibold text-textPrimary leading-[1.4]"
+            className="block text-[14.5px] font-semibold text-textPrimary leading-[1.4]"
           >
             {label}
             {isRequired && <span className="text-danger ml-0.5" aria-hidden="true">*</span>}
@@ -56,7 +56,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             aria-invalid={!!error}
             aria-describedby={error ? errorId : helperText ? helperId : undefined}
             className={`
-              w-full min-h-[44px] text-[15px] leading-[1.4] bg-inputSurface border-[1.5px] rounded-lg text-textPrimary transition-all duration-150 shadow-2xs
+              w-full min-h-[44px] text-[14.5px] leading-[1.4] bg-inputSurface border-[1.5px] rounded-lg text-textPrimary transition-all duration-150 shadow-2xs
               appearance-none pl-3.5 pr-10 py-2.5 focus:bg-white focus:outline-none focus:ring-4
               disabled:bg-slate-100 disabled:text-slate-500 disabled:border-slate-200 disabled:cursor-not-allowed
               ${
@@ -93,7 +93,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         )}
 
         {!error && helperText && (
-          <p id={helperId} className="text-xs text-textSecondary leading-[1.4] mt-1">
+          <p id={helperId} className="text-[12.5px] text-textSecondary leading-[1.4] mt-1">
             {helperText}
           </p>
         )}

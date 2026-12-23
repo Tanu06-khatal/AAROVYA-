@@ -1,0 +1,52 @@
+/* ==========================================================================
+   AAROVYA GLOBAL BASE STYLES
+   Document roots, scrollbars, and default canvas background.
+   ========================================================================== */
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px;
+  color: var(--color-text-primary);
+  background-color: var(--color-background);
+  scroll-behavior: smooth;
+  color-scheme: light;
+}
+
+body {
+  font-size: 0.96875rem;
+  line-height: 1.55;
+  color: var(--color-text-primary);
+  background-color: var(--color-background);
+}
+
+main {
+  background-color: var(--color-background);
+  min-height: 100%;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary);
+}

@@ -22,6 +22,23 @@ interface RegisterData {
   password: string;
 }
 
+export interface ProfileSetupData {
+  dateOfBirth?: string;
+  gender?: string;
+  bloodGroup?: string;
+  address?: string;
+  emergencyContact?: string;
+  specialization?: string;
+  qualification?: string;
+  medicalRegistrationNumber?: string;
+  yearsOfExperience?: number;
+  clinicAddress?: string;
+  laboratoryName?: string;
+  registrationNumber?: string;
+  laboratoryAddress?: string;
+  contactPerson?: string;
+}
+
 interface AuthContextType {
   user: User | null;
   role: UserRole | null;
@@ -40,7 +57,10 @@ interface AuthContextType {
     rememberMe?: boolean
   ) => Promise<User>;
   register: (accountData: RegisterData) => Promise<User>;
-  completeProfile: (profileData: Partial<User>) => Promise<boolean>;
+  completeProfile: (
+    profileData: ProfileSetupData,
+    updateExistingProfile: boolean
+  ) => Promise<boolean>;
   logout: () => void;
   updateUserProfile: (data: Partial<User>) => void;
 }
@@ -72,6 +92,13 @@ const ROLE_DISPLAY_NAMES: Record<UserRole, string> = {
   admin: 'Administrator',
 };
 
+const PROFILE_ENDPOINT_BY_ROLE: Record<UserRole, string> = {
+  patient: '/api/patient-profiles/me',
+  doctor: '/api/doctor-profiles/me',
+  laboratory: '/api/laboratory-profiles/me',
+  admin: '/api/users',
+};
+
 function getInitialAuthState(): { user: User | null; role: UserRole | null; rememberMe: boolean } {
   const { userJson, token, rememberMe } = readStoredSession();
   if (!userJson) {
@@ -98,15 +125,8 @@ function getInitialAuthState(): { user: User | null; role: UserRole | null; reme
 }
 
 async function verifyRoleWithBackendEndpoint(expectedRole: UserRole, token: string): Promise<boolean> {
-  const endpointByRole: Record<UserRole, string> = {
-    patient: '/api/patient-profiles/me',
-    doctor: '/api/doctor-profiles/me',
-    laboratory: '/api/laboratory-profiles/me',
-    admin: '/api/users',
-  };
-
   try {
-    await apiRequest(endpointByRole[expectedRole], {
+    await apiRequest(PROFILE_ENDPOINT_BY_ROLE[expectedRole], {
       method: 'GET',
       headers: { Authorization: `Bearer ${token}` },
       skipAuth: true,
@@ -120,6 +140,20 @@ async function verifyRoleWithBackendEndpoint(expectedRole: UserRole, token: stri
       if (err.status === 401) throw err;
     }
     return false;
+  }
+}
+
+async function hasExistingRoleProfile(role: RegularUserRole, token: string): Promise<boolean> {
+  try {
+    const profile = await apiRequest<unknown>(PROFILE_ENDPOINT_BY_ROLE[role], {
+      method: 'GET',
+      headers: { Authorization: `Bearer ${token}` },
+      skipAuth: true,
+    });
+    return typeof profile === 'object' && profile !== null && !Array.isArray(profile);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) return false;
+    throw err;
   }
 }
 
@@ -204,7 +238,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         email: String(response.email ?? cleanEmail),
         phone: typeof response.mobileNumber === 'string' ? response.mobileNumber : '',
         role: authenticatedRole,
-        isProfileComplete: true,
+        isProfileComplete: await hasExistingRoleProfile(authenticatedRole, token),
       };
 
       setSessionExpiredMessage(null);
@@ -447,34 +481,67 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return newUser;
   };
 
-  const completeProfile = async (profileData: Partial<User>): Promise<boolean> => {
+  const completeProfile = async (
+    profileData: ProfileSetupData,
+    updateExistingProfile: boolean
+  ): Promise<boolean> => {
     if (!user || !role) return false;
+    if (!IS_BACKEND_CONFIGURED) {
+      const demoUser: User = {
+        ...user,
+        role,
+        isProfileComplete: true,
+      };
+      setUser(demoUser);
+      persistAuthSession(JSON.stringify(demoUser), role, null, rememberSession);
+      return true;
+    }
+
+    let payload: Record<string, string | number | undefined>;
+    switch (role) {
+      case 'patient':
+        payload = {
+          dateOfBirth: profileData.dateOfBirth,
+          gender: profileData.gender,
+          bloodGroup: profileData.bloodGroup,
+          address: profileData.address,
+          emergencyContact: profileData.emergencyContact,
+        };
+        break;
+      case 'doctor':
+        payload = {
+          specialization: profileData.specialization,
+          qualification: profileData.qualification,
+          medicalRegistrationNumber: profileData.medicalRegistrationNumber,
+          yearsOfExperience: profileData.yearsOfExperience,
+          clinicAddress: profileData.clinicAddress,
+        };
+        break;
+      case 'laboratory':
+        payload = {
+          laboratoryName: profileData.laboratoryName,
+          registrationNumber: profileData.registrationNumber,
+          laboratoryAddress: profileData.laboratoryAddress,
+          contactPerson: profileData.contactPerson,
+        };
+        break;
+      case 'admin':
+        throw new Error('Administrator accounts do not use role profile setup.');
+    }
+
+    await apiRequest(PROFILE_ENDPOINT_BY_ROLE[role], {
+      method: updateExistingProfile ? 'PUT' : 'POST',
+      body: JSON.stringify(payload),
+    });
 
     const updatedUser: User = {
       ...user,
-      ...profileData,
-      role, // Preserve authenticated role — never allow client profile edit to escalate role
+      role,
       isProfileComplete: true,
     };
-
     setUser(updatedUser);
     const { token } = readStoredSession();
     persistAuthSession(JSON.stringify(updatedUser), role, token, rememberSession);
-
-    if (!IS_BACKEND_CONFIGURED) {
-      try {
-        const registered: StoredDemoRecord[] = JSON.parse(localStorage.getItem('aarovya_registered_users') || '[]');
-        const updatedList = registered.map((u) =>
-          u.id === updatedUser.id || u.email?.toLowerCase() === updatedUser.email.toLowerCase()
-            ? { ...u, ...updatedUser }
-            : u
-        );
-        localStorage.setItem('aarovya_registered_users', JSON.stringify(updatedList));
-      } catch {
-        // ignore storage errors
-      }
-    }
-
     return true;
   };
 

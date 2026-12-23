@@ -1,0 +1,191 @@
+/* ==========================================================================
+   AAROVYA UTILITIES, KEYFRAME ANIMATIONS & CSS-VAR ALPHA HELPERS
+   ========================================================================== */
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Interactive ECG Heartline, Blinking Heart & Highlighted Card Animations */
+@keyframes ecg-flow {
+  0% {
+    stroke-dashoffset: 660;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes ecg-scan {
+  0% {
+    transform: translateX(-120%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(420%);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse-halo {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+@keyframes auth-ken-burns {
+  0% {
+    transform: scale(1) translateY(0px);
+  }
+  50% {
+    transform: scale(1.035) translateY(-3px);
+  }
+  100% {
+    transform: scale(1) translateY(0px);
+  }
+}
+
+@keyframes auth-progress-bar {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes heartbeat-glow {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  20% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+  40% {
+    transform: scale(0.96);
+    opacity: 0.85;
+  }
+  60% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes float-gentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes card-border-pulse {
+  0%, 100% {
+    box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.12), 0 0 0 2px var(--color-primary-200);
+  }
+  50% {
+    box-shadow: 0 14px 34px -8px rgba(15, 23, 42, 0.16), 0 0 0 4px var(--color-primary-300);
+  }
+}
+
+.animate-ecg-flow {
+  stroke-dasharray: 220 440;
+  stroke-dashoffset: 660;
+  animation: ecg-flow 2.4s linear infinite;
+}
+
+.animate-ecg-scan {
+  animation: ecg-scan 2.8s ease-in-out infinite;
+}
+
+.animate-pulse-halo {
+  animation: pulse-halo 1.6s ease-out infinite;
+}
+
+.animate-auth-ken-burns {
+  animation: auth-ken-burns 6.5s ease-in-out infinite;
+}
+
+.animate-auth-progress {
+  transform-origin: left center;
+  animation: auth-progress-bar 3.8s linear forwards;
+}
+
+.animate-heartbeat {
+  animation: heartbeat-glow 1.35s ease-in-out infinite;
+}
+
+.animate-float-gentle {
+  animation: float-gentle 4.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-live-care-pulse-motion .animate-ecg-flow {
+    animation-duration: 4.8s !important;
+    animation-iteration-count: infinite !important;
+  }
+
+  .auth-live-care-pulse-motion .animate-ecg-scan {
+    animation-duration: 5.6s !important;
+    animation-iteration-count: infinite !important;
+  }
+
+  .auth-live-care-pulse-motion .animate-heartbeat {
+    animation-duration: 2.7s !important;
+    animation-iteration-count: infinite !important;
+  }
+
+  .auth-live-care-pulse-motion .animate-pulse-halo {
+    animation-duration: 3.2s !important;
+    animation-iteration-count: infinite !important;
+  }
+
+  .auth-live-care-pulse-motion .animate-pulse {
+    animation-duration: 4s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
+/* Alpha modifiers on CSS variable palette entries */
+.bg-primary-50\/50 {
+  background-color: color-mix(in srgb, var(--color-primary-50) 50%, transparent);
+}
+
+.hover\:bg-primary-50\/50:hover {
+  background-color: color-mix(in srgb, var(--color-primary-50) 50%, transparent);
+}
+
+.border-primary\/15 {
+  border-color: color-mix(in srgb, var(--color-primary) 15%, transparent);
+}
+
+.border-primary\/20 {
+  border-color: color-mix(in srgb, var(--color-primary) 20%, transparent);
+}
+
+.border-primary\/30 {
+  border-color: color-mix(in srgb, var(--color-primary) 30%, transparent);
+}
+
+.border-primary\/40 {
+  border-color: color-mix(in srgb, var(--color-primary) 40%, transparent);
+}

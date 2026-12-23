@@ -72,9 +72,9 @@ export const AdminSettings: React.FC<{ initialTab?: AdminSettingsTab }> = ({
   };
 
   return (
-    <div className="space-y-5 w-full">
+    <div className="admin-settings-page space-y-6 w-full">
       {/* 1. Executive Governance Header Card */}
-      <section className="bg-surface rounded-2xl border-[1.5px] border-border border-l-4 border-l-primary px-5 py-4 shadow-xs">
+      <section className="admin-page-heading bg-surface rounded-2xl border-[1.5px] border-border border-l-4 border-l-primary px-5 py-4 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary-50 text-primary text-xs font-semibold border border-primary/20">
@@ -94,7 +94,7 @@ export const AdminSettings: React.FC<{ initialTab?: AdminSettingsTab }> = ({
       </section>
 
       {/* 2. Vibrant Policy Overview KPI Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="aarovya-grid-kpi-4">
         <div className="relative overflow-hidden rounded-2xl p-4 text-white bg-gradient-to-br from-[#6D28D9] via-[#7C3AED] to-[#8B5CF6] shadow-card">
           <div className="pointer-events-none absolute -right-4 -top-4 w-16 h-16 rounded-full bg-white/15" />
           <div className="flex items-start justify-between">
@@ -158,8 +158,8 @@ export const AdminSettings: React.FC<{ initialTab?: AdminSettingsTab }> = ({
       </div>
 
       {/* 3. Navigation Rail + Form Card */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-        <div className="md:col-span-4 space-y-4">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-stretch">
+        <div className="md:col-span-4 flex flex-col gap-4 h-full">
           {/* Royal Violet Identity Spotlight Card */}
           <div className="relative overflow-hidden rounded-2xl p-5 text-white bg-gradient-to-br from-[#4C1D95] via-[#6D28D9] to-[#7C3AED] shadow-card space-y-3">
             <div className="pointer-events-none absolute -right-8 -bottom-8 w-28 h-28 rounded-full bg-white/10" />
@@ -179,7 +179,7 @@ export const AdminSettings: React.FC<{ initialTab?: AdminSettingsTab }> = ({
           </div>
 
           {/* Left Section Menu */}
-          <div className="aarovya-card p-3 space-y-1.5">
+          <div className="admin-settings-nav-card aarovya-card p-4 space-y-2 flex-1">
             {[
               { id: 'security', label: 'Security & Access Control', icon: <Lock className="w-4 h-4" /> },
               {
@@ -200,9 +200,9 @@ export const AdminSettings: React.FC<{ initialTab?: AdminSettingsTab }> = ({
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveTab(tab.id as AdminSettingsTab)}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${
+                  className={`admin-settings-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${
                     isActive
-                      ? 'bg-[#6D28D9] text-white border-[#6D28D9] shadow-xs font-bold'
+                      ? 'admin-settings-nav-btn-active bg-primary text-white border-primary font-bold'
                       : 'bg-surfaceElevated text-textPrimary border-borderLight/90 hover:bg-primary-50 hover:border-primary/40 hover:text-primary'
                   }`}
                 >
@@ -215,10 +215,10 @@ export const AdminSettings: React.FC<{ initialTab?: AdminSettingsTab }> = ({
         </div>
 
         {/* Right Form Panel */}
-        <div className="md:col-span-8">
+        <div className="md:col-span-8 flex flex-col h-full">
           {activeTab === 'security' && (
-            <form onSubmit={handleSaveSecurity} className="aarovya-card p-6 sm:p-7 space-y-5">
-              <div className="border-b border-borderLight pb-4">
+            <form onSubmit={handleSaveSecurity} className="admin-settings-card aarovya-card p-6 sm:p-8 space-y-6 flex-1 flex flex-col">
+              <div className="admin-settings-divider border-b border-borderLight pb-3.5">
                 <h3 className="type-section-heading">Security &amp; Access Control</h3>
                 <p className="type-card-desc mt-0.5">
                   Configure administrator authentication safeguards and idle timeout rules
@@ -226,7 +226,7 @@ export const AdminSettings: React.FC<{ initialTab?: AdminSettingsTab }> = ({
               </div>
 
               <div className="space-y-4">
-                <div className="flex items-center justify-between gap-4 p-4 rounded-xl bg-inputSurface border-[1.5px] border-border">
+                <div className="admin-settings-section flex items-center justify-between gap-4 p-4 sm:p-5 rounded-xl">
                   <div>
                     <h4 className="text-sm font-bold text-textPrimary">
                       Require Two-Factor Authentication (2FA)
@@ -240,11 +240,11 @@ export const AdminSettings: React.FC<{ initialTab?: AdminSettingsTab }> = ({
                     checked={require2FA}
                     onChange={(e) => setRequire2FA(e.target.checked)}
                     aria-label="Require Two-Factor Authentication"
-                    className="w-5 h-5 accent-primary rounded cursor-pointer flex-shrink-0"
+                    className="admin-settings-checkbox w-5 h-5 rounded cursor-pointer flex-shrink-0"
                   />
                 </div>
 
-                <div className="flex items-center justify-between gap-4 p-4 rounded-xl bg-inputSurface border-[1.5px] border-border">
+                <div className="admin-settings-section flex items-center justify-between gap-4 p-4 sm:p-5 rounded-xl">
                   <div>
                     <h4 className="text-sm font-bold text-textPrimary">
                       Network Subnet Allowlist
@@ -258,43 +258,45 @@ export const AdminSettings: React.FC<{ initialTab?: AdminSettingsTab }> = ({
                     checked={ipWhitelisting}
                     onChange={(e) => setIpWhitelisting(e.target.checked)}
                     aria-label="Network Subnet Allowlist"
-                    className="w-5 h-5 accent-primary rounded cursor-pointer flex-shrink-0"
+                    className="admin-settings-checkbox w-5 h-5 rounded cursor-pointer flex-shrink-0"
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label htmlFor="admin-timeout" className="type-form-label block">
-                      Session Inactivity Timeout
-                    </label>
-                    <select
-                      id="admin-timeout"
-                      value={sessionTimeout}
-                      onChange={(e) => setSessionTimeout(e.target.value)}
-                      className="aarovya-input pl-3.5 pr-3.5 font-semibold"
-                    >
-                      <option value="15">15 Minutes</option>
-                      <option value="30">30 Minutes</option>
-                      <option value="60">60 Minutes</option>
-                    </select>
-                  </div>
+                <div className="admin-settings-section p-4 sm:p-5 rounded-xl">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label htmlFor="admin-timeout" className="type-form-label block">
+                        Session Inactivity Timeout
+                      </label>
+                      <select
+                        id="admin-timeout"
+                        value={sessionTimeout}
+                        onChange={(e) => setSessionTimeout(e.target.value)}
+                        className="aarovya-input pl-3.5 pr-3.5 font-semibold"
+                      >
+                        <option value="15">15 Minutes</option>
+                        <option value="30">30 Minutes</option>
+                        <option value="60">60 Minutes</option>
+                      </select>
+                    </div>
 
-                  <div className="space-y-1.5">
-                    <label htmlFor="admin-cidr" className="type-form-label block">
-                      Allowed Subnet CIDR Range
-                    </label>
-                    <input
-                      id="admin-cidr"
-                      type="text"
-                      value={allowedSubnets}
-                      onChange={(e) => setAllowedSubnets(e.target.value)}
-                      className="aarovya-input pl-3.5 pr-3.5 font-mono"
-                    />
+                    <div className="space-y-1.5">
+                      <label htmlFor="admin-cidr" className="type-form-label block">
+                        Allowed Subnet CIDR Range
+                      </label>
+                      <input
+                        id="admin-cidr"
+                        type="text"
+                        value={allowedSubnets}
+                        onChange={(e) => setAllowedSubnets(e.target.value)}
+                        className="aarovya-input pl-3.5 pr-3.5 font-mono"
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <div className="pt-2 flex justify-end">
+              <div className="admin-settings-actions mt-auto pt-4 border-t border-borderLight flex justify-end">
                 <Button
                   variant="primary"
                   size="md"
@@ -308,8 +310,8 @@ export const AdminSettings: React.FC<{ initialTab?: AdminSettingsTab }> = ({
           )}
 
           {activeTab === 'interoperability' && (
-            <form onSubmit={handleSaveInterop} className="aarovya-card p-6 sm:p-7 space-y-5">
-              <div className="border-b border-borderLight pb-4">
+            <form onSubmit={handleSaveInterop} className="admin-settings-card aarovya-card p-6 sm:p-8 space-y-6 flex-1 flex flex-col">
+              <div className="admin-settings-divider border-b border-borderLight pb-3.5">
                 <h3 className="type-section-heading">Data Exchange &amp; Consent Controls</h3>
                 <p className="type-card-desc mt-0.5">
                   Configure validation and consent synchronization rules for clinical documents
@@ -317,7 +319,7 @@ export const AdminSettings: React.FC<{ initialTab?: AdminSettingsTab }> = ({
               </div>
 
               <div className="space-y-4">
-                <div className="flex items-center justify-between gap-4 p-4 rounded-xl bg-inputSurface border-[1.5px] border-border">
+                <div className="admin-settings-section flex items-center justify-between gap-4 p-4 sm:p-5 rounded-xl">
                   <div>
                     <h4 className="text-sm font-bold text-textPrimary">
                       Validate Structured Clinical Schema
@@ -331,11 +333,11 @@ export const AdminSettings: React.FC<{ initialTab?: AdminSettingsTab }> = ({
                     checked={fhirValidation}
                     onChange={(e) => setFhirValidation(e.target.checked)}
                     aria-label="Validate Structured Clinical Schema"
-                    className="w-5 h-5 accent-primary rounded cursor-pointer flex-shrink-0"
+                    className="admin-settings-checkbox w-5 h-5 rounded cursor-pointer flex-shrink-0"
                   />
                 </div>
 
-                <div className="flex items-center justify-between gap-4 p-4 rounded-xl bg-inputSurface border-[1.5px] border-border">
+                <div className="admin-settings-section flex items-center justify-between gap-4 p-4 sm:p-5 rounded-xl">
                   <div>
                     <h4 className="text-sm font-bold text-textPrimary">
                       Immediate Consent Revocation Sync
@@ -349,12 +351,12 @@ export const AdminSettings: React.FC<{ initialTab?: AdminSettingsTab }> = ({
                     checked={autoSyncConsent}
                     onChange={(e) => setAutoSyncConsent(e.target.checked)}
                     aria-label="Immediate Consent Revocation Sync"
-                    className="w-5 h-5 accent-primary rounded cursor-pointer flex-shrink-0"
+                    className="admin-settings-checkbox w-5 h-5 rounded cursor-pointer flex-shrink-0"
                   />
                 </div>
               </div>
 
-              <div className="pt-2 flex justify-end">
+              <div className="admin-settings-actions mt-auto pt-4 border-t border-borderLight flex justify-end">
                 <Button
                   variant="primary"
                   size="md"
@@ -368,8 +370,8 @@ export const AdminSettings: React.FC<{ initialTab?: AdminSettingsTab }> = ({
           )}
 
           {activeTab === 'governance' && (
-            <form onSubmit={handleSaveGovernance} className="aarovya-card p-6 sm:p-7 space-y-5">
-              <div className="border-b border-borderLight pb-4">
+            <form onSubmit={handleSaveGovernance} className="admin-settings-card aarovya-card p-6 sm:p-8 space-y-6 flex-1 flex flex-col">
+              <div className="admin-settings-divider border-b border-borderLight pb-3.5">
                 <h3 className="type-section-heading">Provider Onboarding Rules</h3>
                 <p className="type-card-desc mt-0.5">
                   Configure registration verification requirements for doctors and diagnostic laboratories
@@ -377,7 +379,7 @@ export const AdminSettings: React.FC<{ initialTab?: AdminSettingsTab }> = ({
               </div>
 
               <div className="space-y-4">
-                <div className="flex items-center justify-between gap-4 p-4 rounded-xl bg-inputSurface border-[1.5px] border-border">
+                <div className="admin-settings-section flex items-center justify-between gap-4 p-4 sm:p-5 rounded-xl">
                   <div>
                     <h4 className="text-sm font-bold text-textPrimary">
                       Require Registration License Proof
@@ -391,28 +393,30 @@ export const AdminSettings: React.FC<{ initialTab?: AdminSettingsTab }> = ({
                     checked={requireLicenseProof}
                     onChange={(e) => setRequireLicenseProof(e.target.checked)}
                     aria-label="Require Registration License Proof"
-                    className="w-5 h-5 accent-primary rounded cursor-pointer flex-shrink-0"
+                    className="admin-settings-checkbox w-5 h-5 rounded cursor-pointer flex-shrink-0"
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <label htmlFor="retention-window" className="type-form-label block">
-                    Health Record Retention Window
-                  </label>
-                  <select
-                    id="retention-window"
-                    value={retentionYears}
-                    onChange={(e) => setRetentionYears(e.target.value)}
-                    className="aarovya-input pl-3.5 pr-3.5 font-semibold"
-                  >
-                    <option value="7">7 Years</option>
-                    <option value="10">10 Years</option>
-                    <option value="permanent">Permanent Archival Vault</option>
-                  </select>
+                <div className="admin-settings-section p-4 sm:p-5 rounded-xl">
+                  <div className="space-y-1.5">
+                    <label htmlFor="retention-window" className="type-form-label block">
+                      Health Record Retention Window
+                    </label>
+                    <select
+                      id="retention-window"
+                      value={retentionYears}
+                      onChange={(e) => setRetentionYears(e.target.value)}
+                      className="aarovya-input pl-3.5 pr-3.5 font-semibold"
+                    >
+                      <option value="7">7 Years</option>
+                      <option value="10">10 Years</option>
+                      <option value="permanent">Permanent Archival Vault</option>
+                    </select>
+                  </div>
                 </div>
               </div>
 
-              <div className="pt-2 flex justify-end">
+              <div className="admin-settings-actions mt-auto pt-4 border-t border-borderLight flex justify-end">
                 <Button
                   variant="primary"
                   size="md"
@@ -426,8 +430,8 @@ export const AdminSettings: React.FC<{ initialTab?: AdminSettingsTab }> = ({
           )}
 
           {activeTab === 'profile' && (
-            <form onSubmit={handleSaveProfile} className="aarovya-card p-6 sm:p-7 space-y-5">
-              <div className="border-b border-borderLight pb-4">
+            <form onSubmit={handleSaveProfile} className="admin-settings-card aarovya-card p-6 sm:p-8 space-y-6 flex-1 flex flex-col">
+              <div className="admin-settings-divider border-b border-borderLight pb-3.5">
                 <h3 className="type-section-heading">Administrator Identity</h3>
                 <p className="type-card-desc mt-0.5">
                   Manage your administrator display name and registered contact email
@@ -435,34 +439,36 @@ export const AdminSettings: React.FC<{ initialTab?: AdminSettingsTab }> = ({
               </div>
 
               <div className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label htmlFor="admin-name" className="type-form-label block">
-                      Administrator Name
-                    </label>
-                    <input
-                      id="admin-name"
-                      type="text"
-                      value={adminName}
-                      onChange={(e) => setAdminName(e.target.value)}
-                      className="aarovya-input pl-3.5 pr-3.5 font-medium"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label htmlFor="admin-email-profile" className="type-form-label block">
-                      Administrator Email
-                    </label>
-                    <input
-                      id="admin-email-profile"
-                      type="email"
-                      value={adminEmail}
-                      onChange={(e) => setAdminEmail(e.target.value)}
-                      className="aarovya-input pl-3.5 pr-3.5 font-medium"
-                    />
+                <div className="admin-settings-section p-4 sm:p-5 rounded-xl">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                      <label htmlFor="admin-name" className="type-form-label block">
+                        Administrator Name
+                      </label>
+                      <input
+                        id="admin-name"
+                        type="text"
+                        value={adminName}
+                        onChange={(e) => setAdminName(e.target.value)}
+                        className="aarovya-input pl-3.5 pr-3.5 font-medium"
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="admin-email-profile" className="type-form-label block">
+                        Administrator Email
+                      </label>
+                      <input
+                        id="admin-email-profile"
+                        type="email"
+                        value={adminEmail}
+                        onChange={(e) => setAdminEmail(e.target.value)}
+                        className="aarovya-input pl-3.5 pr-3.5 font-medium"
+                      />
+                    </div>
                   </div>
                 </div>
 
-                <div className="p-4 rounded-xl bg-inputSurface border-[1.5px] border-border flex items-center justify-between gap-3">
+                <div className="admin-settings-section p-4 sm:p-5 rounded-xl flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <span className="text-xs text-textSecondary">Assigned Portal Role</span>
                     <p className="text-sm font-bold text-textPrimary mt-0.5">Administrator</p>
@@ -473,7 +479,7 @@ export const AdminSettings: React.FC<{ initialTab?: AdminSettingsTab }> = ({
                 </div>
               </div>
 
-              <div className="pt-2 flex justify-end">
+              <div className="admin-settings-actions mt-auto pt-4 border-t border-borderLight flex justify-end">
                 <Button
                   variant="primary"
                   size="md"

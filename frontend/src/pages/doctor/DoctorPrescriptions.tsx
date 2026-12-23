@@ -394,7 +394,7 @@ export const DoctorPrescriptions: React.FC<{ initialTab?: DoctorConsoleTab }> = 
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm items-stretch">
             {/* Subjective */}
             <div className="p-4 rounded-2xl bg-sky-50/65 border-[1.5px] border-sky-200 border-l-4 border-l-sky-600 space-y-2">
               <label className="font-bold text-sky-950 flex items-center gap-1.5 uppercase tracking-wider text-[12.5px]">
@@ -521,10 +521,10 @@ export const DoctorPrescriptions: React.FC<{ initialTab?: DoctorConsoleTab }> = 
               {medicines.map((med, idx) => (
                 <div
                   key={idx}
-                  className="p-4 rounded-2xl bg-emerald-50/45 border-[1.5px] border-emerald-200 border-l-4 border-l-emerald-600 grid grid-cols-1 sm:grid-cols-12 gap-3 text-xs items-center"
+                  className="p-4 rounded-2xl bg-emerald-50/45 border-[1.5px] border-emerald-200 border-l-4 border-l-emerald-600 grid grid-cols-1 sm:grid-cols-12 gap-3 text-sm items-end"
                 >
                   <div className="sm:col-span-4">
-                    <label className="font-bold text-emerald-950 block mb-1">
+                    <label className="text-[13.5px] font-semibold text-emerald-950 block mb-1.5">
                       Rx #{idx + 1} · Medicine Name & Strength
                     </label>
                     <input
@@ -537,12 +537,12 @@ export const DoctorPrescriptions: React.FC<{ initialTab?: DoctorConsoleTab }> = 
                         setMedicines(updated);
                       }}
                       placeholder="e.g. Atorvastatin 20 mg"
-                      className="w-full px-3 py-2 !bg-white border-[1.5px] border-emerald-300 rounded-xl text-navy font-semibold"
+                      className="w-full min-h-[42px] px-3 py-2 text-[14px] !bg-white border-[1.5px] border-emerald-300 rounded-xl text-navy font-semibold"
                     />
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="font-bold text-emerald-950 block mb-1">Dosage</label>
+                    <label className="text-[13.5px] font-semibold text-emerald-950 block mb-1.5">Dosage</label>
                     <input
                       type="text"
                       required
@@ -552,12 +552,12 @@ export const DoctorPrescriptions: React.FC<{ initialTab?: DoctorConsoleTab }> = 
                         updated[idx].dosage = e.target.value;
                         setMedicines(updated);
                       }}
-                      className="w-full px-3 py-2 !bg-white border-[1.5px] border-emerald-300 rounded-xl text-navy"
+                      className="w-full min-h-[42px] px-3 py-2 text-[14px] !bg-white border-[1.5px] border-emerald-300 rounded-xl text-navy"
                     />
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="font-bold text-emerald-950 block mb-1">Frequency</label>
+                    <label className="text-[13.5px] font-semibold text-emerald-950 block mb-1.5">Frequency</label>
                     <select
                       value={med.frequency}
                       onChange={(e) => {
@@ -565,7 +565,7 @@ export const DoctorPrescriptions: React.FC<{ initialTab?: DoctorConsoleTab }> = 
                         updated[idx].frequency = e.target.value;
                         setMedicines(updated);
                       }}
-                      className="w-full px-2.5 py-2 !bg-white border-[1.5px] border-emerald-300 rounded-xl text-navy"
+                      className="w-full min-h-[42px] px-3 py-2 text-[14px] !bg-white border-[1.5px] border-emerald-300 rounded-xl text-navy"
                     >
                       <option value="Once daily">Once daily</option>
                       <option value="Twice daily">Twice daily</option>
@@ -576,7 +576,7 @@ export const DoctorPrescriptions: React.FC<{ initialTab?: DoctorConsoleTab }> = 
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="font-bold text-emerald-950 block mb-1">Duration</label>
+                    <label className="text-[13.5px] font-semibold text-emerald-950 block mb-1.5">Duration</label>
                     <input
                       type="text"
                       required
@@ -586,16 +586,16 @@ export const DoctorPrescriptions: React.FC<{ initialTab?: DoctorConsoleTab }> = 
                         updated[idx].duration = e.target.value;
                         setMedicines(updated);
                       }}
-                      className="w-full px-3 py-2 !bg-white border-[1.5px] border-emerald-300 rounded-xl text-navy"
+                      className="w-full min-h-[42px] px-3 py-2 text-[14px] !bg-white border-[1.5px] border-emerald-300 rounded-xl text-navy"
                     />
                   </div>
 
-                  <div className="sm:col-span-2 flex items-center justify-between sm:justify-end gap-2 pt-4 sm:pt-0">
+                  <div className="sm:col-span-2 flex items-center justify-end gap-2">
                     <button
                       type="button"
                       disabled={medicines.length <= 1}
                       onClick={() => removeMedicineRow(idx)}
-                      className="p-2 rounded-lg bg-white border border-rose-200 text-danger hover:bg-rose-50 disabled:opacity-30"
+                      className="min-h-[42px] min-w-[42px] px-2.5 flex items-center justify-center rounded-xl bg-white border border-rose-200 text-danger hover:bg-rose-50 disabled:opacity-30"
                       aria-label={`Remove medicine ${idx + 1}`}
                     >
                       <Trash2 className="w-4 h-4" />
@@ -631,7 +631,7 @@ export const DoctorPrescriptions: React.FC<{ initialTab?: DoctorConsoleTab }> = 
             <div className="p-4 sm:p-5 rounded-2xl bg-sky-50/55 border-[1.5px] border-sky-200 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
-                  <label className="font-bold text-navy block mb-1.5 text-xs">Test Name</label>
+                  <label className="type-form-label block mb-1.5">Test Name</label>
                   <input
                     type="text"
                     required
@@ -643,7 +643,7 @@ export const DoctorPrescriptions: React.FC<{ initialTab?: DoctorConsoleTab }> = 
                 </div>
 
                 <div>
-                  <label className="font-bold text-navy block mb-1.5 text-xs">Diagnostic Category</label>
+                  <label className="type-form-label block mb-1.5">Diagnostic Category</label>
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value as any)}
@@ -658,7 +658,7 @@ export const DoctorPrescriptions: React.FC<{ initialTab?: DoctorConsoleTab }> = 
                 </div>
 
                 <div>
-                  <label className="font-bold text-navy block mb-1.5 text-xs">Urgency Level</label>
+                  <label className="type-form-label block mb-1.5">Urgency Level</label>
                   <select
                     value={urgency}
                     onChange={(e) => setUrgency(e.target.value as any)}
@@ -672,7 +672,7 @@ export const DoctorPrescriptions: React.FC<{ initialTab?: DoctorConsoleTab }> = 
               </div>
 
               <div>
-                <label className="font-bold text-navy block mb-1.5 text-xs">Clinical Rationale & Specimen Notes</label>
+                <label className="type-form-label block mb-1.5">Clinical Rationale & Specimen Notes</label>
                 <textarea
                   rows={2}
                   value={clinicalRationale}
@@ -776,7 +776,7 @@ export const DoctorPrescriptions: React.FC<{ initialTab?: DoctorConsoleTab }> = 
             <div className="p-4 sm:p-5 rounded-2xl bg-indigo-50/55 border-[1.5px] border-indigo-200 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                 <div>
-                  <label className="font-bold text-navy block mb-1.5 text-xs">Target Medical Specialty</label>
+                  <label className="type-form-label block mb-1.5">Target Medical Specialty</label>
                   <input
                     type="text"
                     required
@@ -788,7 +788,7 @@ export const DoctorPrescriptions: React.FC<{ initialTab?: DoctorConsoleTab }> = 
                 </div>
 
                 <div>
-                  <label className="font-bold text-navy block mb-1.5 text-xs">Target Facility / Consultant</label>
+                  <label className="type-form-label block mb-1.5">Target Facility / Consultant</label>
                   <input
                     type="text"
                     required
@@ -800,7 +800,7 @@ export const DoctorPrescriptions: React.FC<{ initialTab?: DoctorConsoleTab }> = 
                 </div>
 
                 <div>
-                  <label className="font-bold text-navy block mb-1.5 text-xs">Referral Urgency</label>
+                  <label className="type-form-label block mb-1.5">Referral Urgency</label>
                   <select
                     value={referralUrgency}
                     onChange={(e) => setReferralUrgency(e.target.value as any)}
@@ -814,7 +814,7 @@ export const DoctorPrescriptions: React.FC<{ initialTab?: DoctorConsoleTab }> = 
               </div>
 
               <div>
-                <label className="font-bold text-navy block mb-1.5 text-xs">Clinical Summary & Rationale for Referral</label>
+                <label className="type-form-label block mb-1.5">Clinical Summary & Rationale for Referral</label>
                 <textarea
                   rows={3}
                   required

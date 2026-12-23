@@ -335,7 +335,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   }`}
                   aria-expanded={isOpen}
                 >
-                  <span className="text-[10.5px] font-bold uppercase tracking-[0.08em]">
+                  <span className="text-[12px] font-bold uppercase tracking-[0.06em]">
                     {tr(section.title)}
                   </span>
                   <ChevronDown

@@ -299,7 +299,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               setShowSearchResults(true);
             }}
             placeholder={tr(`Search ${currentConfig.portalName.toLowerCase()}...`)}
-            className="w-full h-10 pl-10 pr-3.5 text-sm bg-inputSurface border-[1.5px] border-borderStrong/80 rounded-xl text-textPrimary placeholder:text-textMuted focus:bg-white focus:outline-none focus:border-primary focus:ring-4 focus:ring-focusRing transition-all shadow-2xs"
+            className="w-full h-10 pl-10 pr-3.5 text-[14px] bg-inputSurface border-[1.5px] border-borderStrong/80 rounded-xl text-textPrimary placeholder:text-textMuted placeholder:text-[13px] focus:bg-white focus:outline-none focus:border-primary focus:ring-4 focus:ring-focusRing transition-all shadow-2xs"
           />
         </div>
 
@@ -414,7 +414,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     </h4>
                   </div>
                   {unreadCount > 0 && (
-                    <span className="inline-flex items-center gap-1.5 text-[11px] bg-primary text-white font-semibold px-2 py-0.5 rounded-full">
+                    <span className="inline-flex items-center gap-1.5 text-[12px] bg-primary text-white font-semibold px-2 py-0.5 rounded-full">
                       <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                       {unreadCount} {tr('new')}
                     </span>
@@ -480,7 +480,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                                   {notif.title}
                                 </span>
                               </div>
-                              <span className="text-[11px] font-medium text-textMuted flex-shrink-0">
+                              <span className="text-[12px] font-medium text-textMuted flex-shrink-0">
                                 {notif.timestamp}
                               </span>
                             </div>
@@ -491,11 +491,11 @@ export const Navbar: React.FC<NavbarProps> = ({
 
                             <div className="flex items-center justify-between pt-1">
                               <span
-                                className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${style.tagBg}`}
+                                className={`text-[12px] font-semibold px-2 py-0.5 rounded-full border ${style.tagBg}`}
                               >
                                 {tr(style.tagLabel)}
                               </span>
-                              <span className="text-[11px] font-medium text-textMuted">
+                              <span className="text-[12px] font-medium text-textMuted">
                                 {tr(notif.read ? 'Read' : 'Click to mark read')}
                               </span>
                             </div>
@@ -578,7 +578,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {displayEmail && (
                     <p className="text-[12.5px] text-textSecondary truncate">{displayEmail}</p>
                   )}
-                  <span className="inline-flex items-center gap-1.5 mt-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-primary border border-borderLight">
+                  <span className="inline-flex items-center gap-1.5 mt-1 text-[12px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-primary border border-borderLight">
                     <span className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
                     {tr(currentConfig.roleLabel)}
                   </span>

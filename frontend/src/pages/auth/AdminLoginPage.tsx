@@ -80,7 +80,7 @@ export const AdminLoginPage: React.FC = () => {
         idPrefix="admin"
         emailPlaceholder="Enter administrator email"
         passwordPlaceholder="Enter administrator password"
-        submitButtonClassName="w-full min-h-[44px] py-2.5 px-4 bg-[#6D28D9] hover:bg-[#5B21B6] text-white font-semibold text-[15px] rounded-lg transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#6D28D9]"
+        submitButtonClassName="aarovya-btn aarovya-btn--primary aarovya-btn--md aarovya-btn--auth bg-[#6D28D9] hover:bg-[#5B21B6] text-white focus-visible:ring-[#6D28D9]"
         forgotPasswordTo="/forgot-password"
         isLoading={isLoading}
         cooldownSeconds={cooldownSeconds}

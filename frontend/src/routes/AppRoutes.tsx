@@ -1,6 +1,7 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { DashboardLayout } from '../components/layout/DashboardLayout';
+import { LabStaffLayout } from '../components/laboratory/LabStaffLayout';
 import { AdminLayout } from '../components/admin/layout/AdminLayout';
 import { ProtectedRoute } from './ProtectedRoute';
 
@@ -147,18 +148,18 @@ export const AppRoutes: React.FC = () => {
 
       {/* Laboratory Portal Routes — Strictly Protected for Laboratory Staff Role */}
       <Route element={<ProtectedRoute allowedRoles={['laboratory']} />}>
-        <Route path="/laboratory" element={<DashboardLayout />}>
+        <Route path="/laboratory" element={<LabStaffLayout />}>
           <Route index element={<Navigate to="/laboratory/dashboard" replace />} />
           <Route path="dashboard" element={<LabDashboard />} />
           <Route path="profile" element={<ProfileSetupPage />} />
           <Route path="test-requests" element={<LabTestRequests initialTab="bookings" />} />
-          <Route path="pending-tests" element={<LabTestRequests initialTab="bookings" />} />
+          <Route path="pending-tests" element={<LabTestRequests initialTab="bookings" statusFilter="pending" />} />
           <Route path="in-progress" element={<LabTestRequests initialTab="specimens" />} />
-          <Route path="upload-report" element={<LabUploadReport />} />
+          <Route path="upload-report" element={<LabUploadReport initialView="entry" />} />
           <Route path="report-verification" element={<LabReportVerification />} />
-          <Route path="report-history" element={<LabUploadReport />} />
+          <Route path="report-history" element={<LabUploadReport initialView="history" />} />
           <Route path="notifications" element={<NotificationsPage />} />
-          <Route path="verification" element={<LabDashboard />} />
+          <Route path="verification" element={<LabDashboard openCredentialsOnMount />} />
           <Route path="settings" element={<SettingsSecurity />} />
         </Route>
       </Route>

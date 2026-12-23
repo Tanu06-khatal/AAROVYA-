@@ -31,9 +31,9 @@ export const DocumentVerification: React.FC = () => {
         subtitle="Track verification status of your uploaded medical reports and diagnostic records"
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Left: Featured Verification Showcase */}
-        <div className="lg:col-span-6 aarovya-card p-6 space-y-5 border-2 border-borderStrong/60 border-t-4 border-t-primary">
+        <div className="lg:col-span-6 aarovya-card h-full p-6 space-y-5 border-2 border-borderStrong/60 border-t-4 border-t-primary">
           <div className="border-b border-borderLight pb-4 flex items-center justify-between">
             <h2 className="type-section-heading">Document Details</h2>
             <Badge variant={selectedRecord.verificationStatus} size="sm">

@@ -530,15 +530,15 @@ export const HealthDocumentLocker: React.FC = () => {
               ]}
             />
 
-            <div className="space-y-1">
-              <label className="text-xs font-bold text-navy uppercase tracking-wider block">Description of Discrepancy</label>
+            <div className="space-y-1.5">
+              <label className="type-form-label block">Description of Discrepancy</label>
               <textarea
                 required
                 rows={3}
                 value={correctionDesc}
                 onChange={(e) => setCorrectionDesc(e.target.value)}
                 placeholder="Explain the required correction and provide reference details..."
-                className="w-full px-3 py-2 text-xs border border-borderLight rounded-xl focus:ring-2 focus:ring-primary/20"
+                className="w-full px-3.5 py-2.5 text-[14.5px] placeholder:text-[13px] border border-borderLight rounded-xl focus:ring-2 focus:ring-primary/20"
               />
             </div>
 

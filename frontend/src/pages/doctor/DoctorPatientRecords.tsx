@@ -87,7 +87,7 @@ export const DoctorPatientRecords: React.FC = () => {
       <div className="!bg-white p-5 sm:p-6 rounded-2xl border-[1.5px] border-borderLight border-t-4 border-t-primary shadow-card space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <label className="text-xs font-extrabold uppercase tracking-wider text-navy flex items-center gap-2">
+            <label className="type-form-label flex items-center gap-2">
               <Users className="w-4 h-4 text-primary" />
               Patient Identity & Authorization Selector
             </label>
@@ -100,7 +100,7 @@ export const DoctorPatientRecords: React.FC = () => {
             <select
               value={selectedPatientId}
               onChange={(e) => setSelectedPatientId(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-xs sm:text-sm !bg-sky-50 border-2 border-[#0284C7] rounded-xl text-[#0C4A6E] font-bold focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-[#0369A1] transition-all cursor-pointer shadow-2xs"
+              className="w-full min-h-[42px] px-3.5 py-2 text-[14.5px] !bg-sky-50 border-2 border-[#0284C7] rounded-xl text-[#0C4A6E] font-semibold focus:outline-none focus:ring-2 focus:ring-primary/25 focus:border-[#0369A1] transition-all cursor-pointer shadow-2xs"
             >
               {patientOptions.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -245,7 +245,7 @@ export const DoctorPatientRecords: React.FC = () => {
 
           {/* Filtered Records Grid */}
           {filteredRecords.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-stretch">
               {filteredRecords.map((rec) => (
                 <DocumentCard key={rec.id} record={rec} onView={setSelectedRecord} />
               ))}

@@ -106,7 +106,7 @@ export const ShareRecords: React.FC = () => {
         subtitle="Grant granular, time-bound, revocable access to doctors and diagnostic centers"
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Left: Share Health Records Form (Matching Panel 6) */}
         <div className="lg:col-span-6 bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-5">
           <div className="border-b border-borderLight pb-3">
@@ -118,7 +118,7 @@ export const ShareRecords: React.FC = () => {
 
           {/* Select Documents */}
           <div>
-            <label className="text-xs font-bold text-navy block mb-2">Select Documents</label>
+            <label className="type-form-label block mb-2">Select Documents</label>
             <div className="space-y-2 max-h-48 overflow-y-auto border border-borderLight rounded-2xl p-3 bg-slate-50">
               {mockHealthRecords.map((rec) => (
                 <label
@@ -144,11 +144,11 @@ export const ShareRecords: React.FC = () => {
 
           {/* Share With */}
           <div>
-            <label className="text-xs font-bold text-navy block mb-1.5">Share With Doctor / Clinic</label>
+            <label className="type-form-label block mb-1.5">Share With Doctor / Clinic</label>
             <select
               value={selectedDoctor}
               onChange={(e) => setSelectedDoctor(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-slate-50 border border-borderLight rounded-xl text-xs font-semibold text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+              className="w-full min-h-[42px] px-3.5 py-2 bg-slate-50 border border-borderLight rounded-xl text-[14.5px] font-medium text-navy focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
             >
               {mockDoctors.map(doc => (
                 <option key={doc.id} value={doc.name}>

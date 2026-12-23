@@ -277,7 +277,7 @@ export const FamilyHealthHub: React.FC = () => {
       {activeTab === 'members' && (
         <div className="space-y-6">
           {/* Member selector bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 items-stretch">
             {members.map((m) => {
               const isSelected = m.id === selectedMemberId;
               return (
@@ -325,7 +325,7 @@ export const FamilyHealthHub: React.FC = () => {
             </div>
 
             {/* Vitals Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 items-stretch">
               <div className="p-4 rounded-2xl bg-rose-50/75 border-[1.5px] border-rose-200 text-center">
                 <Activity className="w-5 h-5 text-rose-600 mx-auto mb-1" />
                 <span className="text-[10px] font-bold text-rose-900 uppercase">Blood Pressure</span>
@@ -376,7 +376,7 @@ export const FamilyHealthHub: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
             {guardians.map((g) => (
               <div key={g.id} className="bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-4">
                 <div className="flex items-start justify-between">
@@ -444,7 +444,7 @@ export const FamilyHealthHub: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
             {dependents.map((dep) => (
               <div key={dep.id} className="bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-4">
                 <div className="flex items-start justify-between">
@@ -496,7 +496,7 @@ export const FamilyHealthHub: React.FC = () => {
       ======================================================== */}
       {activeTab === 'caregivers' && (
         <div className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
             {caregivers.map((cg) => (
               <div key={cg.id} className="bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-4">
                 <div className="flex items-start justify-between">

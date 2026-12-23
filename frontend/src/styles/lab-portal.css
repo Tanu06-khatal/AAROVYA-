@@ -1,0 +1,492 @@
+/* ==========================================================================
+   AAROVYA LABORATORY PORTAL — COMPLETE UI/UX STANDARDIZATION
+   Strictly scoped to .lab-portal (mounted on /laboratory/* routes only).
+   Preserves the Lab Staff muted deep-teal identity (#426E78 / #638F95 /
+   #244C5A / #E8F2F2). Does NOT affect Patient, Doctor, Admin, Landing, or Auth.
+   Base rules live in ./lab-staff-theme.css; tokens in ./variables.css.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Soft Muted-Teal Canvas & Shell Background
+   -------------------------------------------------------------------------- */
+.lab-portal {
+  background-color: var(--color-background);
+  background-image: var(--lab-bg-gradient);
+}
+
+.lab-portal main,
+.lab-portal #lab-main-content {
+  background-color: transparent;
+  background-image: var(--lab-bg-gradient);
+  background-attachment: local;
+}
+
+.lab-portal header {
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(66, 110, 120, 0.18);
+  border-top: 3px solid var(--color-primary);
+  box-shadow: var(--lab-shadow-header);
+}
+
+.lab-portal footer {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-top: 1px solid rgba(66, 110, 120, 0.18);
+  box-shadow: 0 -2px 10px rgba(36, 76, 90, 0.04);
+}
+
+/* --------------------------------------------------------------------------
+   2. Standardized Full-Width Page Heading Container (.lab-page-heading)
+      Solid white surface, complete symmetrical 4-sided muted-teal border,
+      no gradients, permanent layered shadow, stronger hover elevation.
+   -------------------------------------------------------------------------- */
+.lab-portal .lab-page-heading,
+.lab-portal .profile-page-header,
+.lab-portal main section.bg-gradient-to-r.from-primary-50 {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: var(--lab-heading-bg);
+  background-color: var(--lab-heading-bg);
+  background-image: none;
+  border: var(--lab-heading-border-width) solid var(--lab-heading-border-color);
+  border-top: 3.5px solid var(--color-primary);
+  border-radius: var(--lab-heading-radius);
+  padding: var(--lab-heading-padding);
+  box-shadow: var(--lab-heading-shadow);
+  transition: var(--lab-transition);
+}
+
+.lab-portal .lab-page-heading h1,
+.lab-portal .profile-page-header h1 {
+  font-size: clamp(1.5rem, 0.6vw + 1.35rem, 1.75rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+}
+
+.lab-portal .lab-page-heading p,
+.lab-portal .profile-page-header p {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   3. Default Elevated Lab Cards, Tables, Charts & Forms (Permanent Lift)
+   -------------------------------------------------------------------------- */
+.lab-portal .lab-card:not(.lab-page-heading),
+.lab-portal .aarovya-card,
+.lab-portal .aarovya-section-box,
+.lab-portal .section-box,
+.lab-portal main .bg-white.rounded-3xl,
+.lab-portal main .bg-white.rounded-2xl:not(.lab-page-heading),
+.lab-portal main .bg-surface.rounded-3xl,
+.lab-portal main .bg-surface.rounded-2xl:not(.lab-page-heading) {
+  background-color: var(--color-surface);
+  border-radius: var(--lab-card-radius);
+  box-shadow: var(--lab-shadow-card);
+  transition: var(--lab-transition);
+}
+
+.lab-portal .lab-card:not(.lab-page-heading) {
+  border: 1px solid var(--lab-card-border-elevated);
+}
+
+.lab-portal .aarovya-card,
+.lab-portal .section-box {
+  border-top: 3px solid var(--color-primary);
+  border-right: 1px solid var(--lab-card-border-elevated);
+  border-bottom: 1px solid var(--lab-card-border-elevated);
+  border-left: 1px solid var(--lab-card-border-elevated);
+}
+
+/* Lab KPI Cards & Gauge Cards (preserve original muted teal palette & depth) */
+.lab-portal main section[aria-label="Laboratory summary"] > button,
+.lab-portal main section[aria-label="Laboratory summary"] > div {
+  box-shadow: var(--lab-shadow-card);
+  transition: var(--lab-transition);
+}
+
+/* Next Requisition Deep-Teal Spotlight Card */
+.lab-portal main section.bg-\[\#244C5A\] {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    var(--lab-shadow-dark);
+  transition: var(--lab-transition);
+}
+
+/* Table Wrapper & Chart Panels */
+.lab-portal .lab-table-wrapper {
+  border: 1px solid var(--lab-card-border-elevated);
+  border-radius: 12px;
+  box-shadow: var(--lab-shadow-inset-card);
+}
+
+.lab-portal main section:has(.recharts-responsive-container) {
+  background-color: var(--color-surface);
+  box-shadow: var(--lab-shadow-card);
+}
+
+/* Dashed EmptyStates & Critical Alert Banner */
+.lab-portal main .border-dashed.rounded-2xl,
+.lab-portal main .border-dashed.rounded-3xl {
+  border-color: rgba(66, 110, 120, 0.30);
+  box-shadow: var(--lab-shadow-card-subtle);
+}
+
+.lab-portal main section.bg-rose-50.border-l-4 {
+  box-shadow:
+    0 3px 8px rgba(185, 28, 28, 0.08),
+    0 10px 22px -4px rgba(185, 28, 28, 0.12);
+}
+
+/* Lab Modals */
+.lab-portal [role="dialog"] {
+  border: 1px solid var(--lab-card-border-accent);
+  box-shadow:
+    0 10px 26px rgba(36, 76, 90, 0.14),
+    0 28px 56px -10px rgba(36, 76, 90, 0.24);
+}
+
+/* --------------------------------------------------------------------------
+   4. Unified Laboratory Profile Enhancement (/laboratory/profile)
+   -------------------------------------------------------------------------- */
+.lab-portal .profile-role-badge {
+  background-color: var(--color-highlight);
+  border: 1px solid rgba(66, 110, 120, 0.30);
+  color: var(--color-primary);
+  box-shadow: 0 1px 3px rgba(36, 76, 90, 0.06);
+}
+
+.lab-portal .profile-form-card,
+.lab-portal .profile-overview-card,
+.lab-portal .profile-sections-card {
+  border-radius: var(--lab-card-radius);
+  border-right: 1px solid var(--lab-card-border-elevated);
+  border-bottom: 1px solid var(--lab-card-border-elevated);
+  border-left: 1px solid var(--lab-card-border-elevated);
+  background: #FFFFFF;
+  background-color: var(--color-surface);
+  background-image: none;
+  box-shadow: var(--lab-shadow-card);
+  transition: var(--lab-transition);
+}
+
+.lab-portal .profile-form-card,
+.lab-portal .profile-overview-card {
+  border-top: 4px solid var(--color-primary);
+  padding: 1.5rem;
+}
+
+.lab-portal .profile-sections-card {
+  border-top: 4px solid var(--color-accent);
+  padding: 1.5rem;
+}
+
+.lab-portal .profile-stepper-box,
+.lab-portal .profile-overview-row {
+  background: #F2F7F7;
+  background-image: none;
+  border: 1px solid rgba(66, 110, 120, 0.18);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(36, 76, 90, 0.03);
+}
+
+.lab-portal .profile-section-item {
+  min-height: 52px;
+  border-top-width: 1px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+  box-shadow: var(--lab-shadow-inset-card);
+  transition: var(--lab-transition);
+}
+
+.lab-portal .profile-form-actions {
+  border-top: 1px solid rgba(66, 110, 120, 0.18);
+}
+
+/* --------------------------------------------------------------------------
+   5. Laboratory Settings Standardization (/laboratory/settings)
+      Matches Patient & Doctor Account Settings structure, elevation, spacing,
+      and control styling while retaining Lab's muted deep-teal palette
+      (#426E78 / #32606B / #244C5A / #E8F2F2 / #F2F7F7).
+   -------------------------------------------------------------------------- */
+.lab-portal .patient-settings-tabs {
+  background: #FFFFFF;
+  background-color: var(--color-surface);
+  background-image: none;
+  border: var(--lab-heading-border-width) solid var(--lab-card-border-accent);
+  border-radius: var(--lab-card-radius);
+  box-shadow: var(--lab-shadow-card-subtle);
+}
+
+.lab-portal .patient-settings-tabs button[role="tab"][aria-selected="true"] {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(66, 110, 120, 0.24);
+}
+
+.lab-portal .patient-settings-tabs button[role="tab"][aria-selected="false"] {
+  background-color: #F2F7F7;
+  border-color: rgba(66, 110, 120, 0.18);
+  color: var(--color-text-primary);
+}
+
+.lab-portal .patient-settings-tabs button[role="tab"][aria-selected="false"]:hover {
+  background-color: var(--color-highlight);
+  border-color: rgba(66, 110, 120, 0.38);
+  color: var(--color-primary);
+}
+
+.lab-portal .patient-settings-card {
+  background: #FFFFFF;
+  background-color: var(--color-surface);
+  background-image: none;
+  border-top: 3px solid var(--color-primary);
+  border-right: 1px solid var(--lab-card-border-elevated);
+  border-bottom: 1px solid var(--lab-card-border-elevated);
+  border-left: 1px solid var(--lab-card-border-elevated);
+  border-radius: var(--lab-card-radius);
+  box-shadow: var(--lab-shadow-card);
+  transition: var(--lab-transition);
+}
+
+.lab-portal .patient-settings-section,
+.lab-portal .patient-settings-item {
+  background: #FFFFFF;
+  background-color: var(--color-surface);
+  background-image: none;
+  border-top: 1px solid var(--lab-card-border-elevated);
+  border-right: 1px solid var(--lab-card-border-elevated);
+  border-bottom: 1px solid var(--lab-card-border-elevated);
+  border-left: 4px solid var(--color-primary);
+  border-radius: 14px;
+  box-shadow: var(--lab-shadow-inset-card);
+  transition: var(--lab-transition);
+}
+
+.lab-portal .patient-settings-export-bar {
+  background-color: #F2F7F7;
+  border: 1px solid rgba(66, 110, 120, 0.22);
+}
+
+.lab-portal .patient-settings-divider {
+  border-color: rgba(66, 110, 120, 0.18);
+}
+
+.lab-portal .patient-settings-meta {
+  color: var(--color-text-muted);
+}
+
+.lab-portal .patient-settings-note {
+  background-color: #F6FAFA;
+  border-color: rgba(66, 110, 120, 0.20);
+  box-shadow: none;
+}
+
+.lab-portal .patient-settings-option {
+  background-color: #FFFFFF;
+  border: 1.5px solid rgba(66, 110, 120, 0.22);
+  color: var(--color-text-primary);
+  box-shadow: 0 1px 3px rgba(36, 76, 90, 0.04);
+  transition: var(--lab-transition);
+}
+
+.lab-portal .patient-settings-option .patient-settings-dot {
+  background-color: rgba(66, 110, 120, 0.30);
+}
+
+.lab-portal .patient-settings-option-icon {
+  background-color: #F2F7F7;
+  border-color: rgba(66, 110, 120, 0.20);
+  color: var(--color-primary);
+}
+
+.lab-portal .patient-settings-option.patient-settings-option-active {
+  background-color: var(--color-highlight);
+  border-color: var(--color-primary);
+  color: var(--color-primary-900);
+  box-shadow:
+    0 0 0 2px rgba(66, 110, 120, 0.16),
+    0 2px 8px rgba(36, 76, 90, 0.08);
+}
+
+.lab-portal .patient-settings-option.patient-settings-option-active .patient-settings-dot {
+  background-color: var(--color-primary);
+}
+
+.lab-portal .patient-settings-option.patient-settings-option-active .patient-settings-option-icon {
+  background-color: #FFFFFF;
+  border-color: rgba(66, 110, 120, 0.34);
+  color: var(--color-primary);
+}
+
+.lab-portal .patient-settings-checkbox,
+.lab-portal .patient-settings-radio {
+  accent-color: var(--color-primary);
+}
+
+.lab-portal .patient-settings-page input:not([type="checkbox"]):not([type="radio"]),
+.lab-portal .patient-settings-page select,
+.lab-portal .patient-settings-page textarea {
+  background-color: #FFFFFF;
+  border: 1.5px solid rgba(66, 110, 120, 0.28);
+  color: var(--color-text-primary);
+  box-shadow: 0 1px 2px rgba(36, 76, 90, 0.04);
+}
+
+.lab-portal .patient-settings-page input:not([type="checkbox"]):not([type="radio"]):hover:not(:disabled),
+.lab-portal .patient-settings-page select:hover:not(:disabled),
+.lab-portal .patient-settings-page textarea:hover:not(:disabled) {
+  border-color: rgba(66, 110, 120, 0.48);
+}
+
+.lab-portal .patient-settings-page input:not([type="checkbox"]):not([type="radio"]):focus,
+.lab-portal .patient-settings-page select:focus,
+.lab-portal .patient-settings-page textarea:focus {
+  background-color: #FFFFFF;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+  outline: none;
+}
+
+.lab-portal .patient-settings-notice {
+  background-color: #FFFBEB;
+  border: 1px solid #FDE68A;
+  box-shadow: 0 1px 4px rgba(180, 83, 9, 0.06);
+}
+
+.lab-portal .patient-settings-danger-zone {
+  background-color: #FEF2F2;
+  border: 1px solid #FECACA;
+  box-shadow: 0 1px 4px rgba(185, 28, 28, 0.06);
+}
+
+.lab-portal .patient-settings-page .text-navy {
+  color: var(--color-text-primary);
+}
+
+/* --------------------------------------------------------------------------
+   5b. Lab Portal Notification Cards (/laboratory/notifications)
+       Exact replication of the bottom (read) card design across ALL
+       notification boxes. Unread state remains indicated by the existing
+       inline status dot without changing card background, border, or shadow.
+   -------------------------------------------------------------------------- */
+.lab-portal main .notification-card {
+  background-color: var(--color-surface);
+  background-image: none;
+  border: 1px solid var(--lab-card-border-elevated);
+  border-radius: var(--lab-card-radius);
+  box-shadow: var(--lab-shadow-card);
+  transition: var(--lab-transition);
+}
+
+/* --------------------------------------------------------------------------
+   6. Desktop Premium Hover Elevation (Disabled on Touch Devices)
+   -------------------------------------------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  .lab-portal .lab-page-heading:hover,
+  .lab-portal .profile-page-header:hover,
+  .lab-portal main section.bg-gradient-to-r.from-primary-50:hover {
+    transform: translateY(-2px);
+    border-color: var(--lab-heading-border-hover);
+    box-shadow: var(--lab-heading-shadow-hover);
+  }
+
+  .lab-portal .lab-card:not(.lab-page-heading):not(.inline-flex):hover,
+  .lab-portal .aarovya-card:hover,
+  .lab-portal .aarovya-section-box:hover,
+  .lab-portal .section-box:hover,
+  .lab-portal main .bg-white.rounded-3xl:hover,
+  .lab-portal main .bg-white.rounded-2xl:not(.lab-page-heading):hover,
+  .lab-portal main .bg-surface.rounded-3xl:hover,
+  .lab-portal main .bg-surface.rounded-2xl:not(.lab-page-heading):hover,
+  .lab-portal main section[aria-label="Laboratory summary"] > button:hover,
+  .lab-portal main section[aria-label="Laboratory summary"] > div:hover,
+  .lab-portal .profile-form-card:hover,
+  .lab-portal .profile-overview-card:hover,
+  .lab-portal .profile-sections-card:hover,
+  .lab-portal main .notification-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--lab-card-border-hover);
+    box-shadow: var(--lab-shadow-card-hover);
+  }
+
+  .lab-portal .patient-settings-card:hover {
+    transform: translateY(-2px);
+    border-right-color: var(--lab-card-border-hover);
+    border-bottom-color: var(--lab-card-border-hover);
+    border-left-color: var(--lab-card-border-hover);
+    box-shadow: var(--lab-shadow-card-hover);
+  }
+
+  .lab-portal .lab-card:not(.lab-page-heading):not(.inline-flex):hover {
+    border-color: var(--lab-card-border-hover);
+  }
+
+  .lab-portal .aarovya-card:hover,
+  .lab-portal .profile-form-card:hover,
+  .lab-portal .profile-overview-card:hover,
+  .lab-portal .profile-sections-card:hover {
+    border-right-color: var(--lab-card-border-hover);
+    border-bottom-color: var(--lab-card-border-hover);
+    border-left-color: var(--lab-card-border-hover);
+  }
+
+  /* Deep Teal Spotlight Card Hover */
+  .lab-portal main section.bg-\[\#244C5A\]:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.24);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      var(--lab-shadow-dark-hover);
+  }
+
+  /* Keep large static table/filter/upload panels steady on hover */
+  .lab-portal main .lab-card:has(.lab-table-wrapper):hover,
+  .lab-portal main .inline-flex.lab-card:hover {
+    transform: none;
+  }
+
+  .lab-portal .profile-section-item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--lab-shadow-inset-card-hover);
+  }
+
+  .lab-portal .patient-settings-section:hover,
+  .lab-portal .patient-settings-item:hover {
+    border-top-color: var(--lab-card-border-hover);
+    border-right-color: var(--lab-card-border-hover);
+    border-bottom-color: var(--lab-card-border-hover);
+    box-shadow: var(--lab-shadow-inset-card-hover);
+  }
+
+  .lab-portal .patient-settings-option:hover {
+    border-color: var(--lab-card-border-hover);
+    background-color: #F2F7F7;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(36, 76, 90, 0.08);
+  }
+
+  .lab-portal .patient-settings-option.patient-settings-option-active:hover {
+    background-color: var(--color-highlight);
+    border-color: var(--color-primary);
+  }
+}
+
+/* Accessible Focus-Visible Rings */
+.lab-portal main .lab-card:focus-visible,
+.lab-portal main button.rounded-2xl:focus-visible,
+.lab-portal .profile-section-item:focus-visible,
+.lab-portal .patient-settings-option:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px rgba(66, 110, 120, 0.30),
+    var(--lab-shadow-card-hover);
+}

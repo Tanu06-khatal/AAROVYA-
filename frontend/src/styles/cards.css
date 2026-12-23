@@ -1,0 +1,130 @@
+/* ==========================================================================
+   AAROVYA CARDS, PANELS & ELEVATED SURFACE STYLES
+   Includes shared card surfaces and isolated auth/landing card rules.
+   All four portal-scoped elevation stylesheets live in:
+   ./patient-portal.css, ./doctor-portal.css, ./lab-portal.css, ./admin-portal.css.
+   ========================================================================== */
+
+/* Keep rounded white/surface panels distinct above light role backgrounds
+   without clobbering directional accent borders (border-t-4, border-t-[3px],
+   border-l-4) or dashed dropzone/empty-state borders. */
+.bg-white.rounded-2xl:not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-l-4"]):not([class*="border-dashed"]),
+.bg-white.rounded-3xl:not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-l-4"]):not([class*="border-dashed"]),
+.bg-white.rounded-xl:not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-l-4"]):not([class*="border-dashed"]),
+.bg-surface.rounded-2xl:not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-l-4"]):not([class*="border-dashed"]),
+.bg-surface.rounded-3xl:not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-l-4"]):not([class*="border-dashed"]),
+.bg-surface.rounded-xl:not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-l-4"]):not([class*="border-dashed"]) {
+  border: 1.5px solid var(--color-border);
+  box-shadow: var(--card-shadow);
+}
+
+/* Restore crisp portal-coloured top highlight border on border-t-4 / border-t-primary cards */
+.patient-portal main [class*="border-t-4"].border-t-primary,
+.doctor-portal main [class*="border-t-4"].border-t-primary,
+.lab-portal main [class*="border-t-4"].border-t-primary,
+.admin-portal main [class*="border-t-4"].border-t-primary {
+  border-top: 4px solid var(--color-primary);
+}
+
+/* Keep inner neutral boxes inside white cards visually distinct */
+.bg-white .bg-slate-50,
+.bg-surface .bg-slate-50 {
+  background-color: var(--color-surface-elevated);
+  border-color: var(--color-border);
+}
+
+.aarovya-card {
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-top: 3px solid var(--color-primary);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+}
+
+.aarovya-section-box {
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow-subtle);
+}
+
+.aarovya-subcard {
+  background-color: var(--color-surface-elevated);
+  border: 1.5px solid var(--color-border);
+  border-radius: 10px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+}
+
+.section-box {
+  background-color: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-top: 3px solid var(--color-primary);
+  border-radius: 14px;
+  box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.08);
+  padding: 1.25rem 1.5rem;
+}
+
+.auth-highlight-card {
+  border: 2px solid var(--color-primary);
+  animation: card-border-pulse 3.2s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------------------
+   Global Four-Sided Portal Card & Container Border Standardization
+   Ensures every visible card, box, panel, modal, and gradient KPI card
+   across Patient, Doctor, Lab, and Admin portals displays a crisp, continuous
+   4-sided border in the respective portal's existing theme colour token.
+   -------------------------------------------------------------------------- */
+.patient-portal main [class*="bg-gradient-to-br"][class*="from-[#"],
+.patient-portal main [class*="bg-gradient-to-r"][class*="from-danger"],
+.doctor-portal main [class*="bg-gradient-to-br"][class*="from-[#"],
+.lab-portal main [class*="bg-gradient-to-br"][class*="from-[#"],
+.lab-portal main section.bg-\[\#244C5A\],
+.admin-portal main [class*="bg-gradient-to-br"][class*="from-[#"] {
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+/* Ensure white Lab KPI & Gauge Cards and Admin Gauge Cards have visible 4-sided borders */
+.patient-portal main button.rounded-2xl.bg-surface,
+.patient-portal main div.rounded-2xl.bg-surface,
+.doctor-portal main button.rounded-2xl.bg-surface,
+.doctor-portal main div.rounded-2xl.bg-surface,
+.lab-portal main section[aria-label="Laboratory summary"] > button,
+.lab-portal main section[aria-label="Laboratory summary"] > div,
+.admin-portal main section[aria-label="Platform account metrics"] > button.bg-surface {
+  border-style: solid;
+  border-width: 1px;
+  border-color: var(--color-border);
+}
+
+/* Keep rounded-xl/2xl neutral cards & inner grouping containers clearly bordered */
+.patient-portal main .rounded-2xl.border:not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-sky-"]):not([class*="border-blue-"]):not([class*="border-red-"]):not([class*="bg-gradient-"]),
+.doctor-portal main .rounded-2xl.border:not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-sky-"]):not([class*="border-blue-"]):not([class*="border-red-"]):not([class*="bg-gradient-"]),
+.lab-portal main .rounded-2xl.border:not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-sky-"]):not([class*="border-blue-"]):not([class*="border-red-"]):not([class*="bg-gradient-"]),
+.admin-portal main .rounded-2xl.border:not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-sky-"]):not([class*="border-blue-"]):not([class*="border-red-"]):not([class*="bg-gradient-"]) {
+  border-color: var(--color-border);
+}
+
+/* Consistent 4-sided modal panel border scoped to each portal */
+.patient-portal [role="dialog"] .bg-white.rounded-t-2xl,
+.patient-portal [role="dialog"] .bg-surface.rounded-2xl,
+.doctor-portal [role="dialog"] .bg-white.rounded-t-2xl,
+.doctor-portal [role="dialog"] .bg-surface.rounded-2xl,
+.lab-portal [role="dialog"] .bg-white.rounded-t-2xl,
+.lab-portal [role="dialog"] .bg-surface.rounded-2xl,
+.admin-portal [role="dialog"] .bg-white.rounded-t-2xl,
+.admin-portal [role="dialog"] .bg-surface.rounded-2xl {
+  border: 1.5px solid var(--color-border);
+}
+
+/* Consistent subtle 4-sided border on rounded-xl inner surfaces */
+.patient-portal main .bg-inputSurface.rounded-xl,
+.patient-portal main .bg-surfaceElevated.rounded-xl,
+.doctor-portal main .bg-inputSurface.rounded-xl,
+.doctor-portal main .bg-surfaceElevated.rounded-xl,
+.lab-portal main .bg-inputSurface.rounded-xl,
+.lab-portal main .bg-surfaceElevated.rounded-xl,
+.admin-portal main .bg-inputSurface.rounded-xl,
+.admin-portal main .bg-surfaceElevated.rounded-xl {
+  border: 1px solid var(--color-border);
+}

@@ -1,0 +1,919 @@
+/* ==========================================================================
+   AAROVYA PATIENT PORTAL — PREMIUM ELEVATED UI & SHADOW ENHANCEMENT
+   Strictly scoped to .patient-portal (mounted on /patient/* routes only).
+   Does NOT affect Doctor, Laboratory, Administrator, Landing, or Auth views.
+   Design tokens live in ./variables.css under [data-theme="patient"].
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Soft Mint-Green Canvas & Shell Background
+   -------------------------------------------------------------------------- */
+.patient-portal {
+  background-color: var(--color-background);
+  background-image: var(--patient-bg-gradient);
+}
+
+.patient-portal main,
+.patient-portal #main-content {
+  background-color: transparent;
+  background-image: var(--patient-bg-gradient);
+  background-attachment: local;
+}
+
+.patient-portal .auth-form-panel {
+  background-color: transparent;
+  background-image: var(--patient-bg-gradient);
+}
+
+/* Refined Mint-Green Scrollbars */
+.patient-portal ::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.patient-portal ::-webkit-scrollbar-track {
+  background: rgba(22, 115, 79, 0.04);
+}
+
+.patient-portal ::-webkit-scrollbar-thumb {
+  background: rgba(22, 115, 79, 0.28);
+  border-radius: 9999px;
+}
+
+.patient-portal ::-webkit-scrollbar-thumb:hover {
+  background: rgba(22, 115, 79, 0.48);
+}
+
+/* Navbar & Footer Seamless Depth on Mint Canvas */
+.patient-portal > header {
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(25, 120, 85, 0.18);
+  border-top: 3px solid var(--color-primary);
+  box-shadow: var(--patient-shadow-header);
+}
+
+.patient-portal > footer {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-top: 1px solid rgba(25, 120, 85, 0.16);
+  box-shadow: 0 -2px 10px rgba(20, 60, 45, 0.04);
+}
+
+/* Elevated Header Popovers (Search, Notifications, Profile) */
+.patient-portal header .shadow-elevated {
+  border-color: var(--patient-card-border-accent);
+  box-shadow:
+    0 6px 16px rgba(20, 60, 45, 0.09),
+    0 20px 44px -6px rgba(20, 60, 45, 0.16);
+}
+
+/* --------------------------------------------------------------------------
+   2. Standardized Full-Width Page Heading Container (.patient-page-heading)
+      Single source of truth for Patient Profile, Dashboard, and ALL Patient
+      Portal sub-pages using <PageHeader />.
+      Solid white surface, complete symmetrical 4-sided green border,
+      no gradients, permanent layered shadow, stronger hover elevation.
+   -------------------------------------------------------------------------- */
+.patient-portal .patient-page-heading,
+.patient-portal .profile-page-header {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: var(--patient-heading-bg);
+  background-color: var(--patient-heading-bg);
+  background-image: none;
+  border: var(--patient-heading-border-width) solid var(--patient-heading-border-color);
+  border-top: 3.5px solid var(--color-primary);
+  border-radius: var(--patient-heading-radius);
+  padding: var(--patient-heading-padding);
+  box-shadow: var(--patient-heading-shadow);
+  transition: var(--patient-transition);
+}
+
+.patient-portal .patient-page-heading h1,
+.patient-portal .profile-page-header h1 {
+  font-size: clamp(1.5rem, 0.6vw + 1.35rem, 1.75rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+}
+
+.patient-portal .patient-page-heading p,
+.patient-portal .profile-page-header p {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   3. Default Elevated White Content Cards & Panels (Permanent Lift)
+   -------------------------------------------------------------------------- */
+.patient-portal .aarovya-card,
+.patient-portal .aarovya-section-box,
+.patient-portal .section-box,
+.patient-portal main .bg-white.rounded-3xl,
+.patient-portal main .bg-white.rounded-2xl:not(.patient-page-heading),
+.patient-portal main .bg-surface.rounded-3xl,
+.patient-portal main .bg-surface.rounded-2xl:not(.patient-page-heading),
+.patient-portal main .rounded-2xl.\!bg-white {
+  background-color: var(--color-surface);
+  box-shadow: var(--patient-shadow-card);
+  transition: var(--patient-transition);
+}
+
+.patient-portal .aarovya-card,
+.patient-portal .section-box {
+  border-top: 3px solid var(--color-primary);
+  border-right: 1px solid var(--patient-card-border);
+  border-bottom: 1px solid var(--patient-card-border);
+  border-left: 1px solid var(--patient-card-border);
+  border-radius: var(--patient-card-radius);
+}
+
+.patient-portal .aarovya-section-box {
+  border: 1px solid var(--patient-card-border);
+  border-radius: var(--patient-card-radius);
+  box-shadow: var(--patient-shadow-card-subtle);
+}
+
+/* Apply subtle green border to plain rounded white/surface cards WITHOUT
+   overwriting semantic directional or alert borders */
+.patient-portal main .bg-white.rounded-3xl:not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-dashed"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-sky-"]):not([class*="border-blue-"]):not([class*="border-primary"]),
+.patient-portal main .bg-white.rounded-2xl:not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-dashed"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-sky-"]):not([class*="border-blue-"]):not([class*="border-primary"]),
+.patient-portal main .bg-surface.rounded-3xl:not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-dashed"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-sky-"]):not([class*="border-blue-"]):not([class*="border-primary"]),
+.patient-portal main .bg-surface.rounded-2xl:not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-dashed"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-sky-"]):not([class*="border-blue-"]):not([class*="border-primary"]) {
+  border: 1px solid var(--patient-card-border);
+}
+
+/* Preserve semantic left-accent borders (Appointments, Access Requests,
+   Timeline, Reminders, Consent summary strips) while softening other sides.
+   Exclude .patient-page-heading so it keeps its symmetrical 4-sided border. */
+.patient-portal main [class*="border-l-4"].bg-white.rounded-2xl:not(.patient-page-heading),
+.patient-portal main [class*="border-l-4"].bg-white.rounded-3xl:not(.patient-page-heading),
+.patient-portal main [class*="border-l-4"].bg-surface.rounded-2xl:not(.patient-page-heading),
+.patient-portal main [class*="border-l-4"].bg-surface.rounded-3xl:not(.patient-page-heading),
+.patient-portal main [class*="border-l-4"].rounded-2xl.\!bg-white:not(.patient-page-heading) {
+  border-top-width: 1px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+  border-top-color: var(--patient-card-border);
+  border-right-color: var(--patient-card-border);
+  border-bottom-color: var(--patient-card-border);
+}
+
+/* Preserve semantic top-accent borders (DocumentCard, SettingsSecurity,
+   UploadAndExtract, DocumentVerification, Emergency QR, Table) */
+.patient-portal main [class*="border-t-4"].bg-white.rounded-2xl,
+.patient-portal main [class*="border-t-4"].bg-white.rounded-3xl,
+.patient-portal main [class*="border-t-4"].bg-surface.rounded-2xl,
+.patient-portal main [class*="border-t-4"].bg-surface.rounded-3xl,
+.patient-portal main [class*="border-t-4"].rounded-2xl.\!bg-white,
+.patient-portal main [class*="border-t-[3px]"].bg-surface.rounded-2xl,
+.patient-portal main [class*="border-t-[3px]"].bg-surface.rounded-3xl,
+.patient-portal main [class*="border-t-[3px]"].bg-white.rounded-2xl,
+.patient-portal main [class*="border-t-[3px]"].bg-white.rounded-3xl {
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+  border-left-width: 1px;
+  border-right-color: var(--patient-card-border);
+  border-bottom-color: var(--patient-card-border);
+  border-left-color: var(--patient-card-border);
+}
+
+/* Ensure dashed EmptyState & dropzones stay subtle and clearly separated */
+.patient-portal main .border-dashed.rounded-2xl,
+.patient-portal main .border-dashed.rounded-3xl {
+  border-color: rgba(25, 120, 85, 0.30);
+  box-shadow: var(--patient-shadow-card-subtle);
+}
+
+/* Gauge KPI Card & White StatCard permanent lift */
+.patient-portal main button.rounded-2xl.bg-surface,
+.patient-portal main div.rounded-2xl.bg-surface.flex.items-center.justify-between {
+  box-shadow: var(--patient-shadow-card);
+  transition: var(--patient-transition);
+}
+
+/* Quick-filter / Segmented Tab Bars */
+.patient-portal main .inline-flex.bg-surface.rounded-2xl,
+.patient-portal main .flex.bg-surface.rounded-2xl.p-1\.5,
+.patient-portal main .flex.bg-white.rounded-xl.p-1 {
+  border: 1px solid var(--patient-card-border);
+  box-shadow: var(--patient-shadow-card-subtle);
+}
+
+/* Auth / Profile Setup Card inside /patient/profile */
+.patient-portal .auth-highlight-card {
+  border: 1px solid var(--patient-card-border-accent);
+  box-shadow: var(--patient-shadow-card-hover);
+}
+
+/* Prevent nested small white boxes inside cards from feeling over-elevated */
+.patient-portal main .aarovya-card .bg-white.rounded-xl,
+.patient-portal main .bg-white.rounded-3xl .bg-white.rounded-xl,
+.patient-portal main .bg-white.rounded-2xl .bg-white.rounded-xl,
+.patient-portal main .bg-surface.rounded-3xl .bg-white.rounded-xl,
+.patient-portal main .bg-surface.rounded-2xl .bg-white.rounded-xl {
+  border-color: rgba(25, 120, 85, 0.16);
+  box-shadow: var(--patient-shadow-inset-card);
+}
+
+/* Nested row/item cards (Recent Documents, Active Consents, Subcards) */
+.patient-portal .aarovya-subcard,
+.patient-portal main .aarovya-card .space-y-2\.5 > div.rounded-xl {
+  border-top-width: 1px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+  border-top-color: rgba(25, 120, 85, 0.15);
+  border-right-color: rgba(25, 120, 85, 0.15);
+  border-bottom-color: rgba(25, 120, 85, 0.15);
+  box-shadow: var(--patient-shadow-inset-card);
+  transition: var(--patient-transition);
+}
+
+/* Quick Action Tiles on Patient Dashboard (preserve tinted colors & border-l-4) */
+.patient-portal main .aarovya-card .grid > a.rounded-xl[class*="border-l-4"],
+.patient-portal main .aarovya-card .grid > button.rounded-xl[class*="border-l-4"] {
+  box-shadow: var(--patient-shadow-inset-card);
+  transition: var(--patient-transition);
+}
+
+/* Selectable Health Analytics Metric Cards — keep selection ring sharp */
+.patient-portal main .aarovya-grid-kpi-3 > div.rounded-3xl,
+.patient-portal main .aarovya-grid-kpi-3 > div.rounded-2xl {
+  box-shadow: var(--patient-shadow-card);
+  transition: var(--patient-transition);
+}
+
+/* Keep small status badges, chips, and icon wrappers flat inside cards */
+.patient-portal main span.rounded-full,
+.patient-portal main span.rounded-md {
+  box-shadow: none;
+}
+
+/* Rose/emergency QR tinted container stays rose-themed with elevated shadow */
+.patient-portal main [class*="from-rose-50"].rounded-2xl {
+  box-shadow:
+    0 3px 8px rgba(185, 28, 28, 0.06),
+    0 10px 24px -2px rgba(185, 28, 28, 0.10);
+  transition: var(--patient-transition);
+}
+
+/* --------------------------------------------------------------------------
+   4. Gradient Statistics Cards — Preserve Original Colors + Matched Depth
+   -------------------------------------------------------------------------- */
+.patient-portal main [class*="bg-gradient-to-br"][class*="from-[#125C40]"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    var(--patient-shadow-kpi-emerald);
+  transition: var(--patient-transition);
+}
+
+.patient-portal main [class*="bg-gradient-to-br"][class*="from-[#0E7490]"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    var(--patient-shadow-kpi-teal);
+  transition: var(--patient-transition);
+}
+
+.patient-portal main [class*="bg-gradient-to-br"][class*="from-[#EA580C]"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    var(--patient-shadow-kpi-amber);
+  transition: var(--patient-transition);
+}
+
+.patient-portal main [class*="bg-gradient-to-br"][class*="from-[#1D4ED8]"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    var(--patient-shadow-kpi-blue);
+  transition: var(--patient-transition);
+}
+
+.patient-portal main [class*="bg-gradient-to-br"][class*="from-[#9A3412]"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    var(--patient-shadow-kpi-orange);
+  transition: var(--patient-transition);
+}
+
+.patient-portal main [class*="bg-gradient-to-br"][class*="from-[#6D28D9]"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    var(--patient-shadow-kpi-violet);
+  transition: var(--patient-transition);
+}
+
+.patient-portal main [class*="bg-gradient-to-br"][class*="from-[#3730A3]"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    var(--patient-shadow-kpi-indigo);
+  transition: var(--patient-transition);
+}
+
+.patient-portal main [class*="bg-gradient-to-br"][class*="from-[#B91C1C]"],
+.patient-portal main [class*="bg-gradient-to-r"][class*="from-danger"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    var(--patient-shadow-kpi-rose);
+  transition: var(--patient-transition);
+}
+
+/* --------------------------------------------------------------------------
+   5. Dark Green Appointment Spotlight & Dark Navy Info Banners
+   -------------------------------------------------------------------------- */
+.patient-portal main [class*="bg-gradient-to-br"][class*="from-[#123D2D]"] {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    var(--patient-shadow-dark);
+  transition: var(--patient-transition);
+}
+
+.patient-portal main [class*="bg-gradient-to-br"][class*="from-navy"],
+.patient-portal main [class*="bg-gradient-to-r"][class*="from-navy"] {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 6px 14px rgba(15, 23, 42, 0.18),
+    0 18px 34px -6px rgba(15, 23, 42, 0.28);
+  transition: var(--patient-transition);
+}
+
+/* --------------------------------------------------------------------------
+   6. Tables, Charts & Forms Elevated Presentation
+   -------------------------------------------------------------------------- */
+/* Table Containers */
+.patient-portal main div.overflow-hidden.rounded-2xl:has(> div > table),
+.patient-portal main div.overflow-hidden.rounded-3xl:has(> div > table) {
+  background-color: var(--color-surface);
+  border-top: 3px solid var(--color-primary);
+  border-right: 1px solid var(--patient-card-border);
+  border-bottom: 1px solid var(--patient-card-border);
+  border-left: 1px solid var(--patient-card-border);
+  box-shadow: var(--patient-shadow-card);
+  transition: var(--patient-transition);
+}
+
+.patient-portal main table thead tr {
+  background-color: #E7F4EC;
+  border-bottom: 1.5px solid rgba(25, 120, 85, 0.22);
+}
+
+.patient-portal main table tbody tr {
+  transition: background-color 160ms ease;
+}
+
+.patient-portal main table tbody tr:hover {
+  background-color: #F0F9F4;
+}
+
+/* Chart Containers */
+.patient-portal main section:has(.recharts-responsive-container),
+.patient-portal main div.rounded-3xl:has(.recharts-responsive-container),
+.patient-portal main div.rounded-2xl:has(.recharts-responsive-container) {
+  background-color: var(--color-surface);
+  box-shadow: var(--patient-shadow-card);
+}
+
+/* Elevated Form Panels & Inputs */
+.patient-portal main form:not([class*="p-"]) {
+  border-radius: 12px;
+}
+
+.patient-portal main div.rounded-2xl:has(> form),
+.patient-portal main div.rounded-3xl:has(> form) {
+  background-color: var(--color-surface);
+  box-shadow: var(--patient-shadow-card);
+}
+
+/* AI Assistant Quick Prompt Pills */
+.patient-portal main button.rounded-full.bg-white {
+  border-color: var(--patient-card-border-accent);
+  box-shadow: var(--patient-shadow-inset-card);
+  transition: var(--patient-transition);
+}
+
+/* AI Assistant Chat Bubbles — Preserve Existing Colors + Subtle Depth */
+.patient-portal main div[class*="rounded-[22px]"] {
+  box-shadow:
+    0 2px 6px rgba(20, 60, 45, 0.06),
+    0 8px 18px -2px rgba(20, 60, 45, 0.10);
+}
+
+/* Modals inside Patient Portal */
+.patient-portal [role="dialog"] {
+  border: 1px solid var(--patient-card-border-accent);
+  box-shadow:
+    0 10px 26px rgba(20, 60, 45, 0.12),
+    0 28px 56px -10px rgba(20, 60, 45, 0.22);
+}
+
+/* --------------------------------------------------------------------------
+   7. Desktop Premium Hover Elevation (Disabled on Touch Devices)
+   -------------------------------------------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  /* Standardized Full-Width Page Heading Hover Depth */
+  .patient-portal .patient-page-heading:hover,
+  .patient-portal .profile-page-header:hover {
+    transform: translateY(-2px);
+    border-color: var(--patient-heading-border-hover);
+    box-shadow: var(--patient-heading-shadow-hover);
+  }
+
+  /* Primary Elevated White Cards */
+  .patient-portal .aarovya-card:hover,
+  .patient-portal .aarovya-section-box:hover,
+  .patient-portal .section-box:hover,
+  .patient-portal main .bg-white.rounded-3xl:not([class*="opacity-"]):hover,
+  .patient-portal main .bg-white.rounded-2xl:not(.patient-page-heading):hover,
+  .patient-portal main .bg-surface.rounded-3xl:hover,
+  .patient-portal main .bg-surface.rounded-2xl:not(.patient-page-heading):hover,
+  .patient-portal main .rounded-2xl.\!bg-white:hover,
+  .patient-portal main [class*="from-rose-50"].rounded-2xl:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--patient-shadow-card-hover);
+  }
+
+  /* Strengthen green border on hover for non-directional bordered cards */
+  .patient-portal .aarovya-card:hover,
+  .patient-portal .section-box:hover {
+    border-right-color: var(--patient-card-border-hover);
+    border-bottom-color: var(--patient-card-border-hover);
+    border-left-color: var(--patient-card-border-hover);
+  }
+
+  .patient-portal .aarovya-section-box:hover,
+  .patient-portal main .bg-white.rounded-3xl:not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-dashed"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-sky-"]):not([class*="border-blue-"]):not([class*="border-primary"]):not([class*="opacity-"]):hover,
+  .patient-portal main .bg-white.rounded-2xl:not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-dashed"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-sky-"]):not([class*="border-blue-"]):not([class*="border-primary"]):hover,
+  .patient-portal main .bg-surface.rounded-3xl:not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-dashed"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-sky-"]):not([class*="border-blue-"]):not([class*="border-primary"]):hover,
+  .patient-portal main .bg-surface.rounded-2xl:not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-t-[3px]"]):not([class*="border-dashed"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-sky-"]):not([class*="border-blue-"]):not([class*="border-primary"]):hover {
+    border-color: var(--patient-card-border-hover);
+  }
+
+  /* Strengthen neutral sides on directional accent cards on hover */
+  .patient-portal main [class*="border-l-4"].bg-white.rounded-2xl:not(.patient-page-heading):hover,
+  .patient-portal main [class*="border-l-4"].bg-white.rounded-3xl:not(.patient-page-heading):hover,
+  .patient-portal main [class*="border-l-4"].bg-surface.rounded-2xl:not(.patient-page-heading):hover,
+  .patient-portal main [class*="border-l-4"].bg-surface.rounded-3xl:not(.patient-page-heading):hover,
+  .patient-portal main [class*="border-l-4"].rounded-2xl.\!bg-white:not(.patient-page-heading):hover {
+    border-top-color: var(--patient-card-border-hover);
+    border-right-color: var(--patient-card-border-hover);
+    border-bottom-color: var(--patient-card-border-hover);
+  }
+
+  .patient-portal main [class*="border-t-4"].bg-white.rounded-2xl:hover,
+  .patient-portal main [class*="border-t-4"].bg-white.rounded-3xl:hover,
+  .patient-portal main [class*="border-t-4"].bg-surface.rounded-2xl:hover,
+  .patient-portal main [class*="border-t-4"].bg-surface.rounded-3xl:hover,
+  .patient-portal main [class*="border-t-4"].rounded-2xl.\!bg-white:hover,
+  .patient-portal main [class*="border-t-[3px]"].bg-surface.rounded-2xl:hover,
+  .patient-portal main [class*="border-t-[3px]"].bg-surface.rounded-3xl:hover {
+    border-right-color: var(--patient-card-border-hover);
+    border-bottom-color: var(--patient-card-border-hover);
+    border-left-color: var(--patient-card-border-hover);
+  }
+
+  /* Do NOT lift large static tab bars, dashed empty states, or full-screen chat box */
+  .patient-portal main .inline-flex.bg-surface.rounded-2xl:hover,
+  .patient-portal main .flex.bg-surface.rounded-2xl.p-1\.5:hover,
+  .patient-portal main .flex.bg-white.rounded-xl.p-1:hover,
+  .patient-portal main .border-dashed.rounded-2xl:hover,
+  .patient-portal main .border-dashed.rounded-3xl:hover,
+  .patient-portal main .bg-surface.rounded-2xl.flex-1.flex.flex-col:hover,
+  .patient-portal main .bg-white.rounded-3xl.overflow-hidden:has(> div > table):hover,
+  .patient-portal main .bg-surface.rounded-3xl.overflow-hidden:has(> div > table):hover,
+  .patient-portal main .bg-surface.rounded-2xl.overflow-hidden:has(> div > table):hover,
+  .patient-portal main .bg-white.rounded-2xl.overflow-hidden:has(> div > table):hover {
+    transform: none;
+  }
+
+  /* Nested Item Cards & Quick Action Tiles (Subtle 2px lift) */
+  .patient-portal .aarovya-subcard:hover,
+  .patient-portal main .aarovya-card .space-y-2\.5 > div.rounded-xl:hover,
+  .patient-portal main .aarovya-card .grid > a.rounded-xl[class*="border-l-4"]:hover,
+  .patient-portal main .aarovya-card .grid > button.rounded-xl[class*="border-l-4"]:hover,
+  .patient-portal main button.rounded-full.bg-white:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--patient-shadow-inset-card-hover);
+  }
+
+  /* Gradient KPI Cards Hover (Matched Deeper Colored Shadows) */
+  .patient-portal main [class*="bg-gradient-to-br"][class*="from-[#125C40]"]:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.30),
+      var(--patient-shadow-kpi-emerald-hover);
+  }
+
+  .patient-portal main [class*="bg-gradient-to-br"][class*="from-[#0E7490]"]:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.30),
+      var(--patient-shadow-kpi-teal-hover);
+  }
+
+  .patient-portal main [class*="bg-gradient-to-br"][class*="from-[#EA580C]"]:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.30),
+      var(--patient-shadow-kpi-amber-hover);
+  }
+
+  .patient-portal main [class*="bg-gradient-to-br"][class*="from-[#1D4ED8]"]:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.30),
+      var(--patient-shadow-kpi-blue-hover);
+  }
+
+  .patient-portal main [class*="bg-gradient-to-br"][class*="from-[#9A3412]"]:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.30),
+      var(--patient-shadow-kpi-orange-hover);
+  }
+
+  .patient-portal main [class*="bg-gradient-to-br"][class*="from-[#6D28D9]"]:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.30),
+      var(--patient-shadow-kpi-violet-hover);
+  }
+
+  .patient-portal main [class*="bg-gradient-to-br"][class*="from-[#3730A3]"]:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.30),
+      var(--patient-shadow-kpi-indigo-hover);
+  }
+
+  .patient-portal main [class*="bg-gradient-to-br"][class*="from-[#B91C1C]"]:hover,
+  .patient-portal main [class*="bg-gradient-to-r"][class*="from-danger"]:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.26),
+      var(--patient-shadow-kpi-rose-hover);
+  }
+
+  /* Dark Green Spotlight & Navy Info Cards Hover */
+  .patient-portal main [class*="bg-gradient-to-br"][class*="from-[#123D2D]"]:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.26);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      var(--patient-shadow-dark-hover);
+  }
+
+  .patient-portal main [class*="bg-gradient-to-br"][class*="from-navy"]:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.24);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      0 10px 22px rgba(15, 23, 42, 0.22),
+      0 26px 46px -8px rgba(15, 23, 42, 0.34);
+  }
+
+  /* Gauge & Stat Card Buttons */
+  .patient-portal main button.rounded-2xl.bg-surface:hover {
+    transform: translateY(-4px);
+    border-color: var(--patient-card-border-hover);
+    box-shadow: var(--patient-shadow-card-hover);
+  }
+
+  /* Table Card subtle shadow deepen (no upward shift to keep scrolling steady) */
+  .patient-portal main div.overflow-hidden.rounded-2xl:has(> div > table):hover,
+  .patient-portal main div.overflow-hidden.rounded-3xl:has(> div > table):hover {
+    box-shadow: var(--patient-shadow-card-hover);
+    border-right-color: var(--patient-card-border-hover);
+    border-bottom-color: var(--patient-card-border-hover);
+    border-left-color: var(--patient-card-border-hover);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   8. Accessible Focus-Visible States for Keyboard Navigation
+   -------------------------------------------------------------------------- */
+.patient-portal main .aarovya-card:focus-visible,
+.patient-portal main button.rounded-2xl:focus-visible,
+.patient-portal main a.rounded-xl:focus-visible,
+.patient-portal main button.rounded-xl:focus-visible,
+.patient-portal main div[tabindex]:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px rgba(22, 115, 79, 0.28),
+    var(--patient-shadow-card-hover);
+}
+
+/* --------------------------------------------------------------------------
+   9. Visual Content Hierarchy Polish Inside Elevated Surfaces
+   -------------------------------------------------------------------------- */
+.patient-portal main .aarovya-card > .border-b {
+  border-bottom-color: rgba(25, 120, 85, 0.14);
+}
+
+.patient-portal main .type-section-heading,
+.patient-portal main .type-card-heading {
+  letter-spacing: -0.01em;
+}
+
+/* --------------------------------------------------------------------------
+   10. Unified Patient Profile Enhancement (/patient/profile)
+       Full-width heading inherits .patient-page-heading (solid white,
+       symmetrical 4-sided green border, permanent elevation).
+       Unified dimensions and crisp inner hierarchy matching Personal Info,
+       Health Profile, Emergency Contact, and Review sections.
+   -------------------------------------------------------------------------- */
+.patient-portal .profile-form-card,
+.patient-portal .profile-overview-card,
+.patient-portal .profile-sections-card {
+  border-radius: var(--patient-card-radius);
+  border-right: 1px solid var(--patient-card-border);
+  border-bottom: 1px solid var(--patient-card-border);
+  border-left: 1px solid var(--patient-card-border);
+  background: #FFFFFF;
+  background-color: var(--color-surface);
+  background-image: none;
+  box-shadow: var(--patient-shadow-card);
+  transition: var(--patient-transition);
+}
+
+.patient-portal .profile-form-card {
+  border-top: 4px solid var(--color-primary);
+  padding: 1.5rem 1.75rem;
+}
+
+.patient-portal .profile-overview-card {
+  border-top: 4px solid var(--color-primary);
+  padding: 1.5rem;
+}
+
+.patient-portal .profile-sections-card {
+  border-top: 4px solid #0284C7;
+  padding: 1.5rem;
+}
+
+.patient-portal .profile-stepper-box {
+  background: #F4FAF6;
+  background-image: none;
+  border: 1px solid rgba(25, 120, 85, 0.18);
+  border-radius: 14px;
+  box-shadow: var(--patient-shadow-inset-card);
+}
+
+.patient-portal .profile-overview-row {
+  background-color: #F4FAF6;
+  border: 1px solid rgba(25, 120, 85, 0.16);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(20, 60, 45, 0.03);
+}
+
+.patient-portal .profile-section-item {
+  min-height: 52px;
+  border-top-width: 1px;
+  border-right-width: 1px;
+  border-bottom-width: 1px;
+  box-shadow: var(--patient-shadow-inset-card);
+  transition: var(--patient-transition);
+}
+
+.patient-portal .profile-form-actions {
+  border-top: 1px solid rgba(25, 120, 85, 0.16);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .patient-portal .profile-section-item:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--patient-shadow-inset-card-hover);
+  }
+
+  .patient-portal .profile-overview-card:hover,
+  .patient-portal .profile-sections-card:hover,
+  .patient-portal .profile-form-card:hover {
+    transform: translateY(-4px);
+    border-right-color: var(--patient-card-border-hover);
+    border-bottom-color: var(--patient-card-border-hover);
+    border-left-color: var(--patient-card-border-hover);
+    box-shadow: var(--patient-shadow-card-hover);
+  }
+}
+
+.patient-portal .profile-section-item:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px rgba(22, 115, 79, 0.28),
+    var(--patient-shadow-inset-card-hover);
+}
+
+/* --------------------------------------------------------------------------
+   11. Patient Account Settings Standardization (/patient/settings)
+       Eliminates off-theme indigo, sky, violet, and amber accents on
+       controls and inner sections; enforces solid white surfaces, subtle
+       green borders, crisp white inputs, permanent elevation, and smooth
+       hover states using existing AAROVYA Patient Portal tokens.
+   -------------------------------------------------------------------------- */
+.patient-portal .patient-settings-tabs {
+  background: #FFFFFF;
+  background-color: var(--color-surface);
+  background-image: none;
+  border: var(--patient-heading-border-width) solid var(--patient-card-border-accent);
+  border-radius: var(--patient-card-radius);
+  box-shadow: var(--patient-shadow-card-subtle);
+}
+
+.patient-portal .patient-settings-tabs button[role="tab"][aria-selected="true"] {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(22, 115, 79, 0.22);
+}
+
+.patient-portal .patient-settings-tabs button[role="tab"][aria-selected="false"] {
+  background-color: #F4FAF6;
+  border-color: rgba(25, 120, 85, 0.16);
+  color: var(--color-text-primary);
+}
+
+.patient-portal .patient-settings-tabs button[role="tab"][aria-selected="false"]:hover {
+  background-color: var(--color-highlight);
+  border-color: rgba(22, 115, 79, 0.36);
+  color: var(--color-primary);
+}
+
+/* Main Tab Card Containers (Unified solid white, radius, border, shadow) */
+.patient-portal .patient-settings-card {
+  background: #FFFFFF;
+  background-color: var(--color-surface);
+  background-image: none;
+  border-top: 3px solid var(--color-primary);
+  border-right: 1px solid var(--patient-card-border);
+  border-bottom: 1px solid var(--patient-card-border);
+  border-left: 1px solid var(--patient-card-border);
+  border-radius: var(--patient-card-radius);
+  box-shadow: var(--patient-shadow-card);
+  transition: var(--patient-transition);
+}
+
+/* Inner Section Panels (Display Language, 2FA, Recovery Email, Password, Export) */
+.patient-portal .patient-settings-section,
+.patient-portal .patient-settings-item {
+  background: #FFFFFF;
+  background-color: var(--color-surface);
+  background-image: none;
+  border-top: 1px solid var(--patient-card-border);
+  border-right: 1px solid var(--patient-card-border);
+  border-bottom: 1px solid var(--patient-card-border);
+  border-left: 4px solid var(--color-primary);
+  border-radius: 14px;
+  box-shadow: var(--patient-shadow-inset-card);
+  transition: var(--patient-transition);
+}
+
+.patient-portal .patient-settings-export-bar {
+  background-color: #F4FAF6;
+  border-left: 1px solid rgba(25, 120, 85, 0.20);
+  border-top: 1px solid rgba(25, 120, 85, 0.20);
+  border-right: 1px solid rgba(25, 120, 85, 0.20);
+  border-bottom: 1px solid rgba(25, 120, 85, 0.20);
+}
+
+.patient-portal .patient-settings-divider {
+  border-color: rgba(25, 120, 85, 0.16);
+}
+
+.patient-portal .patient-settings-meta {
+  color: var(--color-text-muted);
+}
+
+.patient-portal .patient-settings-note {
+  background-color: #F8FCFA;
+  border-color: rgba(25, 120, 85, 0.18);
+  box-shadow: none;
+}
+
+/* Unify Language & 2FA Selectable Option Tiles to AAROVYA Patient Green */
+.patient-portal .patient-settings-option {
+  background-color: #FFFFFF;
+  border: 1.5px solid rgba(25, 120, 85, 0.20);
+  color: var(--color-text-primary);
+  box-shadow: 0 1px 3px rgba(20, 60, 45, 0.04);
+  transition: var(--patient-transition);
+}
+
+.patient-portal .patient-settings-option .patient-settings-dot {
+  background-color: rgba(25, 120, 85, 0.30);
+}
+
+.patient-portal .patient-settings-option-icon {
+  background-color: #F2F9F5;
+  border-color: rgba(25, 120, 85, 0.20);
+  color: var(--color-primary);
+}
+
+.patient-portal .patient-settings-option.patient-settings-option-active {
+  background-color: var(--color-highlight);
+  border-color: var(--color-primary);
+  color: var(--color-primary-900);
+  box-shadow:
+    0 0 0 2px rgba(22, 115, 79, 0.16),
+    0 2px 8px rgba(20, 60, 45, 0.08);
+}
+
+.patient-portal .patient-settings-option.patient-settings-option-active .patient-settings-dot {
+  background-color: var(--color-primary);
+}
+
+.patient-portal .patient-settings-option.patient-settings-option-active .patient-settings-option-icon {
+  background-color: #FFFFFF;
+  border-color: rgba(22, 115, 79, 0.32);
+  color: var(--color-primary);
+}
+
+.patient-portal .patient-settings-checkbox,
+.patient-portal .patient-settings-radio {
+  accent-color: var(--color-primary);
+}
+
+/* Crisp White Inputs, Selects & Textareas on Patient Account Settings */
+.patient-portal .patient-settings-page input:not([type="checkbox"]):not([type="radio"]),
+.patient-portal .patient-settings-page select,
+.patient-portal .patient-settings-page textarea {
+  background-color: #FFFFFF;
+  border: 1.5px solid rgba(25, 120, 85, 0.26);
+  color: var(--color-text-primary);
+  box-shadow: 0 1px 2px rgba(20, 60, 45, 0.04);
+}
+
+.patient-portal .patient-settings-page input:not([type="checkbox"]):not([type="radio"]):hover:not(:disabled),
+.patient-portal .patient-settings-page select:hover:not(:disabled),
+.patient-portal .patient-settings-page textarea:hover:not(:disabled) {
+  border-color: rgba(22, 115, 79, 0.45);
+}
+
+.patient-portal .patient-settings-page input:not([type="checkbox"]):not([type="radio"]):focus,
+.patient-portal .patient-settings-page select:focus,
+.patient-portal .patient-settings-page textarea:focus {
+  background-color: #FFFFFF;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+  outline: none;
+}
+
+/* Keep Retention Warning & Destructive Account Closure Semantically Clear */
+.patient-portal .patient-settings-notice {
+  background-color: #FFFBEB;
+  border: 1px solid #FDE68A;
+  box-shadow: 0 1px 4px rgba(180, 83, 9, 0.06);
+}
+
+.patient-portal .patient-settings-danger-zone {
+  background-color: #FEF2F2;
+  border: 1px solid #FECACA;
+  box-shadow: 0 1px 4px rgba(185, 28, 28, 0.06);
+}
+
+/* Neutralize leftover dark-blue navy headings inside Patient Account Settings */
+.patient-portal .patient-settings-page .text-navy {
+  color: var(--color-text-primary);
+}
+
+/* Desktop Hover Elevation for Patient Account Settings */
+@media (hover: hover) and (pointer: fine) {
+  .patient-portal .patient-settings-card:hover {
+    transform: translateY(-2px);
+    border-right-color: var(--patient-card-border-hover);
+    border-bottom-color: var(--patient-card-border-hover);
+    border-left-color: var(--patient-card-border-hover);
+    box-shadow: var(--patient-shadow-card-hover);
+  }
+
+  .patient-portal .patient-settings-section:hover,
+  .patient-portal .patient-settings-item:hover {
+    border-top-color: var(--patient-card-border-hover);
+    border-right-color: var(--patient-card-border-hover);
+    border-bottom-color: var(--patient-card-border-hover);
+    box-shadow: var(--patient-shadow-inset-card-hover);
+  }
+
+  .patient-portal .patient-settings-option:hover {
+    border-color: var(--patient-card-border-hover);
+    background-color: #F4FAF6;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(20, 60, 45, 0.08);
+  }
+
+  .patient-portal .patient-settings-option.patient-settings-option-active:hover {
+    background-color: var(--color-highlight);
+    border-color: var(--color-primary);
+  }
+}
+
+.patient-portal .patient-settings-option:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px var(--color-focus-ring),
+    0 2px 8px rgba(20, 60, 45, 0.08);
+}

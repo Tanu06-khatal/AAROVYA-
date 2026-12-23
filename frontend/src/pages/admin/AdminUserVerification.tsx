@@ -314,7 +314,7 @@ export const AdminUserVerification: React.FC<{
   return (
     <div className="space-y-5 w-full">
       {/* 1. Executive Header Card */}
-      <section className="bg-surface rounded-2xl border-[1.5px] border-border border-l-4 border-l-primary px-5 py-4 shadow-xs">
+      <section className="admin-page-heading bg-surface rounded-2xl border-[1.5px] border-border border-l-4 border-l-primary px-5 py-4 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary-50 text-primary text-xs font-semibold border border-primary/20">
@@ -380,7 +380,7 @@ export const AdminUserVerification: React.FC<{
       {workspaceMode === 'verification' && (
         <div className="space-y-5">
           {/* Top Multi-Color KPI + Gauge Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="aarovya-grid-kpi-5">
             <div className="relative overflow-hidden rounded-2xl p-4 text-white bg-gradient-to-br from-[#6D28D9] via-[#7C3AED] to-[#8B5CF6] shadow-card">
               <div className="pointer-events-none absolute -right-4 -top-4 w-16 h-16 rounded-full bg-white/15" />
               <div className="flex items-start justify-between gap-2">
@@ -514,7 +514,7 @@ export const AdminUserVerification: React.FC<{
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-inputSurface text-textSecondary text-xs font-semibold border-y border-border">
+                <thead className="bg-inputSurface text-textSecondary text-[13px] font-semibold border-y border-border">
                   <tr>
                     <th className="px-4 py-3">Applicant &amp; Role</th>
                     <th className="px-4 py-3">License &amp; Governing Council</th>
@@ -630,7 +630,7 @@ export const AdminUserVerification: React.FC<{
       {workspaceMode === 'support' && (
         <div className="space-y-5">
           {/* Top Summary Cards + Royal Violet Privacy Notice */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
             <div className="lg:col-span-7 relative overflow-hidden rounded-2xl p-5 text-white bg-gradient-to-br from-[#4C1D95] via-[#6D28D9] to-[#7C3AED] shadow-card flex items-center gap-4">
               <div className="pointer-events-none absolute -right-6 -bottom-6 w-28 h-28 rounded-full bg-white/10" />
               <div className="w-11 h-11 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center flex-shrink-0">
@@ -692,7 +692,7 @@ export const AdminUserVerification: React.FC<{
           </div>
 
           {/* Support Cases Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
             {filteredSupportCases.map((c) => (
               <div
                 key={c.id}
@@ -803,7 +803,7 @@ export const AdminUserVerification: React.FC<{
                 type="button"
                 onClick={() => setInspectingApplicant(null)}
                 aria-label="Close modal"
-                className="w-8 h-8 rounded-full bg-inputSurface text-textSecondary hover:text-textPrimary border border-border flex items-center justify-center"
+                className="aarovya-btn aarovya-btn--ghost aarovya-btn--icon-sm"
               >
                 <XCircle className="w-4 h-4" />
               </button>
@@ -1045,7 +1045,7 @@ export const AdminUserVerification: React.FC<{
                 type="button"
                 onClick={() => setInspectingSupportCase(null)}
                 aria-label="Close modal"
-                className="w-8 h-8 rounded-full bg-inputSurface text-textSecondary hover:text-textPrimary border border-border flex items-center justify-center"
+                className="aarovya-btn aarovya-btn--ghost aarovya-btn--icon-sm"
               >
                 <XCircle className="w-4 h-4" />
               </button>

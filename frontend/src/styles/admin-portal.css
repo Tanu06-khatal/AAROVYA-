@@ -1,0 +1,472 @@
+/* ==========================================================================
+   AAROVYA ADMINISTRATOR PORTAL — COMPLETE UI/UX STANDARDIZATION
+   Strictly scoped to .admin-portal (mounted on /admin/* routes only).
+   Preserves the Admin royal-violet identity (#6D28D9 / #8B5CF6 / #4C1D95 /
+   #EAE4F6). Does NOT affect Patient, Doctor, Laboratory, Landing, or Auth.
+   Design tokens live in ./variables.css under [data-theme="admin"].
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Soft Royal-Violet Canvas & Shell Background
+   -------------------------------------------------------------------------- */
+.admin-portal {
+  background-color: var(--color-background);
+  background-image: var(--admin-bg-gradient);
+}
+
+.admin-portal main,
+.admin-portal #main-content {
+  background-color: transparent;
+  background-image: var(--admin-bg-gradient);
+  background-attachment: local;
+}
+
+/* Refined Royal-Violet Scrollbars */
+.admin-portal ::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.admin-portal ::-webkit-scrollbar-track {
+  background: rgba(109, 40, 217, 0.04);
+}
+
+.admin-portal ::-webkit-scrollbar-thumb {
+  background: rgba(109, 40, 217, 0.28);
+  border-radius: 9999px;
+}
+
+.admin-portal ::-webkit-scrollbar-thumb:hover {
+  background: rgba(109, 40, 217, 0.48);
+}
+
+/* Navbar & Footer Seamless Depth on Violet Canvas */
+.admin-portal > header {
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(109, 40, 217, 0.18);
+  border-top: 3px solid var(--color-primary);
+  box-shadow: var(--admin-shadow-header);
+}
+
+.admin-portal > footer {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-top: 1px solid rgba(109, 40, 217, 0.16);
+  box-shadow: 0 -2px 10px rgba(37, 32, 68, 0.04);
+}
+
+.admin-portal header .shadow-elevated {
+  border-color: var(--admin-card-border-accent);
+  box-shadow:
+    0 6px 16px rgba(37, 32, 68, 0.09),
+    0 20px 44px -6px rgba(37, 32, 68, 0.16);
+}
+
+/* --------------------------------------------------------------------------
+   2. Standardized Full-Width Page Heading Container (.admin-page-heading)
+      Single source of truth for Dashboard, User Verification, Audit Logs,
+      Security, Settings, and Profile.
+      Solid white surface, complete symmetrical 4-sided violet border,
+      no gradients, permanent layered shadow, stronger hover elevation.
+   -------------------------------------------------------------------------- */
+.admin-portal .admin-page-heading,
+.admin-portal .profile-page-header {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  background: var(--admin-heading-bg);
+  background-color: var(--admin-heading-bg);
+  background-image: none;
+  border: var(--admin-heading-border-width) solid var(--admin-heading-border-color);
+  border-top: 3.5px solid var(--color-primary);
+  border-radius: var(--admin-heading-radius);
+  padding: var(--admin-heading-padding);
+  box-shadow: var(--admin-heading-shadow);
+  transition: var(--admin-transition);
+}
+
+.admin-portal .admin-page-heading h1,
+.admin-portal .profile-page-header h1 {
+  font-size: clamp(1.5rem, 0.6vw + 1.35rem, 1.75rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--color-text-primary);
+}
+
+.admin-portal .admin-page-heading p,
+.admin-portal .profile-page-header p {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   3. Default Elevated White Content Cards & Panels (Permanent Lift)
+   -------------------------------------------------------------------------- */
+.admin-portal .aarovya-card,
+.admin-portal .aarovya-section-box,
+.admin-portal .section-box,
+.admin-portal main .bg-white.rounded-3xl,
+.admin-portal main .bg-white.rounded-2xl:not(.admin-page-heading),
+.admin-portal main .bg-surface.rounded-3xl,
+.admin-portal main .bg-surface.rounded-2xl:not(.admin-page-heading) {
+  background-color: var(--color-surface);
+  box-shadow: var(--admin-shadow-card);
+  transition: var(--admin-transition);
+}
+
+.admin-portal .aarovya-card,
+.admin-portal .section-box {
+  border-top: 3px solid var(--color-primary);
+  border-right: 1px solid var(--admin-card-border);
+  border-bottom: 1px solid var(--admin-card-border);
+  border-left: 1px solid var(--admin-card-border);
+  border-radius: var(--admin-card-radius);
+}
+
+.admin-portal .aarovya-section-box {
+  border: 1px solid var(--admin-card-border);
+  border-radius: var(--admin-card-radius);
+  box-shadow: var(--admin-shadow-card-subtle);
+}
+
+/* Subtle violet border for plain rounded cards */
+.admin-portal main .bg-white.rounded-3xl:not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-dashed"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-cyan-"]):not([class*="border-primary"]),
+.admin-portal main .bg-white.rounded-2xl:not(.admin-page-heading):not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-dashed"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-cyan-"]):not([class*="border-primary"]),
+.admin-portal main .bg-surface.rounded-3xl:not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-dashed"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-cyan-"]):not([class*="border-primary"]),
+.admin-portal main .bg-surface.rounded-2xl:not(.admin-page-heading):not([class*="border-l-4"]):not([class*="border-t-4"]):not([class*="border-dashed"]):not([class*="border-rose-"]):not([class*="border-emerald-"]):not([class*="border-amber-"]):not([class*="border-cyan-"]):not([class*="border-primary"]) {
+  border: 1px solid var(--admin-card-border);
+}
+
+/* Gauge KPI Cards (Admin Dashboard) permanent lift */
+.admin-portal main section[aria-label="Platform account metrics"] > button.bg-surface {
+  border-color: var(--admin-card-border);
+  box-shadow: var(--admin-shadow-card);
+  transition: var(--admin-transition);
+}
+
+/* Nested row items inside Admin Dashboard queues & panels */
+.admin-portal main .aarovya-card .space-y-2\.5 > div.rounded-xl {
+  border-color: rgba(109, 40, 217, 0.14);
+  box-shadow: var(--admin-shadow-inset-card);
+  transition: var(--admin-transition);
+}
+
+/* Keep badges & chips flat */
+.admin-portal main span.rounded-full,
+.admin-portal main span.rounded-md {
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   4. Gradient Statistics Cards & Royal Violet Spotlight Cards
+      Preserve original gradients + color-matched layered shadows.
+   -------------------------------------------------------------------------- */
+.admin-portal main [class*="bg-gradient-to-br"][class*="from-[#6D28D9]"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    var(--admin-shadow-kpi-violet);
+  transition: var(--admin-transition);
+}
+
+.admin-portal main [class*="bg-gradient-to-br"][class*="from-[#EA580C]"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    var(--admin-shadow-kpi-amber);
+  transition: var(--admin-transition);
+}
+
+.admin-portal main [class*="bg-gradient-to-br"][class*="from-[#1D4ED8]"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    var(--admin-shadow-kpi-blue);
+  transition: var(--admin-transition);
+}
+
+.admin-portal main [class*="bg-gradient-to-br"][class*="from-[#125C40]"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    var(--admin-shadow-kpi-emerald);
+  transition: var(--admin-transition);
+}
+
+.admin-portal main [class*="bg-gradient-to-br"][class*="from-[#0E7490]"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    var(--admin-shadow-kpi-teal);
+  transition: var(--admin-transition);
+}
+
+.admin-portal main [class*="bg-gradient-to-br"][class*="from-[#B91C1C]"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    var(--admin-shadow-kpi-rose);
+  transition: var(--admin-transition);
+}
+
+/* Deep Royal Violet Spotlight / Identity Cards */
+.admin-portal main [class*="bg-gradient-to-br"][class*="from-[#4C1D95]"] {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.20),
+    var(--admin-shadow-dark);
+  transition: var(--admin-transition);
+}
+
+/* --------------------------------------------------------------------------
+   5. Tables, Charts, Forms & Modals
+   -------------------------------------------------------------------------- */
+.admin-portal main div.overflow-hidden.rounded-2xl:has(> div > table),
+.admin-portal main div.overflow-hidden.rounded-3xl:has(> div > table),
+.admin-portal main .aarovya-card.overflow-hidden:has(table) {
+  background-color: var(--color-surface);
+  border-top: 3px solid var(--color-primary);
+  border-right: 1px solid var(--admin-card-border);
+  border-bottom: 1px solid var(--admin-card-border);
+  border-left: 1px solid var(--admin-card-border);
+  box-shadow: var(--admin-shadow-card);
+  transition: var(--admin-transition);
+}
+
+.admin-portal main table thead tr {
+  background-color: #EFEAF9;
+  border-bottom: 1.5px solid rgba(109, 40, 217, 0.20);
+}
+
+.admin-portal main table tbody tr {
+  transition: background-color 160ms ease;
+}
+
+.admin-portal main table tbody tr:hover {
+  background-color: #F6F3FC;
+}
+
+.admin-portal main section:has(.recharts-responsive-container) {
+  background-color: var(--color-surface);
+  box-shadow: var(--admin-shadow-card);
+}
+
+.admin-portal [role="dialog"] {
+  border: 1px solid var(--admin-card-border-accent);
+  box-shadow:
+    0 10px 26px rgba(37, 32, 68, 0.14),
+    0 28px 56px -10px rgba(37, 32, 68, 0.24);
+}
+
+/* Crisp focus on Admin inputs & selects */
+.admin-portal main input:not([type="checkbox"]):not([type="radio"]):focus,
+.admin-portal main select:focus,
+.admin-portal main textarea:focus {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+  outline: none;
+}
+
+/* --------------------------------------------------------------------------
+   5b. Administrator Account Settings Standardization (/admin/settings, /admin/profile)
+       Matches Patient & Doctor Account Settings structure, elevation, spacing,
+       and control styling while retaining Admin's royal-violet palette
+       (#6D28D9 / #8B5CF6 / #4C1D95 / #EDE9FE / #F4F0FC).
+   -------------------------------------------------------------------------- */
+.admin-portal .admin-settings-nav-card {
+  background: #FFFFFF;
+  background-color: var(--color-surface);
+  background-image: none;
+  border-top: 3px solid var(--color-primary);
+  border-right: 1px solid var(--admin-card-border);
+  border-bottom: 1px solid var(--admin-card-border);
+  border-left: 1px solid var(--admin-card-border);
+  border-radius: var(--admin-card-radius);
+  box-shadow: var(--admin-shadow-card);
+  transition: var(--admin-transition);
+}
+
+.admin-portal .admin-settings-nav-btn {
+  background-color: #F4F0FC;
+  border-color: rgba(109, 40, 217, 0.16);
+  color: var(--color-text-primary);
+}
+
+.admin-portal .admin-settings-nav-btn:hover:not(.admin-settings-nav-btn-active) {
+  background-color: var(--color-highlight);
+  border-color: rgba(109, 40, 217, 0.36);
+  color: var(--color-primary);
+}
+
+.admin-portal .admin-settings-nav-btn.admin-settings-nav-btn-active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+  box-shadow: 0 2px 6px rgba(109, 40, 217, 0.24);
+}
+
+.admin-portal .admin-settings-card {
+  background: #FFFFFF;
+  background-color: var(--color-surface);
+  background-image: none;
+  border-top: 3px solid var(--color-primary);
+  border-right: 1px solid var(--admin-card-border);
+  border-bottom: 1px solid var(--admin-card-border);
+  border-left: 1px solid var(--admin-card-border);
+  border-radius: var(--admin-card-radius);
+  box-shadow: var(--admin-shadow-card);
+  transition: var(--admin-transition);
+}
+
+.admin-portal .admin-settings-section {
+  background: #FFFFFF;
+  background-color: var(--color-surface);
+  background-image: none;
+  border-top: 1px solid var(--admin-card-border);
+  border-right: 1px solid var(--admin-card-border);
+  border-bottom: 1px solid var(--admin-card-border);
+  border-left: 4px solid var(--color-primary);
+  border-radius: 14px;
+  box-shadow: var(--admin-shadow-inset-card);
+  transition: var(--admin-transition);
+}
+
+.admin-portal .admin-settings-divider,
+.admin-portal .admin-settings-actions {
+  border-color: rgba(109, 40, 217, 0.16);
+}
+
+.admin-portal .admin-settings-checkbox {
+  accent-color: var(--color-primary);
+}
+
+.admin-portal .admin-settings-page input:not([type="checkbox"]):not([type="radio"]),
+.admin-portal .admin-settings-page select,
+.admin-portal .admin-settings-page textarea {
+  background-color: #FFFFFF;
+  border: 1.5px solid rgba(109, 40, 217, 0.26);
+  color: var(--color-text-primary);
+  box-shadow: 0 1px 2px rgba(37, 32, 68, 0.04);
+}
+
+.admin-portal .admin-settings-page input:not([type="checkbox"]):not([type="radio"]):hover:not(:disabled),
+.admin-portal .admin-settings-page select:hover:not(:disabled),
+.admin-portal .admin-settings-page textarea:hover:not(:disabled) {
+  border-color: rgba(109, 40, 217, 0.46);
+}
+
+.admin-portal .admin-settings-page input:not([type="checkbox"]):not([type="radio"]):focus,
+.admin-portal .admin-settings-page select:focus,
+.admin-portal .admin-settings-page textarea:focus {
+  background-color: #FFFFFF;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-focus-ring);
+  outline: none;
+}
+
+/* --------------------------------------------------------------------------
+   6. Desktop Premium Hover Elevation (Disabled on Touch Devices)
+   -------------------------------------------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  .admin-portal .admin-page-heading:hover,
+  .admin-portal .profile-page-header:hover {
+    transform: translateY(-2px);
+    border-color: var(--admin-heading-border-hover);
+    box-shadow: var(--admin-heading-shadow-hover);
+  }
+
+  .admin-portal .aarovya-card:not(.overflow-hidden):hover,
+  .admin-portal .aarovya-section-box:hover,
+  .admin-portal .section-box:hover,
+  .admin-portal main .bg-white.rounded-3xl:hover,
+  .admin-portal main .bg-white.rounded-2xl:not(.admin-page-heading):hover,
+  .admin-portal main .bg-surface.rounded-3xl:hover,
+  .admin-portal main .bg-surface.rounded-2xl:not(.admin-page-heading):hover,
+  .admin-portal main section[aria-label="Platform account metrics"] > button.bg-surface:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--admin-shadow-card-hover);
+  }
+
+  .admin-portal .aarovya-card:not(.overflow-hidden):hover,
+  .admin-portal .section-box:hover {
+    border-right-color: var(--admin-card-border-hover);
+    border-bottom-color: var(--admin-card-border-hover);
+    border-left-color: var(--admin-card-border-hover);
+  }
+
+  /* Do not lift large form consoles or table wrappers while interacting */
+  .admin-portal main form.aarovya-card:hover,
+  .admin-portal main .admin-settings-nav-card:hover,
+  .admin-portal main .aarovya-card.overflow-hidden:has(table):hover {
+    transform: none;
+    border-right-color: var(--admin-card-border-hover);
+    border-bottom-color: var(--admin-card-border-hover);
+    border-left-color: var(--admin-card-border-hover);
+    box-shadow: var(--admin-shadow-card-hover);
+  }
+
+  .admin-portal main .admin-settings-section:hover {
+    border-top-color: var(--admin-card-border-hover);
+    border-right-color: var(--admin-card-border-hover);
+    border-bottom-color: var(--admin-card-border-hover);
+    box-shadow: var(--admin-shadow-inset-card-hover);
+  }
+
+  .admin-portal main .aarovya-card .space-y-2\.5 > div.rounded-xl:hover {
+    transform: translateY(-2px);
+    border-color: var(--admin-card-border-hover);
+    box-shadow: var(--admin-shadow-inset-card-hover);
+  }
+
+  /* Gradient KPI Cards Hover */
+  .admin-portal main [class*="bg-gradient-to-br"][class*="from-[#6D28D9]"]:hover {
+    transform: translateY(-4px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), var(--admin-shadow-kpi-violet-hover);
+  }
+
+  .admin-portal main [class*="bg-gradient-to-br"][class*="from-[#EA580C]"]:hover {
+    transform: translateY(-4px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), var(--admin-shadow-kpi-amber-hover);
+  }
+
+  .admin-portal main [class*="bg-gradient-to-br"][class*="from-[#1D4ED8]"]:hover {
+    transform: translateY(-4px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), var(--admin-shadow-kpi-blue-hover);
+  }
+
+  .admin-portal main [class*="bg-gradient-to-br"][class*="from-[#125C40]"]:hover {
+    transform: translateY(-4px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), var(--admin-shadow-kpi-emerald-hover);
+  }
+
+  .admin-portal main [class*="bg-gradient-to-br"][class*="from-[#0E7490]"]:hover {
+    transform: translateY(-4px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), var(--admin-shadow-kpi-teal-hover);
+  }
+
+  .admin-portal main [class*="bg-gradient-to-br"][class*="from-[#B91C1C]"]:hover {
+    transform: translateY(-4px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), var(--admin-shadow-kpi-rose-hover);
+  }
+
+  .admin-portal main [class*="bg-gradient-to-br"][class*="from-[#4C1D95]"]:hover {
+    transform: translateY(-4px);
+    border-color: rgba(255, 255, 255, 0.26);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      var(--admin-shadow-dark-hover);
+  }
+}
+
+/* Accessible Focus-Visible Rings */
+.admin-portal main .aarovya-card:focus-visible,
+.admin-portal main button.rounded-2xl:focus-visible,
+.admin-portal main button.rounded-xl:focus-visible,
+.admin-portal main div[tabindex]:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 3px rgba(109, 40, 217, 0.28),
+    var(--admin-shadow-card-hover);
+}
+
+.admin-portal main .aarovya-card > .border-b {
+  border-bottom-color: rgba(109, 40, 217, 0.14);
+}

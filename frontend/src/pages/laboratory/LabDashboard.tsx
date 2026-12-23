@@ -25,7 +25,7 @@ import {
   Tooltip,
 } from 'recharts';
 import { useNavigate, Link } from 'react-router-dom';
-import { GradientKpiCard, GaugeKpiCard } from '../../components/common/ExecutiveStats';
+import { LabKpiCard, LabRingGaugeCard } from '../../components/laboratory/LabKpiCard';
 import { Button } from '../../components/common/Button';
 import { Badge } from '../../components/common/Badge';
 import { Modal } from '../../components/common/Modal';
@@ -53,7 +53,11 @@ const getInitials = (name: string): string => {
   return (parts[0][0] + parts[1][0]).toUpperCase();
 };
 
-export const LabDashboard: React.FC = () => {
+export interface LabDashboardProps {
+  openCredentialsOnMount?: boolean;
+}
+
+export const LabDashboard: React.FC<LabDashboardProps> = ({ openCredentialsOnMount = false }) => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { tr } = useLanguage();
@@ -68,13 +72,19 @@ export const LabDashboard: React.FC = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  const [orgModalOpen, setOrgModalOpen] = useState(false);
+  const [orgModalOpen, setOrgModalOpen] = useState(openCredentialsOnMount);
   const [criticalModalTask, setCriticalModalTask] = useState<CriticalEscalationTask | null>(null);
   const [clinicianName, setClinicianName] = useState('');
   const [clinicianPhone, setClinicianPhone] = useState('');
   const [readBackNotes, setReadBackNotes] = useState('');
   const [qualifiedStaffName, setQualifiedStaffName] = useState(user?.name || '');
   const [modalError, setModalError] = useState('');
+
+  useEffect(() => {
+    if (openCredentialsOnMount) {
+      setOrgModalOpen(true);
+    }
+  }, [openCredentialsOnMount]);
 
   const loadLabWorkspace = useCallback(async () => {
     setIsLoading(true);
@@ -190,10 +200,10 @@ export const LabDashboard: React.FC = () => {
 
   const diagnosticDonutData = useMemo(
     () => [
-      { name: tr('Pending Tests'), value: pendingTestsCount, color: '#F59E0B' },
-      { name: tr('In Progress'), value: inProgressCount, color: '#C2410C' },
-      { name: tr('To Verify'), value: awaitingVerificationCount, color: '#2563EB' },
-      { name: tr('Published'), value: completedReports.length, color: '#16A34A' },
+      { name: tr('Pending Tests'), value: pendingTestsCount, color: '#638F95' },
+      { name: tr('In Progress'), value: inProgressCount, color: '#426E78' },
+      { name: tr('To Verify'), value: awaitingVerificationCount, color: '#244C5A' },
+      { name: tr('Published'), value: completedReports.length, color: '#15803D' },
     ],
     [tr, pendingTestsCount, inProgressCount, awaitingVerificationCount, completedReports.length]
   );
@@ -202,10 +212,10 @@ export const LabDashboard: React.FC = () => {
 
   const throughputBarData = useMemo(
     () => [
-      { label: tr('Pending'), count: pendingTestsCount, color: '#F59E0B' },
-      { label: tr('Testing'), count: inProgressCount, color: '#C2410C' },
-      { label: tr('Verify'), count: awaitingVerificationCount, color: '#2563EB' },
-      { label: tr('Published'), count: completedReports.length, color: '#16A34A' },
+      { label: tr('Pending'), count: pendingTestsCount, color: '#638F95' },
+      { label: tr('Testing'), count: inProgressCount, color: '#426E78' },
+      { label: tr('Verify'), count: awaitingVerificationCount, color: '#32606B' },
+      { label: tr('Published'), count: completedReports.length, color: '#15803D' },
       { label: tr('Alerts'), count: pendingPanic.length, color: '#DC2626' },
     ],
     [
@@ -236,50 +246,51 @@ export const LabDashboard: React.FC = () => {
   }
 
   return (
-    <div className="space-y-5">
-      {/* 1. Compact Laboratory Welcome Header */}
-      <section className="bg-surface rounded-2xl border-[1.5px] border-border border-l-4 border-l-primary px-5 py-4 shadow-xs">
+    <div className="space-y-6">
+      {/* 1. Executive Laboratory Header */}
+      <section className="lab-page-heading lab-card border-l-4 border-l-[#426E78] px-6 py-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <div className="space-y-2 min-w-0">
+            <div className="flex flex-wrap items-center gap-2 text-[12px] font-semibold">
               {verificationStatus === 'verified' ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" aria-hidden="true" />
                   <span>{tr('Verified Diagnostic Laboratory')}</span>
                 </span>
               ) : verificationStatus === 'under_review' ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
                   <AlertTriangle className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
                   <span>{tr('Verification Under Review')}</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-800 border border-rose-200">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-800 border border-rose-200">
                   <XCircle className="w-3.5 h-3.5 text-rose-600" aria-hidden="true" />
                   <span>{tr('Verification Pending')}</span>
                 </span>
               )}
               {profile?.nablAccreditationNumber && (
-                <span className="px-2.5 py-0.5 rounded-full bg-primary-50 text-primary border border-primary/20 font-mono">
+                <span className="px-2.5 py-1 rounded-full bg-[#E8F2F2] text-[#244C5A] border border-[#B7D2D5] font-mono">
                   {tr('Reg')}: {profile.nablAccreditationNumber}
                 </span>
               )}
             </div>
 
-            <h1 className="type-dashboard-greeting text-textPrimary">{labName}</h1>
+            <h1 className="lab-title truncate">{labName}</h1>
 
-            <p className="text-sm text-textSecondary">
+            <p className="text-[14.5px] text-[#415D66] leading-[1.5]">
               {profile?.chiefPathologistName
                 ? `${tr('Pathologist')}: ${profile.chiefPathologistName} · ${profile.location.city}`
                 : tr('Manage diagnostic orders, specimen processing, report verification, and uploads.')}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 flex-shrink-0">
+          <div className="flex flex-wrap items-center gap-3 flex-shrink-0">
             <Button
               variant="outline"
               size="md"
-              leftIcon={<Building className="w-4 h-4 text-primary" />}
+              leftIcon={<Building className="w-4 h-4 text-[#426E78]" />}
               onClick={() => setOrgModalOpen(true)}
+              className="lab-btn-secondary"
             >
               {tr('Lab Credentials')}
             </Button>
@@ -288,6 +299,7 @@ export const LabDashboard: React.FC = () => {
               size="md"
               leftIcon={<UploadCloud className="w-4 h-4" />}
               onClick={() => navigate('/laboratory/upload-report')}
+              className="lab-btn-primary"
             >
               {tr('Upload Report')}
             </Button>
@@ -295,76 +307,73 @@ export const LabDashboard: React.FC = () => {
         </div>
       </section>
 
-      {/* 2. Vibrant Multi-Color Diagnostic KPI + Ring Gauge Row */}
+      {/* 2. KPI Summary Row */}
       {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 xl:gap-5 items-stretch">
           {[1, 2, 3, 4, 5].map((i) => (
-            <Skeleton key={i} className="h-28 rounded-2xl" />
+            <Skeleton key={i} className="h-[124px] rounded-[12px]" />
           ))}
         </div>
       ) : (
         <section
           aria-label="Laboratory summary"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 xl:gap-5 items-stretch"
         >
-          <GradientKpiCard
-            tone="orange"
+          <LabKpiCard
+            variant="deep"
             title={tr('Pending Tests')}
             value={pendingTestsCount}
             subtitle={tr('Awaiting specimen intake')}
-            icon={<Clock className="w-4 h-4 text-white" aria-hidden="true" />}
+            icon={<Clock className="w-5 h-5" aria-hidden="true" />}
             onClick={() => navigate('/laboratory/pending-tests')}
           />
-          <GradientKpiCard
-            tone="amber"
+          <LabKpiCard
+            variant="primary"
             title={tr('Tests in Progress')}
             value={inProgressCount}
             subtitle={tr('Currently processing')}
-            icon={<Activity className="w-4 h-4 text-white" aria-hidden="true" />}
+            icon={<Activity className="w-5 h-5" aria-hidden="true" />}
             onClick={() => navigate('/laboratory/in-progress')}
           />
-          <GradientKpiCard
-            tone="blue"
+          <LabKpiCard
+            variant="hover"
             title={tr('Awaiting Verification')}
             value={awaitingVerificationCount}
             subtitle={tr('Ready for pathologist sign-off')}
-            icon={<Microscope className="w-4 h-4 text-white" aria-hidden="true" />}
+            icon={<Microscope className="w-5 h-5" aria-hidden="true" />}
             onClick={() => navigate('/laboratory/report-verification')}
           />
-          <GradientKpiCard
-            tone="emerald"
+          <LabKpiCard
+            variant="soft"
             title={tr('Completed Reports')}
             value={completedReports.length}
             subtitle={tr('Published results')}
-            icon={<CheckCircle2 className="w-4 h-4 text-white" aria-hidden="true" />}
+            icon={<CheckCircle2 className="w-5 h-5" aria-hidden="true" />}
             onClick={() => navigate('/laboratory/report-history')}
           />
-          <GaugeKpiCard
+          <LabRingGaugeCard
             title={tr('Publish Rate')}
             valueText={`${Math.round(reportCompletionPct)}% ${tr('Done')}`}
             subtitle={`${completedReports.length} ${tr('of')} ${reports.length} ${tr('reports')}`}
             percentage={reportCompletionPct}
-            strokeColor="#C2410C"
-            trackColor="#FFEDD5"
-            valueColorClass="text-primary"
             onClick={() => navigate('/laboratory/report-history')}
           />
         </section>
       )}
 
-      {/* Critical Panic Escalation (only if pending items exist) */}
+      {/* Critical Panic Escalation Banner (semantic alert preserved) */}
       {pendingPanic.length > 0 && (
-        <section className="p-4 sm:p-5 rounded-2xl bg-rose-50 border-2 border-rose-300 shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emergency text-white flex items-center justify-center flex-shrink-0">
+        <section className="p-5 rounded-[12px] bg-rose-50 border border-rose-300 border-l-4 border-l-rose-600 shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <div className="w-10 h-10 rounded-[10px] bg-rose-600 text-white flex items-center justify-center flex-shrink-0">
                 <AlertTriangle className="w-5 h-5" aria-hidden="true" />
               </div>
               <div>
-                <h2 className="type-card-heading text-rose-950">
+                <h2 className="text-[16px] font-semibold text-rose-950">
                   {tr('Critical Value Notification Required')} ({pendingPanic.length})
                 </h2>
-                <p className="text-sm text-rose-900 mt-0.5">
+                <p className="text-[14px] text-rose-900 mt-0.5">
                   {pendingPanic[0].patientName} · {pendingPanic[0].testName} ·{' '}
                   <strong>{pendingPanic[0].observedValue}</strong>
                 </p>
@@ -382,15 +391,18 @@ export const LabDashboard: React.FC = () => {
         </section>
       )}
 
-      {/* 3. Visual Operations Row: Workload Donut + Priority Requisition Spotlight + Throughput Bar Chart */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <section className="lg:col-span-4 aarovya-card p-5 flex flex-col justify-between gap-4">
-          <div className="pb-3 border-b border-borderLight">
-            <h2 className="type-card-heading">{tr('Diagnostic Workload Mix')}</h2>
-            <p className="type-card-desc">{tr('Orders and reports by workflow stage')}</p>
+      {/* 3. Visual Operations Row */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        {/* Workload Donut */}
+        <section className="lg:col-span-4 lab-card p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div className="pb-3 border-b border-[#DFECEC]">
+            <h2 className="lab-card-title">{tr('Diagnostic Workload Mix')}</h2>
+            <p className="text-[13px] text-[#5C7780] mt-0.5">
+              {tr('Orders and reports by workflow stage')}
+            </p>
           </div>
 
-          <div className="flex items-center gap-4 my-auto">
+          <div className="flex items-center gap-5 my-auto">
             <div className="relative w-36 h-36 flex-shrink-0">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -398,19 +410,19 @@ export const LabDashboard: React.FC = () => {
                     data={
                       nonZeroDonut.length > 0
                         ? nonZeroDonut
-                        : [{ name: 'No Data', value: 1, color: '#E2E8F0' }]
+                        : [{ name: 'No Data', value: 1, color: '#DCEAEA' }]
                     }
                     cx="50%"
                     cy="50%"
-                    innerRadius={42}
-                    outerRadius={62}
-                    paddingAngle={nonZeroDonut.length > 1 ? 4 : 0}
+                    innerRadius={44}
+                    outerRadius={64}
+                    paddingAngle={nonZeroDonut.length > 1 ? 3 : 0}
                     dataKey="value"
                     stroke="none"
                   >
                     {(nonZeroDonut.length > 0
                       ? nonZeroDonut
-                      : [{ name: 'No Data', value: 1, color: '#E2E8F0' }]
+                      : [{ name: 'No Data', value: 1, color: '#DCEAEA' }]
                     ).map((entry) => (
                       <Cell key={entry.name} fill={entry.color} />
                     ))}
@@ -419,97 +431,98 @@ export const LabDashboard: React.FC = () => {
                     contentStyle={{
                       backgroundColor: '#FFFFFF',
                       borderRadius: '10px',
-                      border: '1px solid #E7D5C4',
-                      fontSize: '12px',
+                      border: '1px solid #C7DADA',
+                      fontSize: '13px',
+                      color: '#142B32',
                     }}
                   />
                 </PieChart>
               </ResponsiveContainer>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-xl font-extrabold text-textPrimary tabular-nums leading-none">
+                <span className="text-[22px] font-bold text-[#142B32] tabular-nums leading-none">
                   {totalQueueCount}
                 </span>
-                <span className="text-[11px] font-medium text-textMuted mt-1">{tr('Tasks')}</span>
+                <span className="text-[12px] font-medium text-[#5C7780] mt-1">{tr('Tasks')}</span>
               </div>
             </div>
 
             <div className="flex-1 space-y-2.5 min-w-0">
               {diagnosticDonutData.map((item) => (
-                <div key={item.name} className="flex items-center justify-between gap-2 text-xs">
+                <div key={item.name} className="flex items-center justify-between gap-2 text-[13px]">
                   <div className="flex items-center gap-2 min-w-0">
                     <span
                       className="w-2.5 h-2.5 rounded-full flex-shrink-0"
                       style={{ backgroundColor: item.color }}
                     />
-                    <span className="font-medium text-textSecondary truncate">{item.name}</span>
+                    <span className="font-medium text-[#415D66] truncate">{item.name}</span>
                   </div>
-                  <span className="font-bold text-textPrimary tabular-nums">{item.value}</span>
+                  <span className="font-semibold text-[#142B32] tabular-nums">{item.value}</span>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Next Requisition Spotlight Card (Diagnostic Orange Gradient) */}
-        <section className="lg:col-span-4 relative overflow-hidden rounded-2xl p-5 text-white bg-gradient-to-br from-[#482B18] via-[#C2410C] to-[#EA580C] shadow-card flex flex-col justify-between gap-4">
-          <div className="pointer-events-none absolute -right-10 -bottom-10 w-36 h-36 rounded-full bg-white/10" />
+        {/* Next Requisition Spotlight (Deep Teal Card) */}
+        <section className="lg:col-span-4 relative overflow-hidden rounded-[12px] p-5 sm:p-6 text-white bg-[#244C5A] border border-[#1C3D49] shadow-sm flex flex-col justify-between gap-4">
+          <div className="pointer-events-none absolute -right-12 -bottom-12 w-40 h-40 rounded-full bg-[#426E78]/40" />
           <div className="relative z-10 flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] font-semibold">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 border border-white/20 text-[12px] font-medium">
               <Microscope className="w-3.5 h-3.5" aria-hidden="true" />
               {tr('Next Requisition')}
             </span>
-            <span className="text-xs font-semibold text-orange-100 tabular-nums">
+            <span className="text-[12.5px] font-medium text-[#CFE3E6] tabular-nums">
               {bookings.length} {tr('Assigned')}
             </span>
           </div>
 
           {nextRequisition ? (
-            <div className="relative z-10 flex flex-col items-center text-center space-y-2 my-auto py-1">
-              <div className="w-14 h-14 rounded-2xl bg-white/20 border-2 border-white/40 flex items-center justify-center text-lg font-extrabold text-white">
+            <div className="relative z-10 flex flex-col items-center text-center space-y-2.5 my-auto py-1">
+              <div className="w-14 h-14 rounded-[14px] bg-[#638F95] border border-white/30 flex items-center justify-center text-[18px] font-bold text-white shadow-sm">
                 {getInitials(nextRequisition.patientName)}
               </div>
-              <div className="space-y-0.5 max-w-full">
-                <h3 className="text-base font-bold text-white truncate px-2">
+              <div className="space-y-1 max-w-full">
+                <h3 className="text-[17px] font-semibold text-white truncate px-2">
                   {nextRequisition.patientName}
                 </h3>
-                <p className="text-xs text-orange-100 font-medium truncate px-2">
+                <p className="text-[13px] text-[#DCEBED] font-medium truncate px-2">
                   {nextRequisition.testNames.join(', ')}
                 </p>
-                <p className="text-xs font-bold text-white bg-white/15 border border-white/25 rounded-full px-3 py-0.5 inline-block mt-1">
+                <p className="text-[12px] font-medium text-white bg-white/12 border border-white/20 rounded-full px-3 py-1 inline-block mt-1">
                   {tr('Ref')}: {nextRequisition.referringDoctor} · {nextRequisition.timeSlot}
                 </p>
               </div>
-              <div className="flex items-center gap-2 pt-1 w-full">
+              <div className="flex items-center gap-2.5 pt-2 w-full">
                 <button
                   type="button"
                   onClick={() => navigate('/laboratory/test-requests')}
-                  className="flex-1 min-h-[36px] px-3 rounded-lg bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+                  className="flex-1 min-h-[40px] px-3 rounded-[8px] bg-[#32606B] hover:bg-[#638F95] text-white border border-white/25 text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
                   <span>{tr('Track Sample')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate('/laboratory/upload-report')}
-                  className="flex-1 min-h-[36px] px-3 rounded-lg bg-white hover:bg-orange-50 text-[#482B18] text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors shadow-xs"
+                  className="flex-1 min-h-[40px] px-3 rounded-[8px] bg-white hover:bg-[#E8F2F2] text-[#244C5A] text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                 >
-                  <UploadCloud className="w-3.5 h-3.5" aria-hidden="true" />
+                  <UploadCloud className="w-4 h-4" aria-hidden="true" />
                   <span>{tr('Enter Results')}</span>
                 </button>
               </div>
             </div>
           ) : (
-            <div className="relative z-10 flex flex-col items-center text-center space-y-2 my-auto py-3">
-              <div className="w-12 h-12 rounded-2xl bg-white/20 border border-white/30 flex items-center justify-center">
-                <CheckCircle2 className="w-6 h-6 text-emerald-200" aria-hidden="true" />
+            <div className="relative z-10 flex flex-col items-center text-center space-y-2.5 my-auto py-3">
+              <div className="w-12 h-12 rounded-[12px] bg-white/15 border border-white/25 flex items-center justify-center">
+                <CheckCircle2 className="w-6 h-6 text-[#B7D2D5]" aria-hidden="true" />
               </div>
-              <h3 className="text-base font-bold text-white">{tr('No Pending Requisitions')}</h3>
-              <p className="text-xs text-orange-100 max-w-xs">
+              <h3 className="text-[17px] font-semibold text-white">{tr('No Pending Requisitions')}</h3>
+              <p className="text-[13px] text-[#CFE3E6] max-w-xs">
                 {tr('Review completed laboratory reports or upload new assay results.')}
               </p>
               <button
                 type="button"
                 onClick={() => navigate('/laboratory/upload-report')}
-                className="mt-1 px-4 py-1.5 rounded-lg bg-white text-[#482B18] text-xs font-bold hover:bg-orange-50 transition-colors"
+                className="mt-1 px-4 py-2 rounded-[8px] bg-white text-[#244C5A] text-[13.5px] font-semibold hover:bg-[#E8F2F2] transition-colors"
               >
                 {tr('Upload Report')}
               </button>
@@ -517,28 +530,31 @@ export const LabDashboard: React.FC = () => {
           )}
         </section>
 
-        {/* Multi-Color Throughput Bar Chart */}
-        <section className="lg:col-span-4 aarovya-card p-5 flex flex-col justify-between gap-3">
-          <div className="pb-3 border-b border-borderLight">
-            <h2 className="type-card-heading">{tr('Operations Breakdown')}</h2>
-            <p className="type-card-desc">{tr('Color-coded counts by laboratory status')}</p>
+        {/* Operations Breakdown Bar Chart */}
+        <section className="lg:col-span-4 lab-card p-5 sm:p-6 flex flex-col justify-between gap-3">
+          <div className="pb-3 border-b border-[#DFECEC]">
+            <h2 className="lab-card-title">{tr('Operations Breakdown')}</h2>
+            <p className="text-[13px] text-[#5C7780] mt-0.5">
+              {tr('Color-coded counts by laboratory status')}
+            </p>
           </div>
           <div className="h-44 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={throughputBarData} margin={{ top: 8, right: 8, left: -22, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-                <XAxis dataKey="label" stroke="#475569" fontSize={11} tickLine={false} />
-                <YAxis stroke="#475569" fontSize={11} tickLine={false} allowDecimals={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#DFECEC" vertical={false} />
+                <XAxis dataKey="label" stroke="#415D66" fontSize={12} tickLine={false} />
+                <YAxis stroke="#415D66" fontSize={12} tickLine={false} allowDecimals={false} />
                 <Tooltip
-                  cursor={{ fill: '#FFEDD5' }}
+                  cursor={{ fill: '#E8F2F2' }}
                   contentStyle={{
                     backgroundColor: '#FFFFFF',
                     borderRadius: '10px',
-                    border: '1px solid #E7D5C4',
-                    fontSize: '12px',
+                    border: '1px solid #C7DADA',
+                    fontSize: '13px',
+                    color: '#142B32',
                   }}
                 />
-                <Bar dataKey="count" name="Count" radius={[8, 8, 0, 0]} maxBarSize={34}>
+                <Bar dataKey="count" name="Count" radius={[6, 6, 0, 0]} maxBarSize={36}>
                   {throughputBarData.map((entry) => (
                     <Cell key={entry.label} fill={entry.color} />
                   ))}
@@ -549,19 +565,19 @@ export const LabDashboard: React.FC = () => {
         </section>
       </div>
 
-      {/* 4. Assigned Diagnostic Order Queue & Recently Uploaded Reports */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <section className="lg:col-span-7 aarovya-card p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-borderLight">
+      {/* 4. Focused Diagnostic Order Queue Table & Recent Reports Table */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+        <section className="xl:col-span-7 lab-card h-full p-5 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="type-section-heading">{tr('Diagnostic Order Queue')}</h2>
-              <p className="type-card-desc mt-0.5">
+              <h2 className="lab-section-title">{tr('Diagnostic Order Queue')}</h2>
+              <p className="text-[13.5px] text-[#5C7780] mt-0.5">
                 {tr('Assigned diagnostic requisitions and testing status')}
               </p>
             </div>
             <Link
               to="/laboratory/test-requests"
-              className="text-sm font-semibold text-primary hover:underline inline-flex items-center gap-1"
+              className="text-[14px] font-semibold text-[#426E78] hover:text-[#244C5A] inline-flex items-center gap-1 transition-colors"
             >
               <span>{tr('View all')}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -571,7 +587,7 @@ export const LabDashboard: React.FC = () => {
           {isLoading ? (
             <div className="space-y-3">
               {[1, 2, 3].map((i) => (
-                <Skeleton key={i} className="h-20 rounded-xl" />
+                <Skeleton key={i} className="h-16 rounded-[10px]" />
               ))}
             </div>
           ) : bookings.length === 0 ? (
@@ -580,24 +596,45 @@ export const LabDashboard: React.FC = () => {
               description={tr('Assigned laboratory test orders will appear here.')}
             />
           ) : (
-            <div className="space-y-2.5">
-              {bookings.map((bk) => (
-                <div
-                  key={bk.id}
-                  className="p-3.5 rounded-xl border border-border border-l-4 border-l-primary bg-inputSurface/60 hover:bg-surface hover:border-primary/40 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-orange-100 text-orange-800 border border-orange-200 font-bold text-xs flex items-center justify-center flex-shrink-0">
-                      {getInitials(bk.patientName)}
-                    </div>
-                    <div className="space-y-0.5 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-[14.5px] font-bold text-textPrimary truncate">
-                          {bk.patientName}
-                        </h3>
-                        <span className="text-xs text-textSecondary">
-                          {bk.age} yrs · {bk.gender}
-                        </span>
+            <div className="lab-table-wrapper">
+              <table className="lab-table">
+                <thead>
+                  <tr>
+                    <th>{tr('Patient')}</th>
+                    <th>{tr('Requested Tests')}</th>
+                    <th>{tr('Status')}</th>
+                    <th className="text-right lab-table-actions-col">{tr('Action')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {bookings.map((bk) => (
+                    <tr key={bk.id}>
+                      <td>
+                        <div className="flex items-center gap-3 min-w-[160px]">
+                          <div className="w-9 h-9 rounded-[8px] bg-[#E8F2F2] text-[#244C5A] border border-[#C7DADA] font-semibold text-[12px] flex items-center justify-center flex-shrink-0">
+                            {getInitials(bk.patientName)}
+                          </div>
+                          <div className="min-w-0">
+                            <p className="font-semibold text-[#142B32] truncate">
+                              {bk.patientName}
+                            </p>
+                            <p className="text-[12px] text-[#5C7780] truncate">
+                              {bk.age} yrs · {bk.gender}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="max-w-[240px]">
+                          <p className="font-medium text-[#244C5A] truncate">
+                            {bk.testNames.join(', ')}
+                          </p>
+                          <p className="text-[12px] text-[#5C7780] truncate">
+                            Ref: {bk.referringDoctor} · {bk.scheduledDate}
+                          </p>
+                        </div>
+                      </td>
+                      <td>
                         <Badge
                           variant={
                             bk.bookingStatus === 'completed'
@@ -608,38 +645,38 @@ export const LabDashboard: React.FC = () => {
                           }
                           size="sm"
                         >
-                          {bk.bookingStatus}
+                          {bk.bookingStatus.replace(/_/g, ' ')}
                         </Badge>
-                      </div>
-                      <p className="text-xs font-semibold text-primary truncate">
-                        {bk.testNames.join(', ')}
-                      </p>
-                      <p className="text-xs text-textSecondary truncate">
-                        Ref: {bk.referringDoctor} · {bk.scheduledDate} ({bk.timeSlot})
-                      </p>
-                    </div>
-                  </div>
-
-                  <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() => navigate('/laboratory/upload-report')}
-                    className="self-start sm:self-center flex-shrink-0"
-                  >
-                    {tr('Enter Results')}
-                  </Button>
-                </div>
-              ))}
+                      </td>
+                      <td className="text-right whitespace-nowrap lab-table-actions-cell">
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          onClick={() => navigate('/laboratory/upload-report')}
+                          className="lab-btn-primary"
+                        >
+                          {tr('Enter Results')}
+                        </Button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </section>
 
-        <section className="lg:col-span-5 aarovya-card p-5 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-borderLight">
-            <h2 className="type-section-heading">{tr('Recent Laboratory Reports')}</h2>
+        <section className="xl:col-span-5 lab-card h-full p-5 sm:p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="lab-section-title">{tr('Recent Laboratory Reports')}</h2>
+              <p className="text-[13.5px] text-[#5C7780] mt-0.5">
+                {tr('Latest submitted and verified results')}
+              </p>
+            </div>
             <Link
               to="/laboratory/report-history"
-              className="text-sm font-semibold text-primary hover:underline"
+              className="text-[14px] font-semibold text-[#426E78] hover:text-[#244C5A] transition-colors"
             >
               {tr('History')}
             </Link>
@@ -650,48 +687,62 @@ export const LabDashboard: React.FC = () => {
               title={tr('No reports uploaded yet')}
               description={tr('Upload and verify diagnostic test results to publish them.')}
               action={
-                <Button variant="primary" size="sm" onClick={() => navigate('/laboratory/upload-report')}>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => navigate('/laboratory/upload-report')}
+                  className="lab-btn-primary"
+                >
                   {tr('Upload Report')}
                 </Button>
               }
             />
           ) : (
-            <div className="space-y-2.5">
-              {reports.slice(0, 4).map((rep) => (
-                <div
-                  key={rep.id}
-                  className={`p-3.5 rounded-xl border border-border bg-inputSurface/60 flex items-center justify-between gap-3 border-l-4 ${
-                    rep.status === 'published' || rep.status === 'validated'
-                      ? 'border-l-emerald-500'
-                      : rep.status === 'amended'
-                      ? 'border-l-amber-500'
-                      : 'border-l-primary'
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <p className="text-sm font-bold text-textPrimary truncate">{rep.testName}</p>
-                    <p className="text-xs text-textSecondary truncate">
-                      {rep.patientName} · {rep.bookingId}
-                    </p>
-                  </div>
-                  <Badge
-                    variant={
-                      rep.status === 'published' || rep.status === 'validated'
-                        ? 'verified'
-                        : rep.status === 'amended'
-                        ? 'warning'
-                        : 'pending'
-                    }
-                    size="sm"
-                  >
-                    {rep.status === 'published' || rep.status === 'validated'
-                      ? 'Published'
-                      : rep.status === 'preliminary_result'
-                      ? 'Awaiting Review'
-                      : rep.status.replace(/_/g, ' ')}
-                  </Badge>
-                </div>
-              ))}
+            <div className="lab-table-wrapper">
+              <table className="lab-table">
+                <thead>
+                  <tr>
+                    <th>{tr('Test & Patient')}</th>
+                    <th className="text-right">{tr('Status')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {reports.slice(0, 5).map((rep) => (
+                    <tr
+                      key={rep.id}
+                      onClick={() => navigate('/laboratory/report-verification')}
+                      className="cursor-pointer"
+                    >
+                      <td>
+                        <p className="font-semibold text-[#142B32] truncate max-w-[220px]">
+                          {rep.testName}
+                        </p>
+                        <p className="text-[12px] text-[#5C7780] truncate">
+                          {rep.patientName} · {rep.bookingId}
+                        </p>
+                      </td>
+                      <td className="text-right whitespace-nowrap">
+                        <Badge
+                          variant={
+                            rep.status === 'published' || rep.status === 'validated'
+                              ? 'verified'
+                              : rep.status === 'amended'
+                              ? 'warning'
+                              : 'pending'
+                          }
+                          size="sm"
+                        >
+                          {rep.status === 'published' || rep.status === 'validated'
+                            ? 'Published'
+                            : rep.status === 'preliminary_result'
+                            ? 'Awaiting Review'
+                            : rep.status.replace(/_/g, ' ')}
+                        </Badge>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
           )}
         </section>
@@ -705,38 +756,38 @@ export const LabDashboard: React.FC = () => {
         description="Facility registration details and submitted accreditation documents."
       >
         {profile ? (
-          <div className="space-y-4 text-sm">
-            <div className="p-4 bg-inputSurface rounded-xl border border-border space-y-1.5">
+          <div className="space-y-4 text-[14px]">
+            <div className="p-4 bg-[#F2F7F7] rounded-[10px] border border-[#C7DADA] space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-textPrimary">{profile.organizationName}</span>
+                <span className="font-semibold text-[#142B32]">{profile.organizationName}</span>
                 <Badge variant={profile.verificationStatus === 'verified' ? 'verified' : 'pending'}>
                   {profile.verificationStatus}
                 </Badge>
               </div>
-              <p className="text-textSecondary">
-                Registration ID: <strong>{profile.nablAccreditationNumber}</strong>
+              <p className="text-[#415D66] text-[13.5px]">
+                Registration ID: <strong className="text-[#142B32]">{profile.nablAccreditationNumber}</strong>
               </p>
-              <p className="text-textSecondary">
+              <p className="text-[#415D66] text-[13.5px]">
                 Address: {profile.location.address}, {profile.location.city}
               </p>
             </div>
 
             <div>
-              <h4 className="type-subsection-heading mb-2">Submitted Documents</h4>
+              <h4 className="text-[15px] font-semibold text-[#142B32] mb-2.5">Submitted Documents</h4>
               {evidenceDocs.length === 0 ? (
-                <p className="text-sm text-textSecondary">No documents uploaded.</p>
+                <p className="text-[13.5px] text-[#5C7780]">No documents uploaded.</p>
               ) : (
                 <div className="space-y-2">
                   {evidenceDocs.map((doc) => (
                     <div
                       key={doc.id}
-                      className="p-3 bg-surface rounded-lg border border-border flex items-center justify-between gap-2"
+                      className="p-3.5 bg-white rounded-[10px] border border-[#C7DADA] flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <span className="font-semibold text-textPrimary block truncate">
+                        <span className="font-semibold text-[#142B32] block truncate text-[13.5px]">
                           {doc.name}
                         </span>
-                        <span className="text-xs text-textSecondary">{doc.documentType}</span>
+                        <span className="text-[12.5px] text-[#5C7780]">{doc.documentType}</span>
                       </div>
                       <Badge
                         variant={doc.verificationStatus === 'verified' ? 'verified' : 'pending'}
@@ -751,7 +802,7 @@ export const LabDashboard: React.FC = () => {
             </div>
           </div>
         ) : (
-          <p className="text-sm text-textSecondary">Laboratory profile details are unavailable.</p>
+          <p className="text-[14px] text-[#5C7780]">Laboratory profile details are unavailable.</p>
         )}
       </Modal>
 
@@ -765,22 +816,25 @@ export const LabDashboard: React.FC = () => {
         {criticalModalTask && (
           <form onSubmit={handleConfirmCriticalAcknowledgment} noValidate className="space-y-4">
             {modalError && (
-              <p role="alert" className="type-form-error p-2.5 rounded-lg bg-rose-50 border border-rose-200">
+              <p
+                role="alert"
+                className="text-[13px] font-medium text-rose-800 p-3 rounded-[8px] bg-rose-50 border border-rose-200"
+              >
                 {modalError}
               </p>
             )}
-            <div className="p-3 bg-rose-50 border border-rose-200 rounded-lg text-sm">
+            <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-[10px] text-[13.5px]">
               <p className="font-semibold text-rose-950">{criticalModalTask.observedValue}</p>
-              <p className="text-xs text-rose-800 mt-0.5">
+              <p className="text-[12.5px] text-rose-800 mt-0.5">
                 Patient: {criticalModalTask.patientName} · Reference:{' '}
                 {criticalModalTask.referenceInterval}
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="crit-doc-name" className="type-form-label block mb-1">
-                  Clinician Contacted <span className="text-danger">*</span>
+                <label htmlFor="crit-doc-name" className="lab-label">
+                  Clinician Contacted <span className="text-rose-600">*</span>
                 </label>
                 <input
                   id="crit-doc-name"
@@ -788,12 +842,12 @@ export const LabDashboard: React.FC = () => {
                   required
                   value={clinicianName}
                   onChange={(e) => setClinicianName(e.target.value)}
-                  className="aarovya-input px-3"
+                  className="lab-input"
                 />
               </div>
               <div>
-                <label htmlFor="crit-doc-phone" className="type-form-label block mb-1">
-                  Phone Number <span className="text-danger">*</span>
+                <label htmlFor="crit-doc-phone" className="lab-label">
+                  Phone Number <span className="text-rose-600">*</span>
                 </label>
                 <input
                   id="crit-doc-phone"
@@ -801,14 +855,14 @@ export const LabDashboard: React.FC = () => {
                   required
                   value={clinicianPhone}
                   onChange={(e) => setClinicianPhone(e.target.value)}
-                  className="aarovya-input px-3"
+                  className="lab-input"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="crit-staff" className="type-form-label block mb-1">
-                Laboratory Staff Member <span className="text-danger">*</span>
+              <label htmlFor="crit-staff" className="lab-label">
+                Laboratory Staff Member <span className="text-rose-600">*</span>
               </label>
               <input
                 id="crit-staff"
@@ -816,26 +870,32 @@ export const LabDashboard: React.FC = () => {
                 required
                 value={qualifiedStaffName}
                 onChange={(e) => setQualifiedStaffName(e.target.value)}
-                className="aarovya-input px-3"
+                className="lab-input"
               />
             </div>
 
             <div>
-              <label htmlFor="crit-notes" className="type-form-label block mb-1">
+              <label htmlFor="crit-notes" className="lab-label">
                 Confirmation Notes
               </label>
               <textarea
                 id="crit-notes"
-                rows={2}
+                rows={3}
                 value={readBackNotes}
                 onChange={(e) => setReadBackNotes(e.target.value)}
                 placeholder="Enter verbal read-back details"
-                className="w-full p-3 bg-inputSurface focus:bg-white border-[1.5px] border-borderStrong/80 rounded-xl text-sm text-textPrimary focus:outline-none focus:border-primary focus:ring-2 focus:ring-focusRing"
+                className="lab-textarea"
               />
             </div>
 
-            <div className="flex justify-end gap-2 pt-2 border-t border-borderLight">
-              <Button type="button" variant="outline" size="sm" onClick={() => setCriticalModalTask(null)}>
+            <div className="flex justify-end gap-2.5 pt-3 border-t border-[#DFECEC]">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setCriticalModalTask(null)}
+                className="lab-btn-secondary"
+              >
                 Cancel
               </Button>
               <Button type="submit" variant="danger" size="sm">

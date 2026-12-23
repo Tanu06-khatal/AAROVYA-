@@ -218,9 +218,9 @@ export const DoctorDashboard: React.FC = () => {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       {/* 1. Compact Clinical Welcome Header */}
-      <section className="bg-surface rounded-2xl border-[1.5px] border-border border-l-4 border-l-primary px-5 py-4 shadow-xs">
+      <section className="doctor-page-heading bg-surface rounded-2xl border-[1.5px] border-border border-l-4 border-l-primary px-5 py-4 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
@@ -278,7 +278,7 @@ export const DoctorDashboard: React.FC = () => {
 
       {/* 2. Vibrant Multi-Color Clinical KPI + Ring Gauge Row */}
       {isLoading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 items-stretch">
           {[1, 2, 3, 4, 5].map((i) => (
             <Skeleton key={i} className="h-28 rounded-2xl" />
           ))}
@@ -286,7 +286,7 @@ export const DoctorDashboard: React.FC = () => {
       ) : (
         <section
           aria-label="Clinical summary"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 items-stretch"
         >
           <GradientKpiCard
             tone="blue"
@@ -334,7 +334,7 @@ export const DoctorDashboard: React.FC = () => {
       )}
 
       {/* 3. Visual Overview Row: Workload Donut + Next Consultation Spotlight + Multi-Color Bar Chart */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         <section className="lg:col-span-4 aarovya-card p-5 flex flex-col justify-between gap-4">
           <div className="pb-3 border-b border-borderLight">
             <h2 className="type-card-heading">{tr('Clinical Queue Mix')}</h2>
@@ -503,8 +503,8 @@ export const DoctorDashboard: React.FC = () => {
       </div>
 
       {/* 4. Appointments & Consultations / Orders */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <section className="lg:col-span-7 aarovya-card p-5 sm:p-6 space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <section className="lg:col-span-7 aarovya-card p-5 sm:p-6 space-y-4 h-full flex flex-col">
           <div className="flex items-center justify-between pb-3 border-b border-borderLight">
             <div>
               <h2 className="type-section-heading">{tr('Appointment Queue')}</h2>
@@ -590,8 +590,8 @@ export const DoctorDashboard: React.FC = () => {
           )}
         </section>
 
-        <div className="lg:col-span-5 space-y-5">
-          <section className="aarovya-card p-5 sm:p-6 space-y-3.5">
+        <div className="lg:col-span-5 flex flex-col gap-5 h-full">
+          <section className="aarovya-card p-5 sm:p-6 space-y-3.5 flex flex-col flex-1">
             <div className="flex items-center justify-between pb-3 border-b border-borderLight">
               <h2 className="type-section-heading">{tr('Consultation Queue')}</h2>
               <Link
@@ -634,7 +634,7 @@ export const DoctorDashboard: React.FC = () => {
             )}
           </section>
 
-          <section className="aarovya-card p-5 sm:p-6 space-y-3.5">
+          <section className="aarovya-card p-5 sm:p-6 space-y-3.5 flex flex-col flex-1">
             <div className="flex items-center justify-between pb-3 border-b border-borderLight">
               <h2 className="type-section-heading">{tr('Recent Diagnostic Orders')}</h2>
               <Link
@@ -680,7 +680,7 @@ export const DoctorDashboard: React.FC = () => {
         title="Schedule & Availability"
         description="Review weekly consultation hours and add schedule exceptions."
       >
-        <div className="space-y-5">
+        <div className="space-y-6">
           <div>
             <h4 className="type-subsection-heading mb-2">Weekly Availability</h4>
             {slots.length === 0 ? (

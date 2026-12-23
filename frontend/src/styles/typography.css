@@ -1,0 +1,117 @@
+/* ==========================================================================
+   AAROVYA CENTRALIZED TYPOGRAPHY SCALE
+   Shared semantic heading, body, and stat typography tokens.
+   Form label & error tokens live in ./forms.css.
+   ========================================================================== */
+
+.type-landing-hero {
+  font-size: clamp(2.25rem, 3.2vw + 1rem, 3.5rem);
+  font-weight: 800;
+  line-height: 1.15;
+  color: var(--color-text-primary);
+}
+
+.type-landing-section {
+  font-size: clamp(1.75rem, 2vw + 0.75rem, 2.5rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-text-primary);
+}
+
+.type-landing-desc {
+  font-size: clamp(1rem, 0.4vw + 0.9rem, 1.125rem);
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.type-auth-heading {
+  font-size: clamp(1.625rem, 0.8vw + 1.35rem, 2rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-text-primary);
+}
+
+.type-auth-desc {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.type-selection-heading {
+  font-size: clamp(1.75rem, 1.2vw + 1.3rem, 2.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-text-primary);
+}
+
+.type-role-card-heading {
+  font-size: 1.3125rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-text-primary);
+}
+
+.type-role-card-desc {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.type-dashboard-greeting {
+  font-size: clamp(1.5rem, 0.6vw + 1.35rem, 1.75rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.type-page-title,
+.type-main-title {
+  font-size: clamp(1.5rem, 0.6vw + 1.35rem, 1.75rem);
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--color-text-primary);
+}
+
+.type-section-heading {
+  font-size: clamp(1.1875rem, 0.35vw + 1.08rem, 1.375rem);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--color-text-primary);
+}
+
+.type-subsection-heading {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-text-primary);
+}
+
+.type-card-heading {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-text-primary);
+}
+
+.type-card-desc {
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.type-stat-value {
+  font-size: clamp(1.75rem, 0.8vw + 1.4rem, 2.25rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--color-text-primary);
+}
+
+.type-stat-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-text-secondary);
+}

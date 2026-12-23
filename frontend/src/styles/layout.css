@@ -1,0 +1,127 @@
+/* ==========================================================================
+   AAROVYA APPLICATION, LANDING & AUTH LAYOUT ARCHITECTURE
+   Migrated from auth-layout.css and landing.css layout containers.
+   ========================================================================== */
+
+.portal-page-bg {
+  background-color: var(--color-background);
+  min-height: 100%;
+}
+
+/* All four portal content containers prevent shadow clipping & horizontal scroll */
+.patient-portal main#main-content,
+.doctor-portal main#main-content,
+.lab-portal main#lab-main-content,
+.admin-portal main#main-content {
+  overflow-x: clip;
+  overflow-y: auto;
+}
+
+/* Unified Profile Layout Container (strictly scoped to Patient, Doctor & Lab Portals) */
+.patient-portal .profile-page,
+.doctor-portal .profile-page,
+.lab-portal .profile-page {
+  width: 100%;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+
+.patient-portal .profile-grid,
+.doctor-portal .profile-grid,
+.lab-portal .profile-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  width: 100%;
+  align-items: stretch;
+}
+
+/* Public Landing Page Containers */
+.landing-page {
+  width: 100%;
+  max-width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  box-sizing: border-box;
+  background-color: var(--color-background, #F8FAFC);
+}
+
+.landing-section {
+  width: 100%;
+  max-width: 100%;
+  position: relative;
+  box-sizing: border-box;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.landing-container {
+  width: 100%;
+  max-width: 1440px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1rem;
+  padding-right: 1rem;
+  box-sizing: border-box;
+}
+
+/* Authentication Split-Screen Layout (migrated from auth-layout.css) */
+.auth-split-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  background-color: var(--color-background, #F8FAFC);
+}
+
+.auth-branding-panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: var(--color-sidebar-bg, #1E3A8A);
+  overflow: hidden;
+  isolation: isolate;
+  z-index: 0;
+}
+
+.auth-form-panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  background-color: var(--color-background, #F8FAFC);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.auth-form-panel::-webkit-scrollbar {
+  width: 6px;
+}
+
+.auth-form-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.auth-form-panel::-webkit-scrollbar-thumb {
+  background: var(--color-border-strong, #94A3B8);
+  border-radius: 9999px;
+}
+

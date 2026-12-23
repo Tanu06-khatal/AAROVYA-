@@ -14,6 +14,9 @@ export interface AuthLayoutProps {
   roleBadge?: string;
   formMaxWidth?: 'sm' | 'md' | 'lg' | 'xl';
   showLogoInCard?: boolean;
+  centeredRegistration?: boolean;
+  centeredProfileSetup?: boolean;
+  headerContent?: React.ReactNode;
 }
 
 export const AuthLayout: React.FC<AuthLayoutProps> = ({
@@ -26,8 +29,12 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
   roleBadge,
   formMaxWidth = 'md',
   showLogoInCard = true,
+  centeredRegistration = false,
+  centeredProfileSetup = false,
+  headerContent,
 }) => {
   const normalizedRole = normalizeUserRole(role);
+  const isCenteredLayout = centeredRegistration || centeredProfileSetup;
 
   useEffect(() => {
     if (normalizedRole) {
@@ -42,13 +49,18 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
 
   return (
     <div
-      className="auth-split-layout font-sans"
+      className={`auth-split-layout font-sans ${isCenteredLayout ? 'auth-centered-registration-layout' : ''} ${
+        centeredProfileSetup ? 'auth-centered-profile-setup-layout' : ''
+      }`}
       data-theme={normalizedRole || undefined}
     >
       <AuthBrandingPanel
+        key={normalizedRole || 'default'}
         brandingTitle={brandingTitle}
         brandingSubtitle={brandingSubtitle}
         role={normalizedRole || undefined}
+        backgroundOnly={isCenteredLayout}
+        staticBackground={centeredProfileSetup}
       />
 
       <AuthFormPanel
@@ -57,6 +69,9 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
         roleBadge={roleBadge}
         formMaxWidth={formMaxWidth}
         showLogoInCard={showLogoInCard}
+        centeredRegistration={isCenteredLayout}
+        profileSetupCard={centeredProfileSetup}
+        headerContent={headerContent}
       >
         {children}
       </AuthFormPanel>
