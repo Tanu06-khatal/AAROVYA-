@@ -1,0 +1,598 @@
+/* ==========================================================================
+   AAROVYA DESIGN TOKENS & ROLE THEME VARIABLES
+   Single source of truth for colors, spacing, radii, shadows & layout sizes.
+   All values match the existing AAROVYA design system verbatim.
+   ========================================================================== */
+
+:root {
+  /* Public Website & Default AAROVYA Brand Theme (Light Blue & Teal) */
+  --color-primary: #2563EB;
+  --color-primary-hover: #1E3A8A;
+  --color-secondary: #0891B2;
+  --color-accent: #0891B2;
+  --color-highlight: #EFF6FF;
+  --color-primary-100: #DBEAFE;
+  --color-primary-200: #BFDBFE;
+  --color-primary-300: #93C5FD;
+  --color-primary-700: #1D4ED8;
+  --color-primary-800: #1E3A8A;
+  --color-primary-900: #172554;
+
+  --color-background: #E8EFF8;
+  --color-surface: #FFFFFF;
+  --color-surface-elevated: #F1F6FC;
+  --color-input-bg: #F3F7FC;
+  --color-border: #B8C9DF;
+  --color-border-strong: #7B96BA;
+
+  /* Common Semantic Colors */
+  --color-text: #0F172A;
+  --color-text-primary: #0F172A;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748B;
+
+  --color-success: #15803D;
+  --color-warning: #B45309;
+  --color-error: #DC2626;
+  --color-emergency: #B91C1C;
+  --color-info: #2563EB;
+
+  --color-focus-ring: rgba(37, 99, 235, 0.22);
+  --color-active-nav: #2563EB;
+
+  --color-sidebar-bg: #1E3A8A;
+  --color-sidebar-border: #2B4DA3;
+  --color-sidebar-hover: rgba(255, 255, 255, 0.12);
+  --color-sidebar-text: #E2E8F0;
+  --color-sidebar-active-text: #FFFFFF;
+
+  --color-banner-from: #1E3A8A;
+  --color-banner-to: #2563EB;
+
+  /* Centralized Spacing Tokens */
+  --spacing-xs: 0.5rem;
+  --spacing-sm: 0.75rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+
+  /* Centralized Dimension Tokens */
+  --header-height: 78px;
+  --navbar-height: 60px;
+  --sidebar-width: 256px;
+  --sidebar-width-expanded: 256px;
+  --sidebar-width-collapsed: 76px;
+
+  /* Centralized Border Radius & Shadow Tokens */
+  --card-radius: 12px;
+  --radius-card: 12px;
+  --radius-input: 8px;
+  --radius-button: 8px;
+  --radius-modal: 14px;
+  --card-shadow: 0 3px 12px -2px rgba(15, 23, 42, 0.08), 0 1px 4px -1px rgba(15, 23, 42, 0.04);
+  --card-shadow-subtle: 0 2px 8px -2px rgba(15, 23, 42, 0.07);
+}
+
+/* ==========================================================================
+   1. PATIENT PORTAL — Light Healthcare Green
+   ========================================================================== */
+[data-theme="patient"] {
+  --color-primary: #16734F;
+  --color-primary-hover: #125C40;
+  --color-accent: #2D926B;
+  --color-highlight: #E8F5EE;
+  --color-primary-100: #D1EAE0;
+  --color-primary-200: #B4DBC9;
+  --color-primary-300: #8BC6AD;
+  --color-primary-700: #125C40;
+  --color-primary-800: #123D2D;
+  --color-primary-900: #0C2A1F;
+
+  --color-background: #E2F1E8;
+  --color-surface: #FFFFFF;
+  --color-surface-elevated: #EEF7F2;
+  --color-input-bg: #F2F9F5;
+  --color-border: #A9CFBA;
+  --color-border-strong: #6EA88A;
+
+  /* Patient Portal Mint Canvas & Layered Elevation Tokens */
+  --patient-bg-gradient:
+    radial-gradient(circle at 12% 8%, rgba(45, 146, 107, 0.08) 0%, rgba(45, 146, 107, 0) 42%),
+    radial-gradient(circle at 88% 18%, rgba(22, 115, 79, 0.07) 0%, rgba(22, 115, 79, 0) 44%),
+    radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.06) 0%, rgba(16, 185, 129, 0) 48%),
+    linear-gradient(160deg, #EAF6EF 0%, #E1F1E8 48%, #D8ECE1 100%);
+
+  --patient-card-border: rgba(22, 115, 79, 0.32);
+  --patient-card-border-hover: rgba(22, 115, 79, 0.50);
+  --patient-card-border-accent: rgba(22, 115, 79, 0.38);
+  --patient-card-radius: 16px;
+
+  /* Standardized Full-Width Heading Container Tokens (Solid White, 4-Sided Border) */
+  --patient-heading-bg: #FFFFFF;
+  --patient-heading-border-width: 1.5px;
+  --patient-heading-border-color: rgba(22, 115, 79, 0.42);
+  --patient-heading-border-hover: rgba(22, 115, 79, 0.62);
+  --patient-heading-radius: 16px;
+  --patient-heading-padding: 1.25rem 1.5rem;
+  --patient-heading-padding-mobile: 1rem 1.125rem;
+  --patient-heading-shadow:
+    0 2px 5px rgba(20, 60, 45, 0.05),
+    0 8px 20px rgba(20, 60, 45, 0.085);
+  --patient-heading-shadow-hover:
+    0 6px 14px rgba(20, 60, 45, 0.08),
+    0 18px 34px -4px rgba(20, 60, 45, 0.14);
+
+  --patient-shadow-card:
+    0 2px 5px rgba(20, 60, 45, 0.05),
+    0 8px 20px rgba(20, 60, 45, 0.085);
+  --patient-shadow-card-subtle:
+    0 1px 3px rgba(20, 60, 45, 0.045),
+    0 5px 14px rgba(20, 60, 45, 0.065);
+  --patient-shadow-card-hover:
+    0 6px 14px rgba(20, 60, 45, 0.08),
+    0 18px 34px -4px rgba(20, 60, 45, 0.14);
+  --patient-shadow-header:
+    0 2px 6px rgba(20, 60, 45, 0.05),
+    0 10px 24px -4px rgba(20, 60, 45, 0.09);
+  --patient-shadow-inset-card:
+    0 1px 3px rgba(20, 60, 45, 0.04),
+    0 3px 9px rgba(20, 60, 45, 0.055);
+  --patient-shadow-inset-card-hover:
+    0 4px 10px rgba(20, 60, 45, 0.075),
+    0 10px 20px -4px rgba(20, 60, 45, 0.11);
+
+  --patient-shadow-dark:
+    0 4px 10px rgba(12, 42, 31, 0.18),
+    0 14px 28px -4px rgba(12, 42, 31, 0.26);
+  --patient-shadow-dark-hover:
+    0 8px 18px rgba(12, 42, 31, 0.22),
+    0 22px 40px -6px rgba(12, 42, 31, 0.34);
+
+  --patient-shadow-kpi-emerald:
+    0 4px 10px rgba(18, 92, 64, 0.18),
+    0 12px 24px -4px rgba(22, 115, 79, 0.26);
+  --patient-shadow-kpi-emerald-hover:
+    0 8px 18px rgba(18, 92, 64, 0.22),
+    0 20px 36px -6px rgba(22, 115, 79, 0.34);
+  --patient-shadow-kpi-teal:
+    0 4px 10px rgba(14, 116, 144, 0.18),
+    0 12px 24px -4px rgba(8, 145, 178, 0.26);
+  --patient-shadow-kpi-teal-hover:
+    0 8px 18px rgba(14, 116, 144, 0.22),
+    0 20px 36px -6px rgba(8, 145, 178, 0.34);
+  --patient-shadow-kpi-amber:
+    0 4px 10px rgba(234, 88, 12, 0.18),
+    0 12px 24px -4px rgba(245, 158, 11, 0.28);
+  --patient-shadow-kpi-amber-hover:
+    0 8px 18px rgba(234, 88, 12, 0.22),
+    0 20px 36px -6px rgba(245, 158, 11, 0.36);
+  --patient-shadow-kpi-blue:
+    0 4px 10px rgba(29, 78, 216, 0.18),
+    0 12px 24px -4px rgba(37, 99, 235, 0.26);
+  --patient-shadow-kpi-blue-hover:
+    0 8px 18px rgba(29, 78, 216, 0.22),
+    0 20px 36px -6px rgba(37, 99, 235, 0.34);
+  --patient-shadow-kpi-orange:
+    0 4px 10px rgba(154, 52, 18, 0.18),
+    0 12px 24px -4px rgba(234, 88, 12, 0.26);
+  --patient-shadow-kpi-orange-hover:
+    0 8px 18px rgba(154, 52, 18, 0.22),
+    0 20px 36px -6px rgba(234, 88, 12, 0.34);
+  --patient-shadow-kpi-violet:
+    0 4px 10px rgba(109, 40, 217, 0.18),
+    0 12px 24px -4px rgba(124, 58, 237, 0.26);
+  --patient-shadow-kpi-violet-hover:
+    0 8px 18px rgba(109, 40, 217, 0.22),
+    0 20px 36px -6px rgba(124, 58, 237, 0.34);
+  --patient-shadow-kpi-indigo:
+    0 4px 10px rgba(55, 48, 163, 0.18),
+    0 12px 24px -4px rgba(79, 70, 229, 0.26);
+  --patient-shadow-kpi-indigo-hover:
+    0 8px 18px rgba(55, 48, 163, 0.22),
+    0 20px 36px -6px rgba(79, 70, 229, 0.34);
+  --patient-shadow-kpi-rose:
+    0 4px 10px rgba(185, 28, 28, 0.18),
+    0 12px 24px -4px rgba(220, 38, 38, 0.26);
+  --patient-shadow-kpi-rose-hover:
+    0 8px 18px rgba(185, 28, 28, 0.22),
+    0 20px 36px -6px rgba(220, 38, 38, 0.34);
+
+  --patient-transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  --card-shadow: var(--patient-shadow-card);
+  --card-shadow-subtle: var(--patient-shadow-card-subtle);
+
+  --color-focus-ring: rgba(22, 115, 79, 0.22);
+  --color-active-nav: #246B50;
+
+  --color-sidebar-bg: #123D2D;
+  --color-sidebar-border: #1E5440;
+  --color-sidebar-hover: rgba(45, 146, 107, 0.26);
+  --color-sidebar-text: #D7EAE0;
+  --color-sidebar-active-text: #FFFFFF;
+
+  --color-banner-from: #123D2D;
+  --color-banner-to: #16734F;
+}
+
+/* ==========================================================================
+   2. DOCTOR PORTAL — Light Clinical Blue
+   ========================================================================== */
+[data-theme="doctor"] {
+  --color-primary: #0369A1;
+  --color-primary-hover: #075985;
+  --color-accent: #0284C7;
+  --color-highlight: #E0F2FE;
+  --color-primary-100: #BAE6FD;
+  --color-primary-200: #7DD3FC;
+  --color-primary-300: #38BDF8;
+  --color-primary-700: #075985;
+  --color-primary-800: #0C4A6E;
+  --color-primary-900: #102D49;
+
+  --color-background: #E3EEF8;
+  --color-surface: #FFFFFF;
+  --color-surface-elevated: #EFF6FC;
+  --color-input-bg: #F1F7FC;
+  --color-border: #AAC9E2;
+  --color-border-strong: #6A9FC5;
+
+  /* Doctor Portal Clinical Blue Canvas & Layered Elevation Tokens */
+  --doctor-bg-gradient:
+    radial-gradient(circle at 12% 8%, rgba(2, 132, 199, 0.08) 0%, rgba(2, 132, 199, 0) 42%),
+    radial-gradient(circle at 88% 18%, rgba(3, 105, 161, 0.07) 0%, rgba(3, 105, 161, 0) 44%),
+    radial-gradient(circle at 50% 95%, rgba(14, 165, 233, 0.06) 0%, rgba(14, 165, 233, 0) 48%),
+    linear-gradient(160deg, #ECF4FB 0%, #E3EEF8 48%, #D9E8F5 100%);
+
+  --doctor-card-border: rgba(3, 105, 161, 0.32);
+  --doctor-card-border-hover: rgba(3, 105, 161, 0.50);
+  --doctor-card-border-accent: rgba(3, 105, 161, 0.38);
+  --doctor-card-radius: 16px;
+
+  /* Standardized Full-Width Heading Container Tokens (Solid White, 4-Sided Border) */
+  --doctor-heading-bg: #FFFFFF;
+  --doctor-heading-border-width: 1.5px;
+  --doctor-heading-border-color: rgba(3, 105, 161, 0.42);
+  --doctor-heading-border-hover: rgba(3, 105, 161, 0.62);
+  --doctor-heading-radius: 16px;
+  --doctor-heading-padding: 1.25rem 1.5rem;
+  --doctor-heading-padding-mobile: 1rem 1.125rem;
+  --doctor-heading-shadow:
+    0 2px 5px rgba(16, 45, 73, 0.05),
+    0 8px 20px rgba(16, 45, 73, 0.085);
+  --doctor-heading-shadow-hover:
+    0 6px 14px rgba(16, 45, 73, 0.08),
+    0 18px 34px -4px rgba(16, 45, 73, 0.14);
+
+  --doctor-shadow-card:
+    0 2px 5px rgba(16, 45, 73, 0.05),
+    0 8px 20px rgba(16, 45, 73, 0.085);
+  --doctor-shadow-card-subtle:
+    0 1px 3px rgba(16, 45, 73, 0.045),
+    0 5px 14px rgba(16, 45, 73, 0.065);
+  --doctor-shadow-card-hover:
+    0 6px 14px rgba(16, 45, 73, 0.08),
+    0 18px 34px -4px rgba(16, 45, 73, 0.14);
+  --doctor-shadow-header:
+    0 2px 6px rgba(16, 45, 73, 0.05),
+    0 10px 24px -4px rgba(16, 45, 73, 0.09);
+  --doctor-shadow-inset-card:
+    0 1px 3px rgba(16, 45, 73, 0.04),
+    0 3px 9px rgba(16, 45, 73, 0.055);
+  --doctor-shadow-inset-card-hover:
+    0 4px 10px rgba(16, 45, 73, 0.075),
+    0 10px 20px -4px rgba(16, 45, 73, 0.11);
+
+  --doctor-shadow-dark:
+    0 4px 10px rgba(16, 45, 73, 0.18),
+    0 14px 28px -4px rgba(3, 105, 161, 0.28);
+  --doctor-shadow-dark-hover:
+    0 8px 18px rgba(16, 45, 73, 0.22),
+    0 22px 40px -6px rgba(3, 105, 161, 0.36);
+
+  --doctor-shadow-kpi-blue:
+    0 4px 10px rgba(29, 78, 216, 0.18),
+    0 12px 24px -4px rgba(37, 99, 235, 0.26);
+  --doctor-shadow-kpi-blue-hover:
+    0 8px 18px rgba(29, 78, 216, 0.22),
+    0 20px 36px -6px rgba(37, 99, 235, 0.34);
+  --doctor-shadow-kpi-teal:
+    0 4px 10px rgba(14, 116, 144, 0.18),
+    0 12px 24px -4px rgba(8, 145, 178, 0.26);
+  --doctor-shadow-kpi-teal-hover:
+    0 8px 18px rgba(14, 116, 144, 0.22),
+    0 20px 36px -6px rgba(8, 145, 178, 0.34);
+  --doctor-shadow-kpi-amber:
+    0 4px 10px rgba(234, 88, 12, 0.18),
+    0 12px 24px -4px rgba(245, 158, 11, 0.28);
+  --doctor-shadow-kpi-amber-hover:
+    0 8px 18px rgba(234, 88, 12, 0.22),
+    0 20px 36px -6px rgba(245, 158, 11, 0.36);
+  --doctor-shadow-kpi-indigo:
+    0 4px 10px rgba(55, 48, 163, 0.18),
+    0 12px 24px -4px rgba(79, 70, 229, 0.26);
+  --doctor-shadow-kpi-indigo-hover:
+    0 8px 18px rgba(55, 48, 163, 0.22),
+    0 20px 36px -6px rgba(79, 70, 229, 0.34);
+  --doctor-shadow-kpi-emerald:
+    0 4px 10px rgba(18, 92, 64, 0.18),
+    0 12px 24px -4px rgba(22, 115, 79, 0.26);
+  --doctor-shadow-kpi-emerald-hover:
+    0 8px 18px rgba(18, 92, 64, 0.22),
+    0 20px 36px -6px rgba(22, 115, 79, 0.34);
+  --doctor-shadow-kpi-violet:
+    0 4px 10px rgba(109, 40, 217, 0.18),
+    0 12px 24px -4px rgba(124, 58, 237, 0.26);
+  --doctor-shadow-kpi-violet-hover:
+    0 8px 18px rgba(109, 40, 217, 0.22),
+    0 20px 36px -6px rgba(124, 58, 237, 0.34);
+  --doctor-shadow-kpi-orange:
+    0 4px 10px rgba(154, 52, 18, 0.18),
+    0 12px 24px -4px rgba(234, 88, 12, 0.26);
+  --doctor-shadow-kpi-orange-hover:
+    0 8px 18px rgba(154, 52, 18, 0.22),
+    0 20px 36px -6px rgba(234, 88, 12, 0.34);
+  --doctor-shadow-kpi-rose:
+    0 4px 10px rgba(185, 28, 28, 0.18),
+    0 12px 24px -4px rgba(220, 38, 38, 0.26);
+  --doctor-shadow-kpi-rose-hover:
+    0 8px 18px rgba(185, 28, 28, 0.22),
+    0 20px 36px -6px rgba(220, 38, 38, 0.34);
+
+  --doctor-transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  --card-shadow: var(--doctor-shadow-card);
+  --card-shadow-subtle: var(--doctor-shadow-card-subtle);
+
+  --color-focus-ring: rgba(3, 105, 161, 0.22);
+  --color-active-nav: #075985;
+
+  --color-sidebar-bg: #102D49;
+  --color-sidebar-border: #1C456B;
+  --color-sidebar-hover: rgba(2, 132, 199, 0.26);
+  --color-sidebar-text: #D3E6F4;
+  --color-sidebar-active-text: #FFFFFF;
+
+  --color-banner-from: #102D49;
+  --color-banner-to: #0369A1;
+}
+
+/* ==========================================================================
+   3. LABORATORY PORTAL — Isolated Muted/Deep Teal Palette
+      Full scoped rules live in ./lab-staff-theme.css
+   ========================================================================== */
+[data-theme="laboratory"] {
+  --color-primary: #426E78;
+  --color-primary-hover: #32606B;
+  --color-accent: #638F95;
+  --color-highlight: #E8F2F2;
+  --color-primary-100: #D5E6E7;
+  --color-primary-200: #B7D2D5;
+  --color-primary-300: #8FB3B8;
+  --color-primary-700: #32606B;
+  --color-primary-800: #244C5A;
+  --color-primary-900: #183640;
+
+  --color-background: #E8F2F2;
+  --color-surface: #FFFFFF;
+  --color-surface-elevated: #F2F7F7;
+  --color-input-bg: #F6FAFA;
+  --color-border: #C7DADA;
+  --color-border-strong: #8AAEB3;
+
+  /* Laboratory Portal Muted Teal Canvas & Layered Elevation Tokens */
+  --lab-font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --lab-bg-gradient:
+    radial-gradient(circle at 12% 8%, rgba(99, 143, 149, 0.09) 0%, rgba(99, 143, 149, 0) 42%),
+    radial-gradient(circle at 88% 18%, rgba(66, 110, 120, 0.08) 0%, rgba(66, 110, 120, 0) 44%),
+    radial-gradient(circle at 50% 95%, rgba(36, 76, 90, 0.05) 0%, rgba(36, 76, 90, 0) 48%),
+    linear-gradient(160deg, #F0F6F6 0%, #E8F2F2 48%, #DEECEC 100%);
+
+  --lab-card-border-elevated: rgba(66, 110, 120, 0.34);
+  --lab-card-border-hover: rgba(66, 110, 120, 0.52);
+  --lab-card-border-accent: rgba(66, 110, 120, 0.40);
+  --lab-card-radius: 16px;
+
+  /* Standardized Full-Width Heading Container Tokens (Solid White, 4-Sided Border) */
+  --lab-heading-bg: #FFFFFF;
+  --lab-heading-border-width: 1.5px;
+  --lab-heading-border-color: rgba(66, 110, 120, 0.45);
+  --lab-heading-border-hover: rgba(50, 96, 107, 0.65);
+  --lab-heading-radius: 16px;
+  --lab-heading-padding: 1.25rem 1.5rem;
+  --lab-heading-padding-mobile: 1rem 1.125rem;
+  --lab-heading-shadow:
+    0 2px 5px rgba(36, 76, 90, 0.05),
+    0 8px 20px rgba(36, 76, 90, 0.085);
+  --lab-heading-shadow-hover:
+    0 6px 14px rgba(36, 76, 90, 0.08),
+    0 18px 34px -4px rgba(36, 76, 90, 0.14);
+
+  --lab-shadow-card:
+    0 2px 5px rgba(36, 76, 90, 0.05),
+    0 8px 20px rgba(36, 76, 90, 0.085);
+  --lab-shadow-card-subtle:
+    0 1px 3px rgba(36, 76, 90, 0.045),
+    0 5px 14px rgba(36, 76, 90, 0.065);
+  --lab-shadow-card-hover:
+    0 6px 14px rgba(36, 76, 90, 0.08),
+    0 18px 34px -4px rgba(36, 76, 90, 0.14);
+  --lab-shadow-header:
+    0 2px 6px rgba(36, 76, 90, 0.05),
+    0 10px 24px -4px rgba(36, 76, 90, 0.09);
+  --lab-shadow-inset-card:
+    0 1px 3px rgba(36, 76, 90, 0.04),
+    0 3px 9px rgba(36, 76, 90, 0.055);
+  --lab-shadow-inset-card-hover:
+    0 4px 10px rgba(36, 76, 90, 0.075),
+    0 10px 20px -4px rgba(36, 76, 90, 0.11);
+  --lab-shadow-dark:
+    0 4px 10px rgba(24, 54, 64, 0.20),
+    0 14px 28px -4px rgba(36, 76, 90, 0.28);
+  --lab-shadow-dark-hover:
+    0 8px 18px rgba(24, 54, 64, 0.24),
+    0 22px 40px -6px rgba(36, 76, 90, 0.36);
+
+  --lab-transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  --card-shadow: var(--lab-shadow-card);
+  --card-shadow-subtle: var(--lab-shadow-card-subtle);
+
+  --color-text-primary: #142B32;
+  --color-text-secondary: #415D66;
+  --color-text-muted: #5C7780;
+
+  --color-focus-ring: rgba(66, 110, 120, 0.24);
+  --color-active-nav: #638F95;
+
+  --color-sidebar-bg: #244C5A;
+  --color-sidebar-border: #32606B;
+  --color-sidebar-hover: #32606B;
+  --color-sidebar-text: #EBF3F4;
+  --color-sidebar-active-text: #FFFFFF;
+
+  --color-banner-from: #244C5A;
+  --color-banner-to: #426E78;
+}
+
+/* ==========================================================================
+   4. ADMINISTRATOR PORTAL — Light Royal Violet
+   ========================================================================== */
+[data-theme="admin"] {
+  --color-primary: #6D28D9;
+  --color-primary-hover: #5B21B6;
+  --color-accent: #8B5CF6;
+  --color-highlight: #EDE9FE;
+  --color-primary-100: #DDD6FE;
+  --color-primary-200: #C4B5FD;
+  --color-primary-300: #A78BFA;
+  --color-primary-700: #5B21B6;
+  --color-primary-800: #4C1D95;
+  --color-primary-900: #252044;
+
+  --color-background: #EAE4F6;
+  --color-surface: #FFFFFF;
+  --color-surface-elevated: #F4F0FC;
+  --color-input-bg: #F6F3FC;
+  --color-border: #C3B4DF;
+  --color-border-strong: #947CC9;
+
+  /* Administrator Portal Royal Violet Canvas & Layered Elevation Tokens */
+  --admin-bg-gradient:
+    radial-gradient(circle at 12% 8%, rgba(139, 92, 246, 0.09) 0%, rgba(139, 92, 246, 0) 42%),
+    radial-gradient(circle at 88% 18%, rgba(109, 40, 217, 0.07) 0%, rgba(109, 40, 217, 0) 44%),
+    radial-gradient(circle at 50% 95%, rgba(76, 29, 149, 0.05) 0%, rgba(76, 29, 149, 0) 48%),
+    linear-gradient(160deg, #F2EEFA 0%, #EAE4F6 48%, #E1D8F1 100%);
+
+  --admin-card-border: rgba(109, 40, 217, 0.30);
+  --admin-card-border-hover: rgba(109, 40, 217, 0.48);
+  --admin-card-border-accent: rgba(109, 40, 217, 0.36);
+  --admin-card-radius: 16px;
+
+  /* Standardized Full-Width Heading Container Tokens (Solid White, 4-Sided Border) */
+  --admin-heading-bg: #FFFFFF;
+  --admin-heading-border-width: 1.5px;
+  --admin-heading-border-color: rgba(109, 40, 217, 0.40);
+  --admin-heading-border-hover: rgba(91, 33, 182, 0.60);
+  --admin-heading-radius: 16px;
+  --admin-heading-padding: 1.25rem 1.5rem;
+  --admin-heading-padding-mobile: 1rem 1.125rem;
+  --admin-heading-shadow:
+    0 2px 5px rgba(37, 32, 68, 0.05),
+    0 8px 20px rgba(37, 32, 68, 0.085);
+  --admin-heading-shadow-hover:
+    0 6px 14px rgba(37, 32, 68, 0.08),
+    0 18px 34px -4px rgba(37, 32, 68, 0.14);
+
+  --admin-shadow-card:
+    0 2px 5px rgba(37, 32, 68, 0.05),
+    0 8px 20px rgba(37, 32, 68, 0.085);
+  --admin-shadow-card-subtle:
+    0 1px 3px rgba(37, 32, 68, 0.045),
+    0 5px 14px rgba(37, 32, 68, 0.065);
+  --admin-shadow-card-hover:
+    0 6px 14px rgba(37, 32, 68, 0.08),
+    0 18px 34px -4px rgba(37, 32, 68, 0.14);
+  --admin-shadow-header:
+    0 2px 6px rgba(37, 32, 68, 0.05),
+    0 10px 24px -4px rgba(37, 32, 68, 0.09);
+  --admin-shadow-inset-card:
+    0 1px 3px rgba(37, 32, 68, 0.04),
+    0 3px 9px rgba(37, 32, 68, 0.055);
+  --admin-shadow-inset-card-hover:
+    0 4px 10px rgba(37, 32, 68, 0.075),
+    0 10px 20px -4px rgba(37, 32, 68, 0.11);
+
+  --admin-shadow-dark:
+    0 4px 10px rgba(37, 32, 68, 0.22),
+    0 14px 28px -4px rgba(76, 29, 149, 0.30);
+  --admin-shadow-dark-hover:
+    0 8px 18px rgba(37, 32, 68, 0.26),
+    0 22px 40px -6px rgba(76, 29, 149, 0.38);
+
+  --admin-shadow-kpi-violet:
+    0 4px 10px rgba(109, 40, 217, 0.20),
+    0 12px 24px -4px rgba(124, 58, 237, 0.28);
+  --admin-shadow-kpi-violet-hover:
+    0 8px 18px rgba(109, 40, 217, 0.24),
+    0 20px 36px -6px rgba(124, 58, 237, 0.36);
+  --admin-shadow-kpi-amber:
+    0 4px 10px rgba(234, 88, 12, 0.18),
+    0 12px 24px -4px rgba(245, 158, 11, 0.28);
+  --admin-shadow-kpi-amber-hover:
+    0 8px 18px rgba(234, 88, 12, 0.22),
+    0 20px 36px -6px rgba(245, 158, 11, 0.36);
+  --admin-shadow-kpi-blue:
+    0 4px 10px rgba(29, 78, 216, 0.18),
+    0 12px 24px -4px rgba(79, 70, 229, 0.26);
+  --admin-shadow-kpi-blue-hover:
+    0 8px 18px rgba(29, 78, 216, 0.22),
+    0 20px 36px -6px rgba(79, 70, 229, 0.34);
+  --admin-shadow-kpi-emerald:
+    0 4px 10px rgba(18, 92, 64, 0.18),
+    0 12px 24px -4px rgba(22, 115, 79, 0.26);
+  --admin-shadow-kpi-emerald-hover:
+    0 8px 18px rgba(18, 92, 64, 0.22),
+    0 20px 36px -6px rgba(22, 115, 79, 0.34);
+  --admin-shadow-kpi-teal:
+    0 4px 10px rgba(14, 116, 144, 0.18),
+    0 12px 24px -4px rgba(8, 145, 178, 0.26);
+  --admin-shadow-kpi-teal-hover:
+    0 8px 18px rgba(14, 116, 144, 0.22),
+    0 20px 36px -6px rgba(8, 145, 178, 0.34);
+  --admin-shadow-kpi-rose:
+    0 4px 10px rgba(185, 28, 28, 0.18),
+    0 12px 24px -4px rgba(220, 38, 38, 0.26);
+  --admin-shadow-kpi-rose-hover:
+    0 8px 18px rgba(185, 28, 28, 0.22),
+    0 20px 36px -6px rgba(220, 38, 38, 0.34);
+
+  --admin-transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  --card-shadow: var(--admin-shadow-card);
+  --card-shadow-subtle: var(--admin-shadow-card-subtle);
+
+  --color-focus-ring: rgba(109, 40, 217, 0.22);
+  --color-active-nav: #5B21B6;
+
+  --color-sidebar-bg: #252044;
+  --color-sidebar-border: #383166;
+  --color-sidebar-hover: rgba(139, 92, 246, 0.26);
+  --color-sidebar-text: #DFDAF0;
+  --color-sidebar-active-text: #FFFFFF;
+
+  --color-banner-from: #252044;
+  --color-banner-to: #6D28D9;
+}

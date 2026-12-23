@@ -7,6 +7,8 @@ interface AuthBrandingPanelProps {
   brandingTitle?: string;
   brandingSubtitle?: string;
   role?: UserRole;
+  backgroundOnly?: boolean;
+  staticBackground?: boolean;
 }
 
 interface AuthBackgroundImage {
@@ -52,9 +54,11 @@ export const AuthBrandingPanel: React.FC<AuthBrandingPanelProps> = ({
   brandingTitle = 'Unified Digital Health Locker & Care Coordination',
   brandingSubtitle = 'Store medical records safely, manage doctor visits, track lab reports, and control sharing in one simple platform.',
   role,
+  backgroundOnly = false,
+  staticBackground = false,
 }) => {
   const { tr } = useLanguage();
-  const [pulseActive, setPulseActive] = useState(true);
+  const [isLive, setIsLive] = useState(true);
   const [activeIndex, setActiveIndex] = useState<number>(() =>
     role ? INITIAL_IMAGE_BY_ROLE[role] : 0
   );
@@ -64,11 +68,12 @@ export const AuthBrandingPanel: React.FC<AuthBrandingPanelProps> = ({
   }, [role]);
 
   useEffect(() => {
+    if (staticBackground) return;
     const interval = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % AUTH_BACKGROUND_IMAGES.length);
     }, 3800);
     return () => window.clearInterval(interval);
-  }, []);
+  }, [staticBackground]);
 
   const panelThemes: Record<
     UserRole,
@@ -101,13 +106,13 @@ export const AuthBrandingPanel: React.FC<AuthBrandingPanelProps> = ({
       glowShadow: '0 18px 42px -12px rgba(56, 189, 248, 0.35)',
     },
     laboratory: {
-      bg: 'bg-[#482B18]',
-      tintOverlay: 'bg-[#482B18]/30',
-      bottomGradient: 'from-[#221208]/95 via-[#3B2111]/75 to-transparent',
-      ecgStroke: '#FB923C',
-      pulseBorder: 'border-amber-300/45 hover:border-amber-300/75',
-      accentBar: 'bg-amber-400',
-      glowShadow: '0 18px 42px -12px rgba(251, 146, 60, 0.35)',
+      bg: 'bg-[#244C5A]',
+      tintOverlay: 'bg-[#244C5A]/30',
+      bottomGradient: 'from-[#10252C]/95 via-[#1C3D49]/75 to-transparent',
+      ecgStroke: '#7CC0C7',
+      pulseBorder: 'border-[#8FB3B8]/55 hover:border-[#B7D2D5]/80',
+      accentBar: 'bg-[#638F95]',
+      glowShadow: '0 18px 42px -12px rgba(66, 110, 120, 0.42)',
     },
     admin: {
       bg: 'bg-[#252044]',
@@ -131,37 +136,54 @@ export const AuthBrandingPanel: React.FC<AuthBrandingPanelProps> = ({
   };
 
   const currentTheme = role ? panelThemes[role] : defaultTheme;
+  const backgroundTheme = staticBackground
+    ? {
+        bg: 'bg-[#123D2D]',
+        tintOverlay: 'bg-[#123D2D]/40',
+        bottomGradient: 'from-[#071D15]/95 via-[#0E2E22]/75 to-transparent',
+      }
+    : currentTheme;
+  const backgroundImageIndexes = staticBackground
+    ? [role ? INITIAL_IMAGE_BY_ROLE[role] : 0]
+    : AUTH_BACKGROUND_IMAGES.map((_, index) => index);
 
   return (
     <div
-      className={`auth-branding-panel relative flex flex-col justify-end text-white overflow-hidden ${currentTheme.bg}`}
+      className={`auth-branding-panel relative flex flex-col justify-end text-white overflow-hidden ${backgroundTheme.bg}`}
     >
       {/* Full-panel animated 4-image background covering all auth portals (Patient, Doctor, Lab, Admin) */}
       <div className="absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-        {AUTH_BACKGROUND_IMAGES.map((img, idx) => {
-          const isActive = idx === activeIndex;
+        {backgroundImageIndexes.map((idx) => {
+          const img = AUTH_BACKGROUND_IMAGES[idx];
+          const isActive = staticBackground || idx === activeIndex;
           return (
             <img
               key={img.src}
               src={img.src}
               alt={img.alt}
-              className={`absolute inset-0 w-full h-full object-cover ${img.objectPosition} select-none transition-all duration-1000 ease-in-out ${
-                isActive
-                  ? 'opacity-100 scale-100 animate-auth-ken-burns'
-                  : 'opacity-0 scale-105'
+              className={`absolute inset-0 w-full h-full object-cover ${img.objectPosition} select-none ${
+                staticBackground
+                  ? 'opacity-100 scale-[1.02]'
+                  : `transition-all duration-1000 ease-in-out ${
+                      isActive
+                        ? 'opacity-100 scale-100 animate-auth-ken-burns'
+                        : 'opacity-0 scale-105'
+                    }`
               }`}
-              loading={idx === 0 ? 'eager' : 'lazy'}
+              style={{ filter: staticBackground ? 'blur(1px)' : undefined }}
+              loading={staticBackground || idx === 0 ? 'eager' : 'lazy'}
             />
           );
         })}
 
         {/* Role-specific tint & top/bottom readability gradients */}
-        <div className={`absolute inset-0 ${currentTheme.tintOverlay}`} />
+        <div className={`absolute inset-0 ${backgroundTheme.tintOverlay}`} />
         <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/30" />
-        <div className={`absolute inset-0 bg-gradient-to-t ${currentTheme.bottomGradient}`} />
+        <div className={`absolute inset-0 bg-gradient-to-t ${backgroundTheme.bottomGradient}`} />
       </div>
 
       {/* Bottom Showcase: Heading, Description & Upgraded Interactive Live Care Pulse */}
+      {!backgroundOnly && (
       <div className="relative z-10 max-w-xl mx-auto w-full px-7 sm:px-9 lg:px-10 pb-7 sm:pb-9 lg:pb-10 pt-8 space-y-5">
         <div className="space-y-2.5">
           <div className="flex items-center gap-2.5">
@@ -189,11 +211,18 @@ export const AuthBrandingPanel: React.FC<AuthBrandingPanelProps> = ({
         {/* Upgraded Oscilloscope Heartline Card */}
         <button
           type="button"
-          onClick={() => setPulseActive((prev) => !prev)}
-          aria-pressed={pulseActive}
+          onClick={() => setIsLive((prev) => !prev)}
+          aria-pressed={isLive}
+          aria-label={tr(
+            isLive
+              ? 'Pause AAROVYA Live Care Pulse'
+              : 'Resume AAROVYA Live Care Pulse'
+          )}
           title={tr('Click to pause or resume heartline animation')}
           style={{ boxShadow: currentTheme.glowShadow }}
-          className={`relative w-full text-left p-4 rounded-2xl bg-slate-950/75 hover:bg-slate-950/85 border-2 backdrop-blur-xl transition-all overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${currentTheme.pulseBorder}`}
+          className={`relative w-full text-left p-4 rounded-2xl bg-slate-950/75 hover:bg-slate-950/85 border-2 backdrop-blur-xl transition-all overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+            isLive ? 'auth-live-care-pulse-motion' : ''
+          } ${currentTheme.pulseBorder}`}
         >
           {/* Top accent glow line */}
           <div
@@ -207,16 +236,14 @@ export const AuthBrandingPanel: React.FC<AuthBrandingPanelProps> = ({
           <div className="flex items-center justify-between gap-3 mb-3">
             <div className="flex items-center gap-3">
               <div className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-rose-500/20 border border-rose-400/55 shadow-inner">
-                {pulseActive && (
-                  <span
-                    className="absolute inset-0 rounded-xl border border-rose-400/60 animate-pulse-halo"
-                    aria-hidden="true"
-                  />
-                )}
+                <span
+                  className="absolute inset-0 rounded-xl border border-rose-400/60 animate-pulse-halo"
+                  style={{ animationPlayState: isLive ? 'running' : 'paused' }}
+                  aria-hidden="true"
+                />
                 <Heart
-                  className={`w-4 h-4 text-rose-400 fill-rose-400 ${
-                    pulseActive ? 'animate-heartbeat' : ''
-                  }`}
+                  className="w-4 h-4 text-rose-400 fill-rose-400 animate-heartbeat"
+                  style={{ animationPlayState: isLive ? 'running' : 'paused' }}
                   aria-hidden="true"
                 />
               </div>
@@ -226,7 +253,7 @@ export const AuthBrandingPanel: React.FC<AuthBrandingPanelProps> = ({
                 </span>
                 <span className="text-[11.5px] text-slate-300/95">
                   {tr(
-                    pulseActive
+                    isLive
                       ? 'Active heartbeat · Click to pause'
                       : 'Paused · Click to resume'
                   )}
@@ -236,12 +263,14 @@ export const AuthBrandingPanel: React.FC<AuthBrandingPanelProps> = ({
 
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/25 text-xs font-semibold text-white">
               <span
-                className={`w-2 h-2 rounded-full ${
-                  pulseActive ? 'bg-emerald-400 animate-pulse' : 'bg-slate-400'
+                className={`w-2 h-2 rounded-full animate-pulse ${
+                  isLive ? 'bg-emerald-400' : 'bg-slate-400'
                 }`}
+                style={{ animationPlayState: isLive ? 'running' : 'paused' }}
+                aria-hidden="true"
               />
               <Activity className="w-3.5 h-3.5 opacity-85" aria-hidden="true" />
-              <span>{tr(pulseActive ? 'Live' : 'Paused')}</span>
+              <span>{tr(isLive ? 'Live' : 'Paused').toUpperCase()}</span>
             </span>
           </div>
 
@@ -259,15 +288,14 @@ export const AuthBrandingPanel: React.FC<AuthBrandingPanelProps> = ({
               className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-white/10"
             />
 
-            {pulseActive && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-y-0 w-28 animate-ecg-scan"
-                style={{
-                  background: `linear-gradient(90deg, transparent 0%, ${currentTheme.ecgStroke}33 50%, transparent 100%)`,
-                }}
-              />
-            )}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 w-28 animate-ecg-scan"
+              style={{
+                background: `linear-gradient(90deg, transparent 0%, ${currentTheme.ecgStroke}33 50%, transparent 100%)`,
+                animationPlayState: isLive ? 'running' : 'paused',
+              }}
+            />
 
             <svg
               viewBox="0 0 600 48"
@@ -290,15 +318,17 @@ export const AuthBrandingPanel: React.FC<AuthBrandingPanelProps> = ({
                 strokeWidth="2.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                className={pulseActive ? 'animate-ecg-flow' : ''}
+                className="animate-ecg-flow"
                 style={{
                   filter: `drop-shadow(0 0 8px ${currentTheme.ecgStroke})`,
+                  animationPlayState: isLive ? 'running' : 'paused',
                 }}
               />
             </svg>
           </div>
         </button>
       </div>
+      )}
     </div>
   );
 };

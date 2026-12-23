@@ -134,7 +134,7 @@ export const DoctorAppointments: React.FC = () => {
       />
 
       {/* Appointment Metrics Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="aarovya-grid-kpi-4">
         <GradientKpiCard
           tone="blue"
           title="Total Scheduled"

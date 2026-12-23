@@ -131,7 +131,7 @@ export const AdminSidebar: React.FC<{ onCloseMobile?: () => void; isDrawer?: boo
   };
 
   return (
-    <aside className="w-64 sm:w-68 bg-sidebar text-sidebar-text flex flex-col h-full border-r border-sidebar-border select-none transition-colors duration-200">
+    <aside className="w-64 bg-sidebar text-sidebar-text flex flex-col h-full border-r border-sidebar-border select-none transition-colors duration-200 flex-shrink-0">
       {/* Header if displayed inside a drawer */}
       {isDrawer && (
         <div className="px-5 py-4 border-b border-sidebar-border flex items-center justify-between flex-shrink-0">
@@ -159,7 +159,7 @@ export const AdminSidebar: React.FC<{ onCloseMobile?: () => void; isDrawer?: boo
                 }`}
                 aria-expanded={isOpen}
               >
-                <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider group-hover:text-white transition-colors truncate">
+                <span className="text-[12px] font-bold uppercase tracking-[0.06em] group-hover:text-white transition-colors truncate">
                   {section.title}
                 </span>
                 <ChevronDown
@@ -199,7 +199,7 @@ export const AdminSidebar: React.FC<{ onCloseMobile?: () => void; isDrawer?: boo
                         </div>
                         {item.badge && (
                           <span
-                            className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                            className={`text-[12px] px-2 py-0.5 rounded-full font-semibold ${
                               location.pathname === item.path
                                 ? 'bg-white/20 text-white'
                                 : 'bg-primary/20 text-white border border-primary/30'
@@ -219,10 +219,10 @@ export const AdminSidebar: React.FC<{ onCloseMobile?: () => void; isDrawer?: boo
       </div>
 
       {/* Persistent Sidebar Footer */}
-      <div className="p-3.5 border-t border-sidebar-border bg-black/15 text-[11px] text-slate-400 flex items-center justify-between flex-shrink-0">
+      <div className="p-3.5 border-t border-sidebar-border bg-black/15 text-[12px] text-slate-400 flex items-center justify-between flex-shrink-0">
         <div>
-          <p className="font-semibold text-slate-200 text-xs">AAROVYA Health Grid</p>
-          <p className="text-[10px] text-slate-400">Health Governance Platform</p>
+          <p className="font-semibold text-slate-200 text-[12.5px]">AAROVYA Health Grid</p>
+          <p className="text-[12px] text-slate-400">Health Governance Platform</p>
         </div>
         <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" title="System Status: Nominal" />
       </div>

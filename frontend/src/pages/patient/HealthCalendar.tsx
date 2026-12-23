@@ -34,7 +34,7 @@ export const HealthCalendar: React.FC = () => {
         subtitle="Synchronized schedule of clinical appointments, prescription refills, and medical visits"
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Left: Interactive Calendar Grid matching Panel 25 */}
         <div className="lg:col-span-8 bg-white rounded-3xl border border-borderLight p-6 shadow-card space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-borderLight">

@@ -269,7 +269,7 @@ export const AdminAuditLogs: React.FC = () => {
   return (
     <div className="space-y-5 w-full">
       {/* 1. Executive Header Card */}
-      <section className="bg-surface rounded-2xl border-[1.5px] border-border border-l-4 border-l-primary px-5 py-4 shadow-xs">
+      <section className="admin-page-heading bg-surface rounded-2xl border-[1.5px] border-border border-l-4 border-l-primary px-5 py-4 shadow-xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary-50 text-primary text-xs font-semibold border border-primary/20">
@@ -304,7 +304,7 @@ export const AdminAuditLogs: React.FC = () => {
       </section>
 
       {/* 2. Vibrant Multi-Color KPI + Gauge Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+      <div className="aarovya-grid-kpi-5">
         <div className="relative overflow-hidden rounded-2xl p-4 text-white bg-gradient-to-br from-[#6D28D9] via-[#7C3AED] to-[#8B5CF6] shadow-card">
           <div className="pointer-events-none absolute -right-4 -top-4 w-16 h-16 rounded-full bg-white/15" />
           <div className="flex items-start justify-between gap-2">
@@ -379,8 +379,8 @@ export const AdminAuditLogs: React.FC = () => {
       </div>
 
       {/* 3. Visual Audit Analytics Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <section className="lg:col-span-6 aarovya-card p-5 space-y-3">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <section className="lg:col-span-6 aarovya-card h-full p-5 space-y-3">
           <div className="pb-2.5 border-b border-borderLight">
             <h2 className="type-card-heading">Events by Action Type</h2>
             <p className="type-card-desc">Color-coded breakdown across recorded audit logs</p>
@@ -556,7 +556,7 @@ export const AdminAuditLogs: React.FC = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-border bg-inputSurface text-textSecondary font-semibold text-xs">
+                  <tr className="border-b border-border bg-inputSurface text-textSecondary font-semibold text-[13px]">
                     <th className="py-3.5 px-4">Timestamp &amp; ID</th>
                     <th className="py-3.5 px-4">Actor &amp; Role</th>
                     <th className="py-3.5 px-4">Source IP</th>
@@ -640,7 +640,7 @@ export const AdminAuditLogs: React.FC = () => {
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                   disabled={currentPage === 1}
-                  className="p-1.5 rounded-lg border border-border bg-inputSurface hover:bg-white disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                  className="aarovya-btn aarovya-btn--pagination aarovya-btn--icon-sm"
                   aria-label="Previous Page"
                 >
                   <ChevronLeft className="w-4 h-4" />
@@ -651,10 +651,8 @@ export const AdminAuditLogs: React.FC = () => {
                     key={page}
                     type="button"
                     onClick={() => setCurrentPage(page)}
-                    className={`px-3 py-1 rounded-lg font-bold transition-all ${
-                      currentPage === page
-                        ? 'bg-[#6D28D9] text-white shadow-xs'
-                        : 'border border-border bg-inputSurface hover:bg-white text-textPrimary'
+                    className={`aarovya-btn aarovya-btn--pagination ${
+                      currentPage === page ? 'aarovya-btn--pagination-active' : ''
                     }`}
                   >
                     {page}
@@ -665,7 +663,7 @@ export const AdminAuditLogs: React.FC = () => {
                   type="button"
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                   disabled={currentPage === totalPages}
-                  className="p-1.5 rounded-lg border border-border bg-inputSurface hover:bg-white disabled:opacity-40 disabled:pointer-events-none transition-colors"
+                  className="aarovya-btn aarovya-btn--pagination aarovya-btn--icon-sm"
                   aria-label="Next Page"
                 >
                   <ChevronRight className="w-4 h-4" />
@@ -754,7 +752,7 @@ export const AdminAuditLogs: React.FC = () => {
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
             {legalHolds.map((h) => (
               <div key={h.id} className="aarovya-card p-5 space-y-3 flex flex-col justify-between">
                 <div className="space-y-2">
@@ -891,7 +889,7 @@ export const AdminAuditLogs: React.FC = () => {
                 type="button"
                 onClick={() => setInspectingLog(null)}
                 aria-label="Close modal"
-                className="w-8 h-8 rounded-full bg-inputSurface text-textSecondary hover:text-textPrimary border border-border flex items-center justify-center"
+                className="aarovya-btn aarovya-btn--ghost aarovya-btn--icon-sm"
               >
                 <XCircle className="w-4 h-4" />
               </button>
@@ -953,7 +951,7 @@ export const AdminAuditLogs: React.FC = () => {
                 type="button"
                 onClick={() => setIsNewHoldModalOpen(false)}
                 aria-label="Close modal"
-                className="w-8 h-8 rounded-full bg-inputSurface text-textSecondary hover:text-textPrimary border border-border flex items-center justify-center"
+                className="aarovya-btn aarovya-btn--ghost aarovya-btn--icon-sm"
               >
                 <XCircle className="w-4 h-4" />
               </button>

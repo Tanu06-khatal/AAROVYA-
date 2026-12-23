@@ -43,7 +43,7 @@ export function Table<T>({
         <table className="w-full text-left border-collapse text-sm">
           {caption && <caption className="sr-only">{caption}</caption>}
           <thead>
-            <tr className="bg-primary-50 border-b-2 border-borderLight text-textPrimary text-[13px] font-bold leading-[1.4]">
+            <tr className="bg-primary-50 border-b-2 border-borderLight text-textPrimary text-[13px] font-semibold leading-[1.4]">
               {columns.map((col) => {
                 const isSorted = sortColumn === col.key;
                 const alignClass =

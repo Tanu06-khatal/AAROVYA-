@@ -1,0 +1,42 @@
+/* ==========================================================================
+   AAROVYA SIDEBAR STYLES
+   Patient, Doctor, and Admin sidebars use Tailwind classes driven by
+   variables.css tokens. Lab Staff sidebar rules stay strictly scoped below.
+   ========================================================================== */
+
+.lab-staff-sidebar {
+  background-color: #244C5A;
+  color: #EBF3F4;
+  border-right: 1px solid #1C3D49;
+}
+
+.lab-staff-sidebar ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.lab-staff-sidebar ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.lab-staff-sidebar-link {
+  color: #E3EFF0;
+  border-radius: 8px;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+.lab-staff-sidebar-link:hover {
+  background-color: #32606B;
+  color: #FFFFFF;
+}
+
+.lab-staff-sidebar-link-active {
+  background-color: #638F95;
+  color: #FFFFFF;
+  font-weight: 600;
+  box-shadow: 0 2px 6px rgba(16, 40, 48, 0.22);
+}
+
+.lab-staff-sidebar-link-active:hover {
+  background-color: #638F95;
+  color: #FFFFFF;
+}

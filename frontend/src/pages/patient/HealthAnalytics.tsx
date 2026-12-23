@@ -46,7 +46,7 @@ export const HealthAnalytics: React.FC = () => {
       />
 
       {/* Vital Metric Cards matching Panel 27: Weight 58kg, BP 118/76, Sugar 92 mg/dL */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="aarovya-grid-kpi-3">
         {/* Weight */}
         <div
           onClick={() => setSelectedMetric('weight')}

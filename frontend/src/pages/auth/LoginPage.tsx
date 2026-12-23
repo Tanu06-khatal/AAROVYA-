@@ -151,7 +151,7 @@ export const LoginPage: React.FC = () => {
         idPrefix="login"
         emailPlaceholder="Enter your email address"
         passwordPlaceholder="Enter your password"
-        submitButtonClassName="w-full min-h-[44px] py-2.5 px-4 bg-primary hover:bg-primary-hover text-white font-semibold text-[15px] rounded-lg transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary"
+        submitButtonClassName="aarovya-btn aarovya-btn--primary aarovya-btn--md aarovya-btn--auth bg-primary hover:bg-primary-hover text-white"
         forgotPasswordTo="/forgot-password"
         isLoading={isLoading}
         cooldownSeconds={cooldownSeconds}

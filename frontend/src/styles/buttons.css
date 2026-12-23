@@ -1,0 +1,512 @@
+/* ==========================================================================
+   AAROVYA CENTRALIZED BUTTON DESIGN SYSTEM
+   Master Reference: Account Settings "Save Preferences" button
+   (<Button variant="primary" size="md">)
+
+   Shared structure, dimensions, typography, spacing, border radius, shadow,
+   and interaction states inherit across all four portals:
+     - .patient-portal   (Green  #16734F / #125C40)
+     - .doctor-portal    (Blue   #0369A1 / #075985)
+     - .lab-portal       (Teal   #426E78 / #32606B)
+     - .admin-portal     (Violet #6D28D9 / #5B21B6)
+
+   Colours strictly resolve from each portal's existing CSS variables in
+   ./variables.css. Portal-scoped selectors outrank single Tailwind utilities
+   without requiring !important.
+   ========================================================================== */
+
+:root {
+  /* Master Button Tokens (Account Settings Save Preferences Reference) */
+  --btn-radius: var(--radius-button, 8px);
+  --btn-font-weight: 600;
+  --btn-line-height: 1.3;
+  --btn-border-width: 1px;
+
+  --btn-height-sm: 36px;
+  --btn-padding-sm: 0.5rem 0.75rem;    /* 8px 12px */
+  --btn-font-size-sm: 0.8125rem;       /* 13px */
+  --btn-gap-sm: 0.375rem;              /* 6px */
+  --btn-icon-sm: 0.9375rem;            /* 15px */
+
+  --btn-height-md: 42px;
+  --btn-padding-md: 0.625rem 1rem;     /* 10px 16px */
+  --btn-font-size-md: 0.875rem;        /* 14px */
+  --btn-gap-md: 0.5rem;                /* 8px */
+  --btn-icon-md: 1rem;                 /* 16px */
+
+  --btn-height-lg: 48px;
+  --btn-padding-lg: 0.75rem 1.5rem;    /* 12px 24px */
+  --btn-font-size-lg: 0.9375rem;       /* 15px */
+  --btn-gap-lg: 0.625rem;              /* 10px */
+  --btn-icon-lg: 1.125rem;             /* 18px */
+
+  --btn-shadow-solid: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+  --btn-shadow-solid-hover:
+    0 4px 10px -2px rgba(15, 23, 42, 0.16),
+    0 1px 3px 0 rgba(15, 23, 42, 0.08);
+  --btn-transition:
+    background-color 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    color 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1),
+    transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* --------------------------------------------------------------------------
+   1. Shared Base Structure (All Portals + Public/Auth Fallback)
+   -------------------------------------------------------------------------- */
+.aarovya-btn,
+.patient-portal .aarovya-btn,
+.doctor-portal .aarovya-btn,
+.lab-portal .aarovya-btn,
+.admin-portal .aarovya-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: var(--btn-radius);
+  border-width: var(--btn-border-width);
+  border-style: solid;
+  border-color: transparent;
+  font-family: inherit;
+  font-weight: var(--btn-font-weight);
+  line-height: var(--btn-line-height);
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: middle;
+  user-select: none;
+  cursor: pointer;
+  transition: var(--btn-transition);
+}
+
+.aarovya-btn:active:not(:disabled),
+.patient-portal .aarovya-btn:active:not(:disabled),
+.doctor-portal .aarovya-btn:active:not(:disabled),
+.lab-portal .aarovya-btn:active:not(:disabled),
+.admin-portal .aarovya-btn:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+.aarovya-btn:focus-visible,
+.patient-portal .aarovya-btn:focus-visible,
+.doctor-portal .aarovya-btn:focus-visible,
+.lab-portal .aarovya-btn:focus-visible,
+.admin-portal .aarovya-btn:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px var(--color-primary);
+}
+
+.aarovya-btn:disabled,
+.patient-portal .aarovya-btn:disabled,
+.doctor-portal .aarovya-btn:disabled,
+.lab-portal .aarovya-btn:disabled,
+.admin-portal .aarovya-btn:disabled {
+  opacity: 0.55;
+  pointer-events: none;
+  transform: none;
+  cursor: not-allowed;
+}
+
+.aarovya-btn__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.aarovya-btn__icon > svg {
+  width: 1em;
+  height: 1em;
+}
+
+/* --------------------------------------------------------------------------
+   2. Standardized Button Sizes (Matched to Save Preferences Reference)
+   -------------------------------------------------------------------------- */
+.aarovya-btn--sm,
+.patient-portal .aarovya-btn--sm,
+.doctor-portal .aarovya-btn--sm,
+.lab-portal .aarovya-btn--sm,
+.admin-portal .aarovya-btn--sm {
+  min-height: var(--btn-height-sm);
+  padding: var(--btn-padding-sm);
+  font-size: var(--btn-font-size-sm);
+  gap: var(--btn-gap-sm);
+}
+
+.aarovya-btn--md,
+.patient-portal .aarovya-btn--md,
+.doctor-portal .aarovya-btn--md,
+.lab-portal .aarovya-btn--md,
+.admin-portal .aarovya-btn--md {
+  min-height: var(--btn-height-md);
+  padding: var(--btn-padding-md);
+  font-size: var(--btn-font-size-md);
+  gap: var(--btn-gap-md);
+}
+
+.aarovya-btn--lg,
+.patient-portal .aarovya-btn--lg,
+.doctor-portal .aarovya-btn--lg,
+.lab-portal .aarovya-btn--lg,
+.admin-portal .aarovya-btn--lg {
+  min-height: var(--btn-height-lg);
+  padding: var(--btn-padding-lg);
+  font-size: var(--btn-font-size-lg);
+  gap: var(--btn-gap-lg);
+}
+
+.aarovya-btn--sm .aarovya-btn__icon > svg {
+  width: var(--btn-icon-sm);
+  height: var(--btn-icon-sm);
+}
+
+.aarovya-btn--md .aarovya-btn__icon > svg {
+  width: var(--btn-icon-md);
+  height: var(--btn-icon-md);
+}
+
+.aarovya-btn--lg .aarovya-btn__icon > svg {
+  width: var(--btn-icon-lg);
+  height: var(--btn-icon-lg);
+}
+
+/* --------------------------------------------------------------------------
+   3. Semantic Variants (Strictly Theme-Driven via Portal CSS Variables)
+   -------------------------------------------------------------------------- */
+/* Primary — Save Preferences Master Variant */
+.aarovya-btn--primary,
+.patient-portal .aarovya-btn--primary,
+.doctor-portal .aarovya-btn--primary,
+.lab-portal .aarovya-btn--primary,
+.admin-portal .aarovya-btn--primary {
+  background-color: var(--color-primary);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: var(--btn-shadow-solid);
+}
+
+.aarovya-btn--primary:hover:not(:disabled),
+.patient-portal .aarovya-btn--primary:hover:not(:disabled),
+.doctor-portal .aarovya-btn--primary:hover:not(:disabled),
+.lab-portal .aarovya-btn--primary:hover:not(:disabled),
+.admin-portal .aarovya-btn--primary:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+  box-shadow: var(--btn-shadow-solid-hover);
+}
+
+/* Secondary — Tinted Portal Surface */
+.aarovya-btn--secondary,
+.patient-portal .aarovya-btn--secondary,
+.doctor-portal .aarovya-btn--secondary,
+.lab-portal .aarovya-btn--secondary,
+.admin-portal .aarovya-btn--secondary {
+  background-color: var(--color-highlight);
+  border-color: var(--color-border);
+  color: var(--color-primary);
+  box-shadow: none;
+}
+
+.aarovya-btn--secondary:hover:not(:disabled),
+.patient-portal .aarovya-btn--secondary:hover:not(:disabled),
+.doctor-portal .aarovya-btn--secondary:hover:not(:disabled),
+.lab-portal .aarovya-btn--secondary:hover:not(:disabled),
+.admin-portal .aarovya-btn--secondary:hover:not(:disabled) {
+  background-color: var(--color-primary-100);
+  border-color: var(--color-border-strong);
+}
+
+/* Outline — Crisp White Surface with Portal Border Accent on Hover */
+.aarovya-btn--outline,
+.patient-portal .aarovya-btn--outline,
+.doctor-portal .aarovya-btn--outline,
+.lab-portal .aarovya-btn--outline,
+.admin-portal .aarovya-btn--outline {
+  background-color: #FFFFFF;
+  border-color: var(--color-border-strong);
+  color: var(--color-text-primary);
+  box-shadow: none;
+}
+
+.aarovya-btn--outline:hover:not(:disabled),
+.patient-portal .aarovya-btn--outline:hover:not(:disabled),
+.doctor-portal .aarovya-btn--outline:hover:not(:disabled),
+.lab-portal .aarovya-btn--outline:hover:not(:disabled),
+.admin-portal .aarovya-btn--outline:hover:not(:disabled) {
+  background-color: var(--color-surface-elevated);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* Ghost — Minimal Low-Emphasis Action */
+.aarovya-btn--ghost,
+.patient-portal .aarovya-btn--ghost,
+.doctor-portal .aarovya-btn--ghost,
+.lab-portal .aarovya-btn--ghost,
+.admin-portal .aarovya-btn--ghost {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--color-text-secondary);
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.aarovya-btn--ghost:hover:not(:disabled),
+.patient-portal .aarovya-btn--ghost:hover:not(:disabled),
+.doctor-portal .aarovya-btn--ghost:hover:not(:disabled),
+.lab-portal .aarovya-btn--ghost:hover:not(:disabled),
+.admin-portal .aarovya-btn--ghost:hover:not(:disabled) {
+  background-color: var(--color-surface-elevated);
+  color: var(--color-text-primary);
+}
+
+/* Danger — Destructive Actions (Delete / Reject / Revoke / Closure) */
+.aarovya-btn--danger,
+.patient-portal .aarovya-btn--danger,
+.doctor-portal .aarovya-btn--danger,
+.lab-portal .aarovya-btn--danger,
+.admin-portal .aarovya-btn--danger {
+  background-color: var(--color-emergency);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: var(--btn-shadow-solid);
+}
+
+.aarovya-btn--danger:hover:not(:disabled),
+.patient-portal .aarovya-btn--danger:hover:not(:disabled),
+.doctor-portal .aarovya-btn--danger:hover:not(:disabled),
+.lab-portal .aarovya-btn--danger:hover:not(:disabled),
+.admin-portal .aarovya-btn--danger:hover:not(:disabled) {
+  background-color: #991B1B;
+  box-shadow: var(--btn-shadow-solid-hover);
+}
+
+.aarovya-btn--danger:focus-visible,
+.patient-portal .aarovya-btn--danger:focus-visible,
+.doctor-portal .aarovya-btn--danger:focus-visible,
+.lab-portal .aarovya-btn--danger:focus-visible,
+.admin-portal .aarovya-btn--danger:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px var(--color-emergency);
+}
+
+/* Success — Approval / Verified Completion Actions */
+.aarovya-btn--success,
+.patient-portal .aarovya-btn--success,
+.doctor-portal .aarovya-btn--success,
+.lab-portal .aarovya-btn--success,
+.admin-portal .aarovya-btn--success {
+  background-color: var(--color-success);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: var(--btn-shadow-solid);
+}
+
+.aarovya-btn--success:hover:not(:disabled),
+.patient-portal .aarovya-btn--success:hover:not(:disabled),
+.doctor-portal .aarovya-btn--success:hover:not(:disabled),
+.lab-portal .aarovya-btn--success:hover:not(:disabled),
+.admin-portal .aarovya-btn--success:hover:not(:disabled) {
+  background-color: #166534;
+  box-shadow: var(--btn-shadow-solid-hover);
+}
+
+.aarovya-btn--success:focus-visible,
+.patient-portal .aarovya-btn--success:focus-visible,
+.doctor-portal .aarovya-btn--success:focus-visible,
+.lab-portal .aarovya-btn--success:focus-visible,
+.admin-portal .aarovya-btn--success:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px var(--color-success);
+}
+
+/* --------------------------------------------------------------------------
+   3b. Icon-Only, Auth Submit & Table Pagination Modifiers
+       Follows the exact Save Preferences master button language (radius,
+       border thickness, transition, active press, focus-visible ring).
+   -------------------------------------------------------------------------- */
+.aarovya-btn--icon,
+.patient-portal .aarovya-btn--icon,
+.doctor-portal .aarovya-btn--icon,
+.lab-portal .aarovya-btn--icon,
+.admin-portal .aarovya-btn--icon {
+  min-width: var(--btn-height-sm);
+  min-height: var(--btn-height-sm);
+  padding: 0;
+  gap: 0;
+  border-radius: var(--btn-radius);
+}
+
+.aarovya-btn--icon-sm,
+.patient-portal .aarovya-btn--icon-sm,
+.doctor-portal .aarovya-btn--icon-sm,
+.lab-portal .aarovya-btn--icon-sm,
+.admin-portal .aarovya-btn--icon-sm {
+  min-width: 32px;
+  min-height: 32px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  gap: 0;
+  border-radius: var(--btn-radius);
+}
+
+.aarovya-btn--auth {
+  width: 100%;
+  min-height: var(--btn-height-md);
+  padding: var(--btn-padding-md);
+  font-size: var(--btn-font-size-md);
+  font-weight: var(--btn-font-weight);
+  line-height: var(--btn-line-height);
+  border-radius: var(--btn-radius);
+  gap: var(--btn-gap-md);
+}
+
+.aarovya-btn--pagination,
+.patient-portal .aarovya-btn--pagination,
+.doctor-portal .aarovya-btn--pagination,
+.lab-portal .aarovya-btn--pagination,
+.admin-portal .aarovya-btn--pagination {
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0.375rem 0.625rem;
+  font-size: var(--btn-font-size-sm);
+  font-weight: var(--btn-font-weight);
+  line-height: 1.2;
+  border-radius: var(--btn-radius);
+  border: var(--btn-border-width) solid var(--color-border);
+  background-color: #FFFFFF;
+  color: var(--color-text-primary);
+  box-shadow: none;
+}
+
+.aarovya-btn--pagination:hover:not(:disabled),
+.patient-portal .aarovya-btn--pagination:hover:not(:disabled),
+.doctor-portal .aarovya-btn--pagination:hover:not(:disabled),
+.lab-portal .aarovya-btn--pagination:hover:not(:disabled),
+.admin-portal .aarovya-btn--pagination:hover:not(:disabled) {
+  background-color: var(--color-highlight);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.aarovya-btn--pagination-active,
+.patient-portal .aarovya-btn--pagination-active,
+.doctor-portal .aarovya-btn--pagination-active,
+.lab-portal .aarovya-btn--pagination-active,
+.admin-portal .aarovya-btn--pagination-active {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+  box-shadow: var(--btn-shadow-solid);
+}
+
+.aarovya-btn--pagination-active:hover:not(:disabled),
+.patient-portal .aarovya-btn--pagination-active:hover:not(:disabled),
+.doctor-portal .aarovya-btn--pagination-active:hover:not(:disabled),
+.lab-portal .aarovya-btn--pagination-active:hover:not(:disabled),
+.admin-portal .aarovya-btn--pagination-active:hover:not(:disabled) {
+  background-color: var(--color-primary-hover);
+  border-color: var(--color-primary-hover);
+  color: #FFFFFF;
+}
+
+/* --------------------------------------------------------------------------
+   4. Lab Staff Legacy Button Classes (Aligned to Master Button Tokens)
+      Strictly scoped to .lab-staff-layout; preserves Lab muted teal palette.
+   -------------------------------------------------------------------------- */
+.lab-staff-layout .lab-btn-primary {
+  background-color: var(--lab-primary);
+  color: #FFFFFF;
+  font-size: var(--btn-font-size-md);
+  font-weight: var(--btn-font-weight);
+  line-height: var(--btn-line-height);
+  border-radius: var(--btn-radius);
+  border: var(--btn-border-width) solid transparent;
+  box-shadow: var(--btn-shadow-solid);
+  transition: var(--btn-transition);
+}
+
+.lab-staff-layout .lab-btn-primary.aarovya-btn--sm {
+  font-size: var(--btn-font-size-sm);
+}
+
+.lab-staff-layout .lab-btn-primary.aarovya-btn--lg {
+  font-size: var(--btn-font-size-lg);
+}
+
+.lab-staff-layout .lab-btn-primary:hover:not(:disabled) {
+  background-color: var(--lab-hover);
+  box-shadow: 0 4px 10px -2px rgba(36, 76, 90, 0.24);
+}
+
+.lab-staff-layout .lab-btn-primary:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px var(--lab-primary);
+}
+
+.lab-staff-layout .lab-btn-secondary {
+  background-color: #FFFFFF;
+  color: var(--lab-text);
+  font-size: var(--btn-font-size-md);
+  font-weight: var(--btn-font-weight);
+  line-height: var(--btn-line-height);
+  border-radius: var(--btn-radius);
+  border: var(--btn-border-width) solid var(--lab-border-strong);
+  box-shadow: none;
+  transition: var(--btn-transition);
+}
+
+.lab-staff-layout .lab-btn-secondary.aarovya-btn--sm {
+  font-size: var(--btn-font-size-sm);
+}
+
+.lab-staff-layout .lab-btn-secondary.aarovya-btn--lg {
+  font-size: var(--btn-font-size-lg);
+}
+
+.lab-staff-layout .lab-btn-secondary:hover:not(:disabled) {
+  background-color: #E8F2F2;
+  border-color: var(--lab-primary);
+  color: var(--lab-primary);
+}
+
+.lab-staff-layout .lab-btn-secondary:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px var(--lab-primary);
+}
+
+/* --------------------------------------------------------------------------
+   5. Lab Staff Hero Preview Tabs (Public Landing Page — Preserved)
+   -------------------------------------------------------------------------- */
+.landing-lab-preview-tab-active {
+  background-color: #426E78;
+  color: #FFFFFF;
+  box-shadow: 0 1px 3px rgba(36, 76, 90, 0.22);
+}
+
+.landing-lab-preview-tab-active:hover {
+  background-color: #32606B;
+}
+
+.landing-lab-preview-tab-active:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(66, 110, 120, 0.35);
+}
+
+.landing-lab-preview-tab-idle:hover {
+  background-color: #E8F2F2;
+  color: #244C5A;
+}
+
+.landing-lab-preview-tab-idle:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(66, 110, 120, 0.35);
+}

@@ -279,7 +279,7 @@ export const MedicineReminder: React.FC = () => {
               </div>
 
               {/* Schedules & Dose Reporting Grid */}
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 items-stretch">
                 {med.schedules.map((sch, idx) => {
                   const isNight = sch.slotName.toLowerCase().includes('night') || sch.slotName.toLowerCase().includes('evening');
                   return (
@@ -412,13 +412,13 @@ export const MedicineReminder: React.FC = () => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-stretch">
             {activeMeds.map((med) => {
               const stockPercent = Math.round((med.pillsRemaining / med.totalPillStock) * 100);
               return (
                 <div
                   key={med.id}
-                  className="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3"
+                  className="p-5 rounded-2xl bg-slate-50 border border-slate-200 h-full flex flex-col justify-between gap-3"
                 >
                   <div className="flex items-center justify-between">
                     <div>

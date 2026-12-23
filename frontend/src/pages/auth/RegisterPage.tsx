@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import './RegisterPage.css';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { AuthLayout } from '../../components/auth';
 import { useAuth } from '../../context/AuthContext';
@@ -179,7 +180,22 @@ export const RegisterPage: React.FC = () => {
       await register({ name: name.trim(), email: trimmedEmail, phone: phone.trim(), role, password });
       setIsLoading(false);
       showToast('Account created. Complete your profile to open your portal.', 'success');
-      navigate('/profile/setup', { replace: true });
+      const registrationDetails =
+        role === 'patient'
+          ? { dateOfBirth: dob }
+          : role === 'doctor'
+          ? {
+              medicalRegistrationNumber: regNumber.trim(),
+              specialization: specialization.trim(),
+            }
+          : {
+              registrationNumber: regNumber.trim(),
+              laboratoryAddress: address.trim(),
+            };
+      navigate('/profile/setup', {
+        replace: true,
+        state: { registrationDetails },
+      });
     } catch (err: unknown) {
       setIsLoading(false);
       setFormError(
@@ -202,30 +218,29 @@ export const RegisterPage: React.FC = () => {
       subtitle={branding.subtitle}
       brandingTitle={branding.brandingTitle}
       brandingSubtitle={branding.brandingSubtitle}
-    >
-      {/* Role badge — non-interactive, informational only */}
-      <div className="mb-5">
-        <div className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border font-semibold text-sm
-          ${role === 'patient' ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : ''}
-          ${role === 'doctor' ? 'bg-sky-50 border-sky-300 text-sky-800' : ''}
-          ${role === 'laboratory' ? 'bg-orange-50 border-orange-300 text-orange-800' : ''}
-        `}>
+      centeredRegistration
+      headerContent={
+        <div className={`auth-registration-badge inline-flex items-center gap-2 px-3 py-1 rounded-full border font-semibold text-[13px]
+            ${role === 'patient' ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : ''}
+            ${role === 'doctor' ? 'bg-sky-50 border-sky-300 text-sky-800' : ''}
+            ${role === 'laboratory' ? 'bg-orange-50 border-orange-300 text-orange-800' : ''}
+          `}>
           <span aria-hidden="true">{branding.icon}</span>
           <span>{branding.badge}</span>
         </div>
-      </div>
-
+      }
+    >
       {formError && (
-        <div role="alert" className="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-300 text-danger text-sm flex items-start gap-2">
+        <div role="alert" className="auth-registration-form-error mb-4 p-3 rounded-lg bg-rose-50 border border-rose-300 text-danger text-sm flex items-start gap-2">
           <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
           <span>{formError}</span>
         </div>
       )}
 
-      <form ref={formRef} onSubmit={handleRegister} noValidate className="space-y-4">
+      <form ref={formRef} onSubmit={handleRegister} noValidate className="auth-registration-form">
 
         {/* Full Name */}
-        <div>
+        <div className="auth-registration-fullname">
           <label htmlFor="reg-name" className="type-form-label block mb-1.5">
             Full Name <span className="text-danger">*</span>
           </label>
@@ -248,7 +263,7 @@ export const RegisterPage: React.FC = () => {
         </div>
 
         {/* Email + Phone */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="auth-registration-contact">
           <div>
             <label htmlFor="reg-email" className="type-form-label block mb-1.5">
               Email Address <span className="text-danger">*</span>
@@ -295,7 +310,7 @@ export const RegisterPage: React.FC = () => {
 
         {/* PATIENT: Date of Birth */}
         {role === 'patient' && (
-          <div>
+          <div className="auth-registration-role-fields">
             <label htmlFor="reg-dob" className="type-form-label block mb-1.5">
               Date of Birth <span className="text-danger">*</span>
             </label>
@@ -319,7 +334,7 @@ export const RegisterPage: React.FC = () => {
         {/* DOCTOR: Reg Number + Specialization + Hospital */}
         {role === 'doctor' && (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="auth-registration-role-pair">
               <div>
                 <label htmlFor="reg-regnumber" className="type-form-label block mb-1.5">
                   Medical Registration No. <span className="text-danger">*</span>
@@ -359,7 +374,7 @@ export const RegisterPage: React.FC = () => {
                 )}
               </div>
             </div>
-            <div>
+            <div className="auth-registration-secondary-field">
               <label htmlFor="reg-hospital" className="type-form-label block mb-1.5">
                 Hospital / Clinic Name <span className="text-danger">*</span>
               </label>
@@ -384,7 +399,7 @@ export const RegisterPage: React.FC = () => {
         {/* LAB: Reg Number + Lab Type + Address */}
         {role === 'laboratory' && (
           <>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="auth-registration-role-pair">
               <div>
                 <label htmlFor="reg-labreg" className="type-form-label block mb-1.5">
                   Lab Registration No. <span className="text-danger">*</span>
@@ -427,7 +442,7 @@ export const RegisterPage: React.FC = () => {
                 )}
               </div>
             </div>
-            <div>
+            <div className="auth-registration-secondary-field">
               <label htmlFor="reg-address" className="type-form-label block mb-1.5">
                 Lab Address <span className="text-danger">*</span>
               </label>
@@ -450,7 +465,7 @@ export const RegisterPage: React.FC = () => {
         )}
 
         {/* Password + Confirm */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="auth-registration-passwords">
           <div>
             <label htmlFor="reg-password" className="type-form-label block mb-1.5">
               Password <span className="text-danger">*</span>
@@ -508,48 +523,50 @@ export const RegisterPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Terms */}
-        <div>
-          <label className="flex items-start gap-2.5 cursor-pointer">
-            <input
-              type="checkbox" checked={agreed}
-              onChange={(e) => { setAgreed(e.target.checked); clearErr('agreed'); }}
-              className="mt-0.5 rounded text-primary focus:ring-primary h-4 w-4 border-slate-300 cursor-pointer"
-            />
-            <span className="text-[13px] text-textSecondary leading-snug">
-              I agree to the AAROVYA Terms of Service and Privacy Policy for managing my healthcare records.
-            </span>
-          </label>
-          {fieldErrors.agreed && (
-            <p role="alert" className="type-form-error mt-1 flex items-center gap-1">
-              <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />{fieldErrors.agreed}
-            </p>
-          )}
-        </div>
-
-        <button
-          type="submit" disabled={isLoading}
-          className="w-full min-h-[46px] py-3 px-4 bg-primary hover:bg-primary-hover text-white font-semibold text-[15px] rounded-lg transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-primary"
-        >
-          {isLoading ? (
-            <>
-              <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              <span>Creating Account...</span>
-            </>
-          ) : (
-            <>
-              <span>
-                {role === 'patient' && 'Create Patient Account'}
-                {role === 'doctor' && 'Create Doctor Account'}
-                {role === 'laboratory' && 'Create Laboratory Account'}
+        <div className="auth-registration-form-actions">
+          {/* Terms */}
+          <div className="auth-registration-terms">
+            <label className="flex items-start gap-2.5 cursor-pointer">
+              <input
+                type="checkbox" checked={agreed}
+                onChange={(e) => { setAgreed(e.target.checked); clearErr('agreed'); }}
+                className="mt-0.5 rounded text-primary focus:ring-primary h-4 w-4 border-slate-300 cursor-pointer"
+              />
+              <span className="text-[13px] text-textSecondary leading-snug">
+                I agree to the AAROVYA Terms of Service and Privacy Policy for managing my healthcare records.
               </span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </>
-          )}
-        </button>
+            </label>
+            {fieldErrors.agreed && (
+              <p role="alert" className="type-form-error mt-1 flex items-center gap-1">
+                <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />{fieldErrors.agreed}
+              </p>
+            )}
+          </div>
+
+          <button
+            type="submit" disabled={isLoading}
+            className="auth-registration-submit aarovya-btn aarovya-btn--primary aarovya-btn--md aarovya-btn--auth bg-primary hover:bg-primary-hover text-white"
+          >
+            {isLoading ? (
+              <>
+                <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <span>Creating Account...</span>
+              </>
+            ) : (
+              <>
+                <span>
+                  {role === 'patient' && 'Create Patient Account'}
+                  {role === 'doctor' && 'Create Doctor Account'}
+                  {role === 'laboratory' && 'Create Laboratory Account'}
+                </span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              </>
+            )}
+          </button>
+        </div>
       </form>
 
-      <div className="mt-5 pt-4 border-t border-borderLight flex flex-wrap items-center justify-between gap-3 text-sm text-textSecondary">
+      <div className="auth-registration-links mt-5 pt-4 border-t border-borderLight flex flex-wrap items-center justify-between gap-3 text-sm text-textSecondary">
         <div>
           Already have an account?{' '}
           <Link to={`/auth/user/login/${role}`} className="font-bold text-primary hover:underline">

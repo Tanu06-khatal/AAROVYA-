@@ -1,0 +1,178 @@
+/* ==========================================================================
+   AAROVYA CONSOLIDATED RESPONSIVE BREAKPOINTS & MOTION PREFERENCES
+   Preserves all original breakpoints for mobile, tablet, laptop & desktop.
+   ========================================================================== */
+
+@media (max-width: 640px) {
+  .brand-logo {
+    height: 48px;
+    max-height: 52px;
+  }
+
+  /* Calibrate Patient & Doctor Portal card shadows for compact mobile viewports */
+  [data-theme="patient"] {
+    --patient-shadow-card:
+      0 1px 4px rgba(20, 60, 45, 0.05),
+      0 6px 14px rgba(20, 60, 45, 0.075);
+    --patient-shadow-card-hover:
+      0 3px 8px rgba(20, 60, 45, 0.07),
+      0 10px 20px rgba(20, 60, 45, 0.11);
+  }
+
+  [data-theme="doctor"] {
+    --doctor-shadow-card:
+      0 1px 4px rgba(16, 45, 73, 0.05),
+      0 6px 14px rgba(16, 45, 73, 0.075);
+    --doctor-shadow-card-hover:
+      0 3px 8px rgba(16, 45, 73, 0.07),
+      0 10px 20px rgba(16, 45, 73, 0.11);
+  }
+
+  [data-theme="laboratory"] {
+    --lab-shadow-card:
+      0 1px 4px rgba(36, 76, 90, 0.05),
+      0 6px 14px rgba(36, 76, 90, 0.075);
+    --lab-shadow-card-hover:
+      0 3px 8px rgba(36, 76, 90, 0.07),
+      0 10px 20px rgba(36, 76, 90, 0.11);
+  }
+
+  [data-theme="admin"] {
+    --admin-shadow-card:
+      0 1px 4px rgba(37, 32, 68, 0.05),
+      0 6px 14px rgba(37, 32, 68, 0.075);
+    --admin-shadow-card-hover:
+      0 3px 8px rgba(37, 32, 68, 0.07),
+      0 10px 20px rgba(37, 32, 68, 0.11);
+  }
+
+  .patient-portal .patient-page-heading,
+  .patient-portal .profile-page-header,
+  .patient-portal .profile-form-card,
+  .patient-portal .profile-overview-card,
+  .patient-portal .profile-sections-card,
+  .doctor-portal .doctor-page-heading,
+  .doctor-portal .profile-page-header,
+  .doctor-portal .profile-form-card,
+  .doctor-portal .profile-overview-card,
+  .doctor-portal .profile-sections-card,
+  .lab-portal .lab-page-heading,
+  .lab-portal .profile-page-header,
+  .lab-portal .profile-form-card,
+  .lab-portal .profile-overview-card,
+  .lab-portal .profile-sections-card,
+  .admin-portal .admin-page-heading {
+    padding: 1.125rem;
+  }
+}
+
+@media (min-width: 640px) {
+  .landing-container {
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+  }
+
+  .landing-navbar-inner {
+    padding-left: 1.25rem;
+    padding-right: 1.5rem;
+    height: var(--navbar-height, 60px);
+  }
+
+  .navbar-brand-logo {
+    height: 44px;
+    max-height: 46px;
+  }
+
+  .aarovya-grid-kpi-5,
+  .aarovya-grid-kpi-4,
+  .aarovya-grid-cards-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .aarovya-grid-kpi-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .aarovya-grid-cards-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .landing-container {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+
+  .landing-navbar-inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1.5rem;
+    padding-left: 1.5rem;
+    padding-right: 2rem;
+    height: var(--navbar-height, 60px);
+  }
+
+  .navbar-brand-logo {
+    height: 46px;
+    max-height: 48px;
+  }
+
+  .auth-split-layout {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .aarovya-grid-kpi-5,
+  .aarovya-grid-cards-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .aarovya-grid-kpi-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279.98px) {
+  .patient-portal .profile-grid,
+  .doctor-portal .profile-grid,
+  .lab-portal .profile-grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: stretch;
+  }
+}
+
+@media (min-width: 1280px) {
+  .aarovya-grid-kpi-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .patient-portal .profile-grid,
+  .doctor-portal .profile-grid,
+  .lab-portal .profile-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .patient-portal *:hover,
+  .doctor-portal *:hover,
+  .lab-portal *:hover,
+  .admin-portal *:hover {
+    transform: none !important;
+  }
+}

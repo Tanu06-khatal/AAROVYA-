@@ -109,12 +109,10 @@ export const UploadAndExtract: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 w-full max-w-5xl mx-auto py-2">
+    <div className="space-y-6 w-full">
       <PageHeader
         title="Upload Documents"
         subtitle="Upload medical reports and prescriptions and review their extracted details before saving"
-        showBack
-        backTo="/patient/health-locker"
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
@@ -122,8 +120,9 @@ export const UploadAndExtract: React.FC = () => {
         <div
           onDragOver={(e) => e.preventDefault()}
           onDrop={handleDrop}
-          className={`lg:col-span-6 border-2 border-dashed rounded-2xl p-6 text-center transition-all bg-white flex flex-col items-center justify-center min-h-[270px] shadow-card ${file ? 'border-primary bg-primary-50/30' : 'border-borderStrong hover:border-primary'
+          className={`lg:col-span-6 border-2 border-dashed border-t-4 border-t-primary rounded-2xl p-6 text-center transition-all bg-white flex flex-col items-center justify-center min-h-[270px] shadow-card ${file ? 'border-primary bg-primary-50/30' : 'border-borderStrong hover:border-primary'
             }`}
+          style={{ borderTopStyle: 'solid' }}
         >
           <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-primary mb-3">
             <UploadCloud className="w-9 h-9 text-primary" />
@@ -188,9 +187,9 @@ export const UploadAndExtract: React.FC = () => {
                 <p className="text-sm text-textSecondary">Reading hospital details, dates, and doctor information</p>
               </div>
             ) : isExtracted || file ? (
-              <div className="space-y-4 text-xs">
+              <div className="space-y-4 text-sm">
                 <div>
-                  <label className="text-[11px] font-bold text-textSecondary uppercase tracking-wider block mb-1">
+                  <label className="type-form-label block mb-1.5">
                     Document Type
                   </label>
                   {isEditing ? (
@@ -208,7 +207,7 @@ export const UploadAndExtract: React.FC = () => {
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-bold text-textSecondary uppercase tracking-wider block mb-1">
+                  <label className="type-form-label block mb-1.5">
                     Hospital / Diagnostic Provider
                   </label>
                   {isEditing ? (
@@ -227,7 +226,7 @@ export const UploadAndExtract: React.FC = () => {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[11px] font-bold text-textSecondary uppercase tracking-wider block mb-1">
+                    <label className="type-form-label block mb-1.5">
                       Date of Record
                     </label>
                     {isEditing ? (
@@ -245,7 +244,7 @@ export const UploadAndExtract: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="text-[11px] font-bold text-textSecondary uppercase tracking-wider block mb-1">
+                    <label className="type-form-label block mb-1.5">
                       Doctor Name
                     </label>
                     {isEditing ? (

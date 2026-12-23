@@ -72,13 +72,13 @@ const roleOptions: RoleOption[] = [
       'Manage incoming lab test orders, track sample progress, verify test values, and upload patient reports.',
     highlights: ['Diagnostic Order Queue', 'Sample & Testing Status', 'Verify & Upload Lab Reports'],
     icon: <FlaskConical className="w-7 h-7" aria-hidden="true" />,
-    accentBar: 'bg-[#C2410C]',
-    cardBorder: 'border-2 border-[#F4C4A0] hover:border-[#C2410C]',
-    cardBgTint: 'from-[#FFF7ED] to-white',
-    iconBox: 'bg-[#FFEDD5] border-2 border-[#F4C4A0] text-[#C2410C]',
-    badgeClass: 'bg-[#FFEDD5] text-[#482B18] border-[#F4C4A0]',
-    checkColor: 'text-[#C2410C]',
-    btnClass: 'bg-[#C2410C] hover:bg-[#9A3412] focus-visible:ring-[#C2410C]',
+    accentBar: 'bg-[#426E78]',
+    cardBorder: 'border-2 border-[#B7D2D5] hover:border-[#426E78]',
+    cardBgTint: 'from-[#EEF6F6] to-white',
+    iconBox: 'bg-[#E8F2F2] border-2 border-[#B7D2D5] text-[#426E78]',
+    badgeClass: 'bg-[#E8F2F2] text-[#244C5A] border-[#B7D2D5]',
+    checkColor: 'text-[#426E78]',
+    btnClass: 'bg-[#426E78] hover:bg-[#32606B] focus-visible:ring-[#426E78]',
   },
 ];
 
@@ -92,10 +92,26 @@ export const UserRolePage: React.FC = () => {
 
   return (
     <div className="relative w-full min-h-screen min-h-dvh flex flex-col justify-between bg-gradient-to-br from-[#EFF6FF] via-[#F8FAFC] to-[#ECFDF5] text-textPrimary overflow-x-clip">
-      {/* Subtle Ambient Background Decoration */}
+      {/* Matching Symmetrical Hospital Background */}
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-blue-200/30 blur-3xl" />
-        <div className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-emerald-200/30 blur-3xl" />
+        <img
+          src="/assets/hero-hospital-bg.jpg"
+          alt=""
+          aria-hidden="true"
+          className="w-full h-full object-cover object-right scale-[1.03] select-none"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/82 to-[#DBEAFE]/30" />
+        <div className="absolute inset-y-0 left-0 hidden w-1/2 overflow-hidden sm:block">
+          <img
+            src="/assets/hero-hospital-bg.jpg"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-y-0 left-0 h-full w-full object-cover object-right select-none"
+            style={{ width: '200%', maxWidth: 'none', transform: 'scaleX(-1) scale(1.03)' }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-l from-white/95 via-white/82 to-[#DBEAFE]/30" />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-transparent to-white/75" />
       </div>
 
       <header className="sticky top-0 z-40 w-full h-[78px] pl-3 sm:pl-6 pr-4 sm:pr-8 flex items-center justify-between border-b-2 border-slate-300 border-t-[3px] border-t-primary bg-white/95 backdrop-blur-md shadow-card">
@@ -141,37 +157,89 @@ export const UserRolePage: React.FC = () => {
 
         {/* Interactive 3-Column Full-Width Role Cards */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 xl:gap-8 items-stretch">
-          {roleOptions.map((role) => (
+          {roleOptions.map((role) => {
+            const isLab = role.id === 'laboratory';
+            return (
             <div
               key={role.id}
               onClick={() => handleRoleSelect(role.id)}
-              className={`group cursor-pointer bg-gradient-to-b ${role.cardBgTint} rounded-2xl ${role.cardBorder} shadow-card hover:shadow-elevated hover:-translate-y-1 transition-all duration-200 p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden`}
+              role={isLab ? 'button' : undefined}
+              tabIndex={isLab ? 0 : undefined}
+              onKeyDown={
+                isLab
+                  ? (e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        handleRoleSelect(role.id);
+                      }
+                    }
+                  : undefined
+              }
+              className={
+                isLab
+                  ? 'landing-lab-staff-card group cursor-pointer rounded-2xl p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden'
+                  : `group cursor-pointer bg-gradient-to-b ${role.cardBgTint} rounded-2xl ${role.cardBorder} shadow-card hover:shadow-elevated hover:-translate-y-1 transition-all duration-200 p-6 sm:p-7 flex flex-col justify-between relative overflow-hidden`
+              }
             >
-              <div className={`absolute top-0 inset-x-0 h-2 ${role.accentBar}`} />
+              {!isLab && <div className={`absolute top-0 inset-x-0 h-2 ${role.accentBar}`} />}
 
               <div className="space-y-5 pt-1">
                 <div className="flex items-center justify-between gap-3">
                   <div
-                    className={`w-14 h-14 rounded-2xl flex items-center justify-center transition-transform duration-200 group-hover:scale-105 ${role.iconBox}`}
+                    className={
+                      isLab
+                        ? 'landing-lab-staff-icon w-14 h-14 rounded-2xl flex items-center justify-center'
+                        : `w-14 h-14 rounded-2xl flex items-center justify-center transition-transform duration-200 group-hover:scale-105 ${role.iconBox}`
+                    }
                   >
                     {role.icon}
                   </div>
                   <span
-                    className={`px-3.5 py-1.5 rounded-full border text-[13px] font-bold ${role.badgeClass}`}
+                    className={
+                      isLab
+                        ? 'landing-lab-staff-badge px-3.5 py-1.5 rounded-full'
+                        : `px-3.5 py-1.5 rounded-full border text-[13px] font-bold ${role.badgeClass}`
+                    }
                   >
                     {tr(role.subtitle)}
                   </span>
                 </div>
 
                 <div>
-                  <h2 className="text-2xl font-bold text-textPrimary">{tr(role.label)}</h2>
-                  <p className="text-[15px] text-textSecondary mt-2 leading-relaxed">{tr(role.description)}</p>
+                  <h2 className={isLab ? 'landing-lab-staff-heading' : 'text-2xl font-bold text-textPrimary'}>
+                    {tr(role.label)}
+                  </h2>
+                  <p
+                    className={
+                      isLab
+                        ? 'landing-lab-staff-desc mt-2'
+                        : 'text-[15px] text-textSecondary mt-2 leading-relaxed'
+                    }
+                  >
+                    {tr(role.description)}
+                  </p>
                 </div>
 
-                <ul className="pt-4 border-t border-slate-200/90 space-y-2.5">
+                <ul
+                  className={
+                    isLab
+                      ? 'landing-lab-staff-divider pt-4 border-t space-y-2.5'
+                      : 'pt-4 border-t border-slate-200/90 space-y-2.5'
+                  }
+                >
                   {role.highlights.map((item) => (
-                    <li key={item} className="flex items-center gap-2.5 text-[14.5px] font-medium text-textPrimary">
-                      <CheckCircle2 className={`w-4 h-4 flex-shrink-0 ${role.checkColor}`} aria-hidden="true" />
+                    <li
+                      key={item}
+                      className={`flex items-center gap-2.5 text-[14.5px] font-medium ${
+                        isLab ? 'text-[#142B32]' : 'text-textPrimary'
+                      }`}
+                    >
+                      <CheckCircle2
+                        className={`w-4 h-4 flex-shrink-0 ${
+                          isLab ? 'landing-lab-staff-check' : role.checkColor
+                        }`}
+                        aria-hidden="true"
+                      />
                       <span>{tr(item)}</span>
                     </li>
                   ))}
@@ -185,14 +253,19 @@ export const UserRolePage: React.FC = () => {
                     e.stopPropagation();
                     handleRoleSelect(role.id);
                   }}
-                  className={`w-full min-h-[48px] py-3 px-4 rounded-xl ${role.btnClass} text-white font-bold text-[15px] flex items-center justify-center gap-2 transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2`}
+                  className={
+                    isLab
+                      ? 'landing-lab-staff-btn w-full min-h-[48px] py-3 px-4 rounded-xl flex items-center justify-center gap-2'
+                      : `w-full min-h-[48px] py-3 px-4 rounded-xl ${role.btnClass} text-white font-bold text-[15px] flex items-center justify-center gap-2 transition-colors shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2`
+                  }
                 >
                   <span>{tr(`Continue as ${role.label}`)}</span>
                   <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                 </button>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Bottom Info Strip filling viewport purposefully */}

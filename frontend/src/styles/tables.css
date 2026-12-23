@@ -1,0 +1,203 @@
+/* ==========================================================================
+   AAROVYA TABLE STYLES
+   Centralized portal-scoped vertical column borders across Patient, Doctor,
+   Lab, and Admin portals using each portal's existing --color-border token.
+   Role-specific Lab Staff focused table styles remain scoped to .lab-staff-layout.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Portal-Scoped Vertical Column Borders (All Shared & Direct Tables)
+      Each portal resolves its own --color-border token:
+        - Patient: #A9CFBA (healthcare green)
+        - Doctor:  #AAC9E2 (clinical blue)
+        - Lab:     #C7DADA (muted teal)
+        - Admin:   #C3B4DF (royal violet)
+      Uses border-collapse: collapse and border-right on non-last columns so
+      adjacent borders never double up while outer card/wrapper borders frame
+      the first and last columns cleanly.
+   -------------------------------------------------------------------------- */
+.patient-portal main table,
+.doctor-portal main table,
+.lab-portal main table,
+.admin-portal main table,
+.patient-portal [role="dialog"] table,
+.doctor-portal [role="dialog"] table,
+.lab-portal [role="dialog"] table,
+.admin-portal [role="dialog"] table {
+  border-collapse: collapse;
+}
+
+.patient-portal main table thead th,
+.patient-portal main table tbody td,
+.patient-portal [role="dialog"] table thead th,
+.patient-portal [role="dialog"] table tbody td {
+  border-right: 1px solid var(--color-border);
+}
+
+.doctor-portal main table thead th,
+.doctor-portal main table tbody td,
+.doctor-portal [role="dialog"] table thead th,
+.doctor-portal [role="dialog"] table tbody td {
+  border-right: 1px solid var(--color-border);
+}
+
+.lab-portal main table thead th,
+.lab-portal main table tbody td,
+.lab-portal [role="dialog"] table thead th,
+.lab-portal [role="dialog"] table tbody td {
+  border-right: 1px solid var(--color-border);
+}
+
+.admin-portal main table thead th,
+.admin-portal main table tbody td,
+.admin-portal [role="dialog"] table thead th,
+.admin-portal [role="dialog"] table tbody td {
+  border-right: 1px solid var(--color-border);
+}
+
+.patient-portal main table thead th:last-child,
+.patient-portal main table tbody td:last-child,
+.patient-portal [role="dialog"] table thead th:last-child,
+.patient-portal [role="dialog"] table tbody td:last-child,
+.doctor-portal main table thead th:last-child,
+.doctor-portal main table tbody td:last-child,
+.doctor-portal [role="dialog"] table thead th:last-child,
+.doctor-portal [role="dialog"] table tbody td:last-child,
+.lab-portal main table thead th:last-child,
+.lab-portal main table tbody td:last-child,
+.lab-portal [role="dialog"] table thead th:last-child,
+.lab-portal [role="dialog"] table tbody td:last-child,
+.admin-portal main table thead th:last-child,
+.admin-portal main table tbody td:last-child,
+.admin-portal [role="dialog"] table thead th:last-child,
+.admin-portal [role="dialog"] table tbody td:last-child {
+  border-right: none;
+}
+
+/* Lab header column separators use slightly crisper teal tint to stay visible on #DCEAEA */
+.lab-portal main .lab-table thead th:not(:last-child),
+.lab-portal [role="dialog"] .lab-table thead th:not(:last-child) {
+  border-right: 1px solid #B7D2D5;
+}
+
+/* Ensure outer card/wrapper boundaries match portal theme border colour */
+.lab-staff-layout .lab-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 10px;
+  border: 1px solid var(--lab-border);
+  background-color: var(--lab-card);
+}
+
+.lab-staff-layout .lab-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.lab-staff-layout .lab-table thead th {
+  background-color: #DCEAEA;
+  color: #1A3A44;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.015em;
+  padding: 12px 16px;
+  border-bottom: 1.5px solid #B7D2D5;
+  white-space: nowrap;
+}
+
+.lab-staff-layout .lab-table tbody tr {
+  background-color: var(--lab-card);
+  border-bottom: 1px solid #DFECEC;
+  transition: background-color 0.15s ease;
+}
+
+.lab-staff-layout .lab-table tbody tr:nth-child(even) {
+  background-color: #F6FAFA;
+}
+
+.lab-staff-layout .lab-table tbody tr:hover {
+  background-color: #E8F2F2;
+}
+
+.lab-staff-layout .lab-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.lab-staff-layout .lab-table tbody td {
+  padding: 13px 16px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--lab-text);
+  vertical-align: middle;
+}
+
+/* Compact Single-Line Action Columns (Lab Portal Tables Only) */
+.lab-staff-layout .lab-table thead th.lab-table-actions-col,
+.lab-staff-layout .lab-table tbody td.lab-table-actions-cell {
+  padding-left: 10px;
+  padding-right: 12px;
+  white-space: nowrap;
+  vertical-align: middle;
+  width: 1%;
+}
+
+.lab-staff-layout .lab-table-actions {
+  display: inline-flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.lab-staff-layout .lab-table-actions > button,
+.lab-staff-layout .lab-table-actions > a,
+.lab-staff-layout .lab-table tbody td.lab-table-actions-cell > button {
+  padding-left: 10px;
+  padding-right: 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin: 0;
+}
+
+/* Uniform Column Alignment & Balanced Widths (Tests in Progress / Specimen Table ONLY) */
+.lab-staff-layout .lab-specimen-table {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 900px;
+}
+
+.lab-staff-layout .lab-specimen-table thead th,
+.lab-staff-layout .lab-specimen-table tbody td {
+  padding: 12px 14px;
+  vertical-align: middle;
+  text-align: left;
+  overflow-wrap: break-word;
+}
+
+.lab-staff-layout .lab-specimen-table thead th.lab-specimen-col-timestamp,
+.lab-staff-layout .lab-specimen-table tbody td.lab-specimen-col-timestamp {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.lab-staff-layout .lab-specimen-table tbody td.lab-specimen-col-stage {
+  white-space: nowrap;
+}
+
+.lab-staff-layout .lab-specimen-tube-cell {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+.lab-staff-layout .lab-specimen-table tbody td.lab-specimen-col-notes,
+.lab-staff-layout .lab-specimen-table tbody td.lab-specimen-col-staff {
+  line-height: 1.45;
+  white-space: normal;
+}

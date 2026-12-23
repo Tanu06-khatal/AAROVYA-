@@ -1,0 +1,243 @@
+/* ==========================================================================
+   ISOLATED LAB STAFF DASHBOARD OVERRIDES
+   Strictly scoped to .lab-staff-layout. Does NOT affect Patient, Doctor,
+   or Admin portals. [data-theme="laboratory"] tokens live in variables.css;
+   tables in tables.css; buttons in buttons.css; sidebar in sidebar.css.
+   ========================================================================== */
+
+.lab-staff-layout {
+  /* Dedicated Lab Staff Namespace Variables */
+  --lab-primary: #426E78;
+  --lab-sidebar: #244C5A;
+  --lab-hover: #32606B;
+  --lab-active: #638F95;
+  --lab-background: #E8F2F2;
+  --lab-card: #FFFFFF;
+  --lab-surface-tint: #F2F7F7;
+  --lab-border: #C7DADA;
+  --lab-border-strong: #8AAEB3;
+  --lab-text: #142B32;
+  --lab-text-secondary: #415D66;
+  --lab-text-muted: #5C7780;
+  --lab-shadow: 0 2px 10px -2px rgba(36, 76, 90, 0.08), 0 1px 3px rgba(36, 76, 90, 0.05);
+  --lab-shadow-hover: 0 10px 24px -8px rgba(36, 76, 90, 0.14), 0 4px 8px -2px rgba(36, 76, 90, 0.06);
+
+  font-family: var(--lab-font-family, 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+  background-color: var(--lab-background);
+  color: var(--lab-text);
+  font-size: 14.5px;
+  line-height: 1.55;
+}
+
+/* Enforce Diagnostic Orders' Inter typography uniformly across EVERY Lab Portal element
+   (headings, sidebar, KPIs, cards, tables, forms, buttons, badges, notifications,
+   modals, dropdowns, tooltips & Recharts SVG labels).
+   Uses tabular-nums on .font-mono identifiers instead of switching font families. */
+.lab-staff-layout,
+.lab-staff-layout *,
+.lab-staff-layout *::before,
+.lab-staff-layout *::after,
+.lab-staff-layout svg text,
+.lab-staff-layout .recharts-tooltip-wrapper {
+  font-family: var(--lab-font-family, 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+}
+
+.lab-staff-layout .font-mono,
+.lab-staff-layout .font-serif,
+.lab-staff-layout .font-sans {
+  font-family: var(--lab-font-family, 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
+}
+
+.lab-staff-layout .font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Match Diagnostic Orders' refined clinical heading weight hierarchy on shared pages */
+.lab-staff-layout .type-page-title,
+.lab-staff-layout .type-main-title,
+.lab-staff-layout .type-dashboard-greeting {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.lab-staff-layout .type-section-heading,
+.lab-staff-layout .type-card-heading,
+.lab-staff-layout .type-subsection-heading {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.lab-staff-layout .font-extrabold,
+.lab-staff-layout .font-black {
+  font-weight: 700;
+}
+
+.lab-staff-layout ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.lab-staff-layout ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.lab-staff-layout ::-webkit-scrollbar-thumb {
+  background: #9EBEC2;
+  border-radius: 9999px;
+}
+
+.lab-staff-layout ::-webkit-scrollbar-thumb:hover {
+  background: var(--lab-primary);
+}
+
+.lab-staff-layout main {
+  background-color: var(--lab-background);
+}
+
+/* Lab Staff Typography Scale */
+.lab-staff-layout .lab-title {
+  font-size: clamp(1.5rem, 0.6vw + 1.35rem, 1.75rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--lab-text);
+}
+
+.lab-staff-layout .lab-section-title {
+  font-size: clamp(1.25rem, 0.25vw + 1.15rem, 1.375rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+  color: var(--lab-text);
+}
+
+.lab-staff-layout .lab-card-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--lab-text);
+}
+
+.lab-staff-layout .lab-helper {
+  font-size: 0.78125rem;
+  line-height: 1.45;
+  color: var(--lab-text-secondary);
+}
+
+.lab-staff-layout .type-main-title,
+.lab-staff-layout .type-dashboard-greeting {
+  font-size: clamp(1.5rem, 0.6vw + 1.35rem, 1.75rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.lab-staff-layout .type-section-heading {
+  font-size: clamp(1.25rem, 0.25vw + 1.15rem, 1.375rem);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.lab-staff-layout .type-card-heading {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.lab-staff-layout .type-card-desc {
+  font-size: 0.875rem;
+  color: var(--lab-text-secondary);
+}
+
+/* Lab Staff Surface Cards */
+.lab-staff-layout .lab-card {
+  background-color: var(--lab-card);
+  border: 1px solid var(--lab-border);
+  border-radius: var(--card-radius);
+  box-shadow: var(--lab-shadow);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.lab-staff-layout .lab-card-interactive:hover {
+  border-color: var(--lab-active);
+  box-shadow: var(--lab-shadow-hover);
+}
+
+.lab-staff-layout .aarovya-card {
+  background-color: var(--lab-card);
+  border: 1px solid var(--lab-border);
+  border-top: 3px solid var(--lab-primary);
+  border-radius: var(--card-radius);
+  box-shadow: var(--lab-shadow);
+}
+
+/* Lab Staff Form Controls */
+.lab-staff-layout .lab-label {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--lab-text);
+  margin-bottom: 6px;
+}
+
+.lab-staff-layout .lab-input,
+.lab-staff-layout .lab-select,
+.lab-staff-layout .lab-textarea {
+  width: 100%;
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--lab-text);
+  background-color: #F6FAFA;
+  border: 1.5px solid var(--lab-border-strong);
+  border-radius: var(--radius-input);
+  padding: 0 12px;
+  min-height: 42px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.lab-staff-layout .lab-textarea {
+  padding: 10px 12px;
+  min-height: 84px;
+  resize: vertical;
+}
+
+.lab-staff-layout .lab-input::placeholder,
+.lab-staff-layout .lab-textarea::placeholder {
+  font-size: 13px;
+  font-weight: 400;
+  color: #6B858D;
+}
+
+.lab-staff-layout .lab-input:hover:not(:disabled),
+.lab-staff-layout .lab-select:hover:not(:disabled),
+.lab-staff-layout .lab-textarea:hover:not(:disabled) {
+  border-color: var(--lab-primary);
+}
+
+.lab-staff-layout .lab-input:focus,
+.lab-staff-layout .lab-select:focus,
+.lab-staff-layout .lab-textarea:focus {
+  outline: none;
+  background-color: #FFFFFF;
+  border-color: var(--lab-primary);
+  box-shadow: 0 0 0 3px rgba(66, 110, 120, 0.22);
+}
+
+.lab-staff-layout .lab-input:disabled,
+.lab-staff-layout .lab-select:disabled,
+.lab-staff-layout .lab-textarea:disabled {
+  background-color: #EDF3F3;
+  color: #4D666E;
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+/* Consistent PageHeader Banner inside Lab Staff */
+.lab-staff-layout section.bg-gradient-to-r.from-primary-50 {
+  background: linear-gradient(90deg, #FFFFFF 0%, #F2F8F8 65%, #E3EFEF 100%);
+  border: 1px solid var(--lab-border);
+  border-left: 4px solid var(--lab-primary);
+  border-radius: var(--card-radius);
+  box-shadow: var(--lab-shadow);
+}

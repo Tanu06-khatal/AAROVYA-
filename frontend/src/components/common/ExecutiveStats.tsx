@@ -102,7 +102,7 @@ export const GradientKpiCard: React.FC<GradientKpiCardProps> = ({
   onClick,
 }) => {
   const styles = TONE_GRADIENTS[tone];
-  const baseClass = `relative overflow-hidden text-left rounded-2xl p-4 text-white bg-gradient-to-br ${styles.bg} shadow-card transition-all w-full`;
+  const baseClass = `relative overflow-hidden text-left rounded-2xl p-4 text-white bg-gradient-to-br ${styles.bg} shadow-card transition-all w-full h-full flex flex-col justify-between`;
 
   const inner = (
     <>
@@ -161,7 +161,7 @@ export const GaugeKpiCard: React.FC<GaugeKpiCardProps> = ({
   onClick,
 }) => {
   const baseClass =
-    'text-left rounded-2xl p-4 bg-surface border-[1.5px] border-border shadow-xs transition-all flex items-center justify-between gap-3 w-full';
+    'text-left rounded-2xl p-4 bg-surface border-[1.5px] border-border shadow-xs transition-all flex items-center justify-between gap-3 w-full h-full';
 
   const inner = (
     <>

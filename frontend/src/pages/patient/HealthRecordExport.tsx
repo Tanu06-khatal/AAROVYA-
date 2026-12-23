@@ -89,7 +89,7 @@ export const HealthRecordExport: React.FC = () => {
 
         {/* Date Range Picker matching Panel 22 */}
         <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100 space-y-3">
-          <label className="text-xs font-bold text-navy block">Date Range Filter</label>
+          <label className="type-form-label block">Date Range Filter</label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div>
               <span className="text-textSecondary block mb-1">From Date</span>

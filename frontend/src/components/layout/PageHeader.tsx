@@ -33,7 +33,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   };
 
   return (
-    <section className="bg-gradient-to-r from-primary-50 via-white to-primary-100/55 rounded-2xl border-[1.5px] border-primary/30 border-l-4 border-l-primary px-5 py-4 shadow-card w-full mb-5">
+    <section className="patient-page-heading doctor-page-heading lab-page-heading admin-page-heading bg-gradient-to-r from-primary-50 via-white to-primary-100/55 rounded-2xl border-[1.5px] border-primary/30 border-l-4 border-l-primary px-5 py-4 shadow-card w-full">
       {breadcrumbs && breadcrumbs.length > 0 && (
         <Breadcrumbs items={breadcrumbs} className="mb-2" />
       )}
@@ -44,7 +44,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
             <button
               type="button"
               onClick={handleBack}
-              className="p-2 -ml-1 rounded-xl text-primary hover:text-white !bg-white hover:!bg-primary border-[1.5px] border-primary/35 transition-colors flex-shrink-0 mt-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shadow-2xs"
+              className="aarovya-btn aarovya-btn--outline aarovya-btn--icon -ml-1 flex-shrink-0 mt-0.5 border-primary/35 text-primary hover:bg-primary hover:text-white"
               aria-label="Go back"
             >
               <ArrowLeft className="w-4 h-4" />

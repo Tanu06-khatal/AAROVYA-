@@ -183,7 +183,7 @@ export const ResetPasswordPage: React.FC = () => {
         <button
           type="submit"
           disabled={isLoading}
-          className="w-full min-h-[44px] py-2.5 px-4 bg-primary hover:bg-primary-hover text-white font-semibold text-[15px] rounded-lg transition-colors shadow-xs disabled:opacity-60"
+          className="aarovya-btn aarovya-btn--primary aarovya-btn--md aarovya-btn--auth bg-primary hover:bg-primary-hover text-white"
         >
           {isLoading ? 'Updating Password...' : 'Reset Password'}
         </button>
