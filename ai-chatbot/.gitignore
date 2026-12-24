@@ -1,0 +1,97 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Python compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Python build and distribution
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+wheels/
+
+# Testing and coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage/
+.tox/
+.nox/
+
+# Python development tools
+.mypy_cache/
+.ruff_cache/
+.pyright/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+secrets.json
+secrets.yaml
+secrets.yml
+credentials.json
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+
+# AI chatbot runtime data
+/data/
+conversations.json
+documents.json
+uploads/
+
+# Local databases and backups
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.backup
+*.bak
+
+# AI model weights and caches
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.gguf
+.cache/
+huggingface_cache/
+
+# Logs and temporary files
+logs/
+*.log
+tmp/
+temp/
+*.tmp
+
+# Frontend dependencies
+node_modules/
+.next/
+.vite/
+
+# IDE configuration
+.idea/
+.vscode/
+*.iml
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Nested Git working copy
+AAROVYA-AI-Git/*.tsbuildinfo
+*.tsbuildinfo
+*.tsbuildinfo

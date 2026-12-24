@@ -1,0 +1,15 @@
+# Python 3.12 runtime dependencies. Install with: python -m pip install -r requirements.txt
+fastapi==0.115.12
+uvicorn[standard]==0.34.2
+python-multipart==0.0.20
+python-dotenv==1.1.0
+httpx==0.28.1
+pydantic==2.12.5
+PyMuPDF==1.26.0
+Pillow==11.2.1
+numpy==2.4.6
+pytesseract==0.3.13
+psycopg[binary,pool]==3.3.10
+pgvector==0.5.1
+sentence-transformers==6.3.0
+google-genai==3.12.0
