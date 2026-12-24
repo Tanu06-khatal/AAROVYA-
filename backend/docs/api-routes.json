@@ -1,0 +1,722 @@
+[
+  {
+    "method": "PATCH",
+    "path": "/api/admin/doctors/{profileId}/verify",
+    "controller": "AdminController"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/admin/laboratories/{profileId}/verify",
+    "controller": "AdminController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/change-password",
+    "controller": "PasswordController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/forgot-password",
+    "controller": "PasswordController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/login",
+    "controller": "AuthController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/logout",
+    "controller": "AuthController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/mfa/setup",
+    "controller": "MfaController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/mfa/setup/verify",
+    "controller": "MfaController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/mfa/verify",
+    "controller": "MfaController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/refresh",
+    "controller": "AuthController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/register",
+    "controller": "AuthController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/reset-password",
+    "controller": "PasswordController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/auth/verify-email",
+    "controller": "EmailVerificationController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/consents/me/received",
+    "controller": "ConsentController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/consents/{consentId}",
+    "controller": "ConsentController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/consents/{consentId}/events",
+    "controller": "ConsentController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/consents/{consentId}/revoke",
+    "controller": "ConsentController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/delegations/me",
+    "controller": "DelegationController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/delegations/{delegationId}/revoke",
+    "controller": "DelegationController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/doctor-profiles/me",
+    "controller": "DoctorProfileController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/doctor-profiles/me",
+    "controller": "DoctorProfileController"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/doctor-profiles/me",
+    "controller": "DoctorProfileController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/doctor-profiles/{profileId}",
+    "controller": "DoctorProfileController"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/emergency-contacts/{contactId}",
+    "controller": "EmergencyContactController"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/emergency-contacts/{contactId}",
+    "controller": "EmergencyContactController"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/health-history/{historyId}",
+    "controller": "PatientHistoryController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/laboratory-profiles/me",
+    "controller": "LaboratoryProfileController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/laboratory-profiles/me",
+    "controller": "LaboratoryProfileController"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/laboratory-profiles/me",
+    "controller": "LaboratoryProfileController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/laboratory-profiles/{profileId}",
+    "controller": "LaboratoryProfileController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/patient-profiles/me",
+    "controller": "PatientProfileController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/patient-profiles/me",
+    "controller": "PatientProfileController"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/patient-profiles/me",
+    "controller": "PatientProfileController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/patient-profiles/me/dependents",
+    "controller": "PatientRelationshipController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/patient-profiles/relationships/{relationshipId}/decision",
+    "controller": "PatientRelationshipController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/patient-profiles/{patientProfileId}/access-history",
+    "controller": "AuditLogController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/patient-profiles/{patientProfileId}/consents",
+    "controller": "ConsentController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/patient-profiles/{patientProfileId}/consents",
+    "controller": "ConsentController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/patient-profiles/{patientProfileId}/delegations",
+    "controller": "DelegationController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/patient-profiles/{patientProfileId}/delegations",
+    "controller": "DelegationController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/patient-profiles/{patientProfileId}/dependents",
+    "controller": "PatientRelationshipController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/patient-profiles/{patientProfileId}/emergency-contacts",
+    "controller": "EmergencyContactController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/patient-profiles/{patientProfileId}/emergency-contacts",
+    "controller": "EmergencyContactController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/patient-profiles/{patientProfileId}/health-history",
+    "controller": "PatientHistoryController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/patient-profiles/{patientProfileId}/health-history",
+    "controller": "PatientHistoryController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/patient-profiles/{patientProfileId}/relationships",
+    "controller": "PatientRelationshipController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/patient-profiles/{profileId}",
+    "controller": "PatientProfileController"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/patient-profiles/{profileId}",
+    "controller": "PatientProfileController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/roles",
+    "controller": "RoleController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/test/secure",
+    "controller": "TestController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users",
+    "controller": "UserController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/{id}",
+    "controller": "UserController"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/users/{id}",
+    "controller": "UserController"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/users/{id}/deactivate",
+    "controller": "UserController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/{userId}/roles",
+    "controller": "RoleController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/users/{userId}/roles",
+    "controller": "RoleController"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/users/{userId}/roles/{roleName}",
+    "controller": "RoleController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/accounts",
+    "controller": "AdminController"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/admin/accounts/{id}",
+    "controller": "AdminController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/audit-events",
+    "controller": "AdminController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/complaints",
+    "controller": "ComplaintController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/complaints/{id}/decision",
+    "controller": "ComplaintController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/dashboard",
+    "controller": "AdminController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/admin/verifications",
+    "controller": "VerificationController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/admin/verifications/{id}/decision",
+    "controller": "VerificationController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ai-conversations",
+    "controller": "AiGatewayController"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/ai-conversations/{id}",
+    "controller": "AiGatewayController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ai-conversations/{id}/messages",
+    "controller": "AiGatewayController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/ai-conversations/{id}/messages",
+    "controller": "AiGatewayController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/ai-jobs/{id}",
+    "controller": "AiGatewayController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/appointments",
+    "controller": "AppointmentController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/appointments",
+    "controller": "AppointmentController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/appointments/{appointmentId}",
+    "controller": "AppointmentController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/appointments/{appointmentId}/cancel",
+    "controller": "AppointmentController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/appointments/{appointmentId}/confirm",
+    "controller": "AppointmentController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/appointments/{appointmentId}/consultations",
+    "controller": "ConsultationController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/appointments/{appointmentId}/reschedule",
+    "controller": "AppointmentController"
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/v1/availability/{availabilityId}",
+    "controller": "DoctorAvailabilityController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/complaints",
+    "controller": "ComplaintController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/complaints",
+    "controller": "ComplaintController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/consultation-notes/{noteId}/finalize",
+    "controller": "ClinicalNoteController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/consultations/{consultationId}",
+    "controller": "ConsultationController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/consultations/{consultationId}/close",
+    "controller": "ConsultationController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/consultations/{consultationId}/messages",
+    "controller": "ConsultationController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/consultations/{consultationId}/messages",
+    "controller": "ConsultationController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/consultations/{consultationId}/notes",
+    "controller": "ClinicalNoteController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/consultations/{consultationId}/prescriptions",
+    "controller": "PrescriptionController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/consultations/{consultationId}/prescriptions",
+    "controller": "PrescriptionController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/doctors",
+    "controller": "DoctorController"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/doctors/me",
+    "controller": "DoctorController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/doctors/me",
+    "controller": "DoctorController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/doctors/me/availability",
+    "controller": "DoctorAvailabilityController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/doctors/{doctorId}",
+    "controller": "DoctorController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/doctors/{doctorId}/availability",
+    "controller": "DoctorAvailabilityController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/emergency-access/grants/{id}/profile",
+    "controller": "EmergencyAccessController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/emergency-access/requests",
+    "controller": "EmergencyAccessController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/emergency-access/requests/{id}/authorize",
+    "controller": "EmergencyAccessController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/emergency-access/{id}/reviews",
+    "controller": "EmergencyAccessController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/emergency-qr/{id}/revoke",
+    "controller": "EmergencyQrController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/lab-bookings",
+    "controller": "LabBookingController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/lab-bookings",
+    "controller": "LabBookingController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/lab-bookings/{bookingId}",
+    "controller": "LabBookingController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/lab-bookings/{bookingId}/cancel",
+    "controller": "LabBookingController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/lab-bookings/{bookingId}/results",
+    "controller": "LabResultController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/lab-bookings/{bookingId}/specimens",
+    "controller": "LabBookingController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/lab-results/{resultId}",
+    "controller": "LabResultController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/lab-results/{resultId}/publish",
+    "controller": "LabResultController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/lab-results/{resultId}/validate",
+    "controller": "LabResultController"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/lab-tests/{testId}",
+    "controller": "LaboratoryController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/laboratories",
+    "controller": "LaboratoryController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/laboratories",
+    "controller": "LaboratoryController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/laboratories/me/tests",
+    "controller": "LaboratoryController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/laboratories/{labId}/staff",
+    "controller": "LaboratoryController"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/laboratories/{labId}/staff/{userId}",
+    "controller": "LaboratoryController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/laboratories/{labId}/tests",
+    "controller": "LaboratoryController"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/medication-schedules/{scheduleId}",
+    "controller": "MedicationController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/medication-schedules/{scheduleId}/dose-reports",
+    "controller": "MedicationController"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/medications/{medicationId}",
+    "controller": "MedicationController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/medications/{medicationId}/schedules",
+    "controller": "MedicationController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/notifications",
+    "controller": "NotificationController"
+  },
+  {
+    "method": "PATCH",
+    "path": "/api/v1/notifications/{notificationId}",
+    "controller": "NotificationController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/patients/{id}/emergency-access-history",
+    "controller": "EmergencyAccessController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/patients/{id}/emergency-profile",
+    "controller": "EmergencyProfileController"
+  },
+  {
+    "method": "PUT",
+    "path": "/api/v1/patients/{id}/emergency-profile",
+    "controller": "EmergencyProfileController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/patients/{id}/emergency-qr",
+    "controller": "EmergencyQrController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/patients/{id}/records",
+    "controller": "MedicalRecordController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/patients/{id}/records",
+    "controller": "MedicalRecordController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/patients/{id}/timeline",
+    "controller": "MedicalTimelineController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/patients/{patientId}/dose-events",
+    "controller": "MedicationController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/patients/{patientId}/medications",
+    "controller": "MedicationController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/patients/{patientId}/medications",
+    "controller": "MedicationController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/payments/intents",
+    "controller": "PaymentController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/payments/webhooks/{provider}",
+    "controller": "PaymentController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/payments/{paymentId}",
+    "controller": "PaymentController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/payments/{paymentId}/mock-checkout",
+    "controller": "PaymentController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/record-versions/{id}/download",
+    "controller": "MedicalRecordController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/records/{id}",
+    "controller": "MedicalRecordController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/records/{id}/ai-artifacts",
+    "controller": "AiGatewayController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/records/{id}/ai-processings",
+    "controller": "AiGatewayController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/records/{id}/authenticity-reviews",
+    "controller": "MedicalRecordController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/records/{id}/share",
+    "controller": "MedicalRecordController"
+  },
+  {
+    "method": "GET",
+    "path": "/api/v1/records/{id}/versions",
+    "controller": "MedicalRecordController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/records/{id}/versions",
+    "controller": "MedicalRecordController"
+  },
+  {
+    "method": "POST",
+    "path": "/api/v1/verifications",
+    "controller": "VerificationController"
+  }
+]

@@ -1,0 +1,10 @@
+ALTER TABLE "consultationMessages" ADD CONSTRAINT fk_consultation_sender FOREIGN KEY (sender_id) REFERENCES users(user_id);
+ALTER TABLE "labStaff" ADD CONSTRAINT fk_lab_staff_user FOREIGN KEY (user_id) REFERENCES users(user_id);
+ALTER TABLE specimens ADD CONSTRAINT fk_specimen_collector FOREIGN KEY (collected_by) REFERENCES users(user_id);
+ALTER TABLE "labResults" ADD CONSTRAINT fk_lab_result_creator FOREIGN KEY (created_by) REFERENCES users(user_id);
+ALTER TABLE "labResults" ADD CONSTRAINT fk_lab_result_validator FOREIGN KEY (validated_by) REFERENCES users(user_id);
+ALTER TABLE "labResults" ADD CONSTRAINT fk_lab_result_record_version FOREIGN KEY (record_version_id) REFERENCES "recordVersions"(record_version_id);
+ALTER TABLE "doseReports" ADD CONSTRAINT fk_dose_report_actor FOREIGN KEY (reported_by) REFERENCES users(user_id);
+ALTER TABLE notifications ADD CONSTRAINT fk_notification_user FOREIGN KEY (user_id) REFERENCES users(user_id);
+ALTER TABLE notification_outbox ADD CONSTRAINT fk_outbox_recipient FOREIGN KEY (recipient_id) REFERENCES users(user_id);
+ALTER TABLE payments ADD CONSTRAINT fk_payment_payer FOREIGN KEY (payer_id) REFERENCES users(user_id);
