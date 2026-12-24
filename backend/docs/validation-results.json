@@ -1,0 +1,2644 @@
+{
+  "integratedWorkflowChecks": [
+    {
+      "name": "Verify email",
+      "method": "POST",
+      "path": "/api/auth/verify-email",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Complete MFA",
+      "method": "POST",
+      "path": "/api/auth/mfa/verify",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Register reviewer",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "Verify email",
+      "method": "POST",
+      "path": "/api/auth/verify-email",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Complete MFA",
+      "method": "POST",
+      "path": "/api/auth/mfa/verify",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/admin/accounts",
+      "method": "GET",
+      "path": "/api/v1/admin/accounts",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/admin/dashboard",
+      "method": "GET",
+      "path": "/api/v1/admin/dashboard",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/roles",
+      "method": "GET",
+      "path": "/api/roles",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Register patient",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "Verify email",
+      "method": "POST",
+      "path": "/api/auth/verify-email",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Register doctor",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "Verify email",
+      "method": "POST",
+      "path": "/api/auth/verify-email",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Register manager",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "Verify email",
+      "method": "POST",
+      "path": "/api/auth/verify-email",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Register validator",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "Verify email",
+      "method": "POST",
+      "path": "/api/auth/verify-email",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Assign DOCTOR role",
+      "method": "POST",
+      "path": "/api/users/4/roles",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Assign LABORATORY role",
+      "method": "POST",
+      "path": "/api/users/5/roles",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Assign LABORATORY role",
+      "method": "POST",
+      "path": "/api/users/6/roles",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Complete MFA",
+      "method": "POST",
+      "path": "/api/auth/mfa/verify",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Complete MFA",
+      "method": "POST",
+      "path": "/api/auth/mfa/verify",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Complete MFA",
+      "method": "POST",
+      "path": "/api/auth/mfa/verify",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/patient-profiles/me",
+      "method": "GET",
+      "path": "/api/patient-profiles/me",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Registration already created the profile",
+      "method": "POST",
+      "path": "/api/patient-profiles/me",
+      "expected": [
+        409
+      ],
+      "actual": 409,
+      "pass": true
+    },
+    {
+      "name": "PUT /api/patient-profiles/me",
+      "method": "PUT",
+      "path": "/api/patient-profiles/me",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "PUT /api/patient-profiles/2",
+      "method": "PUT",
+      "path": "/api/patient-profiles/2",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/test/secure",
+      "method": "GET",
+      "path": "/api/test/secure",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/patient-profiles/2/dependents",
+      "method": "POST",
+      "path": "/api/patient-profiles/2/dependents",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "Pending guardian cannot access records",
+      "method": "GET",
+      "path": "/api/v1/patients/6/records",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "name": "Guardian cannot verify their own relationship",
+      "method": "POST",
+      "path": "/api/patient-profiles/relationships/1/decision",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "name": "POST /api/patient-profiles/relationships/1/decision",
+      "method": "POST",
+      "path": "/api/patient-profiles/relationships/1/decision",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Relationship decision can only be made once",
+      "method": "POST",
+      "path": "/api/patient-profiles/relationships/1/decision",
+      "expected": [
+        409
+      ],
+      "actual": 409,
+      "pass": true
+    },
+    {
+      "name": "Verified guardian can access dependent records",
+      "method": "GET",
+      "path": "/api/v1/patients/6/records",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Verified guardian can access dependent appointments",
+      "method": "GET",
+      "path": "/api/v1/appointments?patientId=6",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/patient-profiles/2/relationships",
+      "method": "GET",
+      "path": "/api/patient-profiles/2/relationships",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/patient-profiles/me/dependents",
+      "method": "GET",
+      "path": "/api/patient-profiles/me/dependents",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Register account",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "Verify email",
+      "method": "POST",
+      "path": "/api/auth/verify-email",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/auth/mfa/setup",
+      "method": "POST",
+      "path": "/api/auth/mfa/setup",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/auth/mfa/setup/verify",
+      "method": "POST",
+      "path": "/api/auth/mfa/setup/verify",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Complete MFA",
+      "method": "POST",
+      "path": "/api/auth/mfa/verify",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/auth/change-password",
+      "method": "POST",
+      "path": "/api/auth/change-password",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Password change revoked the old session",
+      "method": "GET",
+      "path": "/api/patient-profiles/me",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true
+    },
+    {
+      "name": "POST /api/auth/forgot-password",
+      "method": "POST",
+      "path": "/api/auth/forgot-password",
+      "expected": [
+        202
+      ],
+      "actual": 202,
+      "pass": true
+    },
+    {
+      "name": "POST /api/auth/reset-password",
+      "method": "POST",
+      "path": "/api/auth/reset-password",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Complete MFA",
+      "method": "POST",
+      "path": "/api/auth/mfa/verify",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/auth/refresh",
+      "method": "POST",
+      "path": "/api/auth/refresh",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/auth/logout",
+      "method": "POST",
+      "path": "/api/auth/logout",
+      "expected": [
+        204
+      ],
+      "actual": 204,
+      "pass": true
+    },
+    {
+      "name": "PUT /api/users/7",
+      "method": "PUT",
+      "path": "/api/users/7",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/users/7/roles",
+      "method": "POST",
+      "path": "/api/users/7/roles",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "DELETE /api/users/7/roles/DOCTOR",
+      "method": "DELETE",
+      "path": "/api/users/7/roles/DOCTOR",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "PATCH /api/users/7/deactivate",
+      "method": "PATCH",
+      "path": "/api/users/7/deactivate",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/appointments",
+      "method": "GET",
+      "path": "/api/v1/appointments",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/doctors/me",
+      "method": "POST",
+      "path": "/api/v1/doctors/me",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "GET /api/doctor-profiles/me",
+      "method": "GET",
+      "path": "/api/doctor-profiles/me",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Unsubmitted professional approval denied",
+      "method": "PATCH",
+      "path": "/api/admin/doctors/1/verify",
+      "expected": [
+        409
+      ],
+      "actual": 409,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/verifications",
+      "method": "POST",
+      "path": "/api/v1/verifications",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/admin/verifications",
+      "method": "GET",
+      "path": "/api/v1/admin/verifications",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/admin/verifications/1/decision",
+      "method": "POST",
+      "path": "/api/v1/admin/verifications/1/decision",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/doctors/1",
+      "method": "GET",
+      "path": "/api/v1/doctors/1",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/doctors?specialization=General",
+      "method": "GET",
+      "path": "/api/v1/doctors?specialization=General",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "PUT /api/doctor-profiles/me",
+      "method": "PUT",
+      "path": "/api/doctor-profiles/me",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "PATCH /api/v1/doctors/me",
+      "method": "PATCH",
+      "path": "/api/v1/doctors/me",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/laboratories",
+      "method": "POST",
+      "path": "/api/v1/laboratories",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "GET /api/laboratory-profiles/me",
+      "method": "GET",
+      "path": "/api/laboratory-profiles/me",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "PUT /api/laboratory-profiles/me",
+      "method": "PUT",
+      "path": "/api/laboratory-profiles/me",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/verifications",
+      "method": "POST",
+      "path": "/api/v1/verifications",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "Legacy approval routes through evidence workflow",
+      "method": "PATCH",
+      "path": "/api/admin/laboratories/1/verify",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/laboratories",
+      "method": "GET",
+      "path": "/api/v1/laboratories",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "PUT /api/v1/laboratories/1/staff/6",
+      "method": "PUT",
+      "path": "/api/v1/laboratories/1/staff/6",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/laboratories/1/staff",
+      "method": "GET",
+      "path": "/api/v1/laboratories/1/staff",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/laboratories/me/tests",
+      "method": "POST",
+      "path": "/api/v1/laboratories/me/tests",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/laboratories/1/tests",
+      "method": "GET",
+      "path": "/api/v1/laboratories/1/tests",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "PATCH /api/v1/lab-tests/1",
+      "method": "PATCH",
+      "path": "/api/v1/lab-tests/1",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/doctors/me/availability",
+      "method": "POST",
+      "path": "/api/v1/doctors/me/availability",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/doctors/1/availability",
+      "method": "GET",
+      "path": "/api/v1/doctors/1/availability",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/appointments",
+      "method": "POST",
+      "path": "/api/v1/appointments",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/appointments/1",
+      "method": "GET",
+      "path": "/api/v1/appointments/1",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/appointments",
+      "method": "GET",
+      "path": "/api/v1/appointments",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/payments/intents",
+      "method": "POST",
+      "path": "/api/v1/payments/intents",
+      "expected": [
+        200,
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/payments/1",
+      "method": "GET",
+      "path": "/api/v1/payments/1",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/payments/1/mock-checkout",
+      "method": "POST",
+      "path": "/api/v1/payments/1/mock-checkout",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/appointments/1/confirm",
+      "method": "POST",
+      "path": "/api/v1/appointments/1/confirm",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/lab-bookings",
+      "method": "POST",
+      "path": "/api/v1/lab-bookings",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/lab-bookings",
+      "method": "GET",
+      "path": "/api/v1/lab-bookings",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/lab-bookings/1",
+      "method": "GET",
+      "path": "/api/v1/lab-bookings/1",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/payments/intents",
+      "method": "POST",
+      "path": "/api/v1/payments/intents",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/payments/webhooks/mock",
+      "method": "POST",
+      "path": "/api/v1/payments/webhooks/mock",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Repeated mock payment event handled idempotently",
+      "method": "POST",
+      "path": "/api/v1/payments/webhooks/mock",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/patients/2/records",
+      "method": "POST",
+      "path": "/api/v1/patients/2/records",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/patients/2/records",
+      "method": "GET",
+      "path": "/api/v1/patients/2/records",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/records/1",
+      "method": "GET",
+      "path": "/api/v1/records/1",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Doctor cannot read record before consent",
+      "method": "GET",
+      "path": "/api/v1/records/1",
+      "expected": [
+        404
+      ],
+      "actual": 404,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/records/1/versions",
+      "method": "GET",
+      "path": "/api/v1/records/1/versions",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/record-versions/1/download",
+      "method": "GET",
+      "path": "/api/v1/record-versions/1/download",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/records/1/versions",
+      "method": "POST",
+      "path": "/api/v1/records/1/versions",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/records/1/share",
+      "method": "POST",
+      "path": "/api/v1/records/1/share",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "GET /api/patient-profiles/2/consents",
+      "method": "GET",
+      "path": "/api/patient-profiles/2/consents",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/consents/1",
+      "method": "GET",
+      "path": "/api/consents/1",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/consents/me/received",
+      "method": "GET",
+      "path": "/api/consents/me/received",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/consents/1/events",
+      "method": "GET",
+      "path": "/api/consents/1/events",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/records/1",
+      "method": "GET",
+      "path": "/api/v1/records/1",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/record-versions/2/download",
+      "method": "GET",
+      "path": "/api/v1/record-versions/2/download",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/records/1/authenticity-reviews",
+      "method": "POST",
+      "path": "/api/v1/records/1/authenticity-reviews",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/consents/1/revoke",
+      "method": "POST",
+      "path": "/api/consents/1/revoke",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Record access revoked across modules",
+      "method": "GET",
+      "path": "/api/v1/records/1",
+      "expected": [
+        404
+      ],
+      "actual": 404,
+      "pass": true
+    },
+    {
+      "name": "POST /api/patient-profiles/2/consents",
+      "method": "POST",
+      "path": "/api/patient-profiles/2/consents",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/records/1",
+      "method": "GET",
+      "path": "/api/v1/records/1",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/consents/2/revoke",
+      "method": "POST",
+      "path": "/api/consents/2/revoke",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/patients/2/timeline",
+      "method": "GET",
+      "path": "/api/v1/patients/2/timeline",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "PUT /api/v1/patients/2/emergency-profile",
+      "method": "PUT",
+      "path": "/api/v1/patients/2/emergency-profile",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/patients/2/emergency-profile",
+      "method": "GET",
+      "path": "/api/v1/patients/2/emergency-profile",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/patients/2/emergency-qr",
+      "method": "POST",
+      "path": "/api/v1/patients/2/emergency-qr",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/emergency-access/requests",
+      "method": "POST",
+      "path": "/api/v1/emergency-access/requests",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/emergency-access/requests/1/authorize",
+      "method": "POST",
+      "path": "/api/v1/emergency-access/requests/1/authorize",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/emergency-access/grants/1/profile",
+      "method": "GET",
+      "path": "/api/v1/emergency-access/grants/1/profile",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/patients/2/emergency-access-history",
+      "method": "GET",
+      "path": "/api/v1/patients/2/emergency-access-history",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Original approving admin cannot review own grant",
+      "method": "POST",
+      "path": "/api/v1/emergency-access/1/reviews",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/emergency-access/1/reviews",
+      "method": "POST",
+      "path": "/api/v1/emergency-access/1/reviews",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/emergency-qr/1/revoke",
+      "method": "POST",
+      "path": "/api/v1/emergency-qr/1/revoke",
+      "expected": [
+        204
+      ],
+      "actual": 204,
+      "pass": true
+    },
+    {
+      "name": "Revoked QR grant is unusable",
+      "method": "GET",
+      "path": "/api/v1/emergency-access/grants/1/profile",
+      "expected": [
+        403,
+        404,
+        410
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/complaints",
+      "method": "POST",
+      "path": "/api/v1/complaints",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/complaints",
+      "method": "GET",
+      "path": "/api/v1/complaints",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/admin/complaints",
+      "method": "GET",
+      "path": "/api/v1/admin/complaints",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/admin/complaints/1/decision",
+      "method": "POST",
+      "path": "/api/v1/admin/complaints/1/decision",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/appointments/1/consultations",
+      "method": "POST",
+      "path": "/api/v1/appointments/1/consultations",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/consultations/1",
+      "method": "GET",
+      "path": "/api/v1/consultations/1",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/consultations/1/messages",
+      "method": "POST",
+      "path": "/api/v1/consultations/1/messages",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/consultations/1/messages",
+      "method": "GET",
+      "path": "/api/v1/consultations/1/messages",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/consultations/1/notes",
+      "method": "POST",
+      "path": "/api/v1/consultations/1/notes",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/consultation-notes/1/finalize",
+      "method": "POST",
+      "path": "/api/v1/consultation-notes/1/finalize",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/consultations/1/prescriptions",
+      "method": "POST",
+      "path": "/api/v1/consultations/1/prescriptions",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/consultations/1/prescriptions",
+      "method": "GET",
+      "path": "/api/v1/consultations/1/prescriptions",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/consultations/1/close",
+      "method": "POST",
+      "path": "/api/v1/consultations/1/close",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/patients/2/medications",
+      "method": "POST",
+      "path": "/api/v1/patients/2/medications",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/patients/2/medications",
+      "method": "GET",
+      "path": "/api/v1/patients/2/medications",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "PATCH /api/v1/medications/1",
+      "method": "PATCH",
+      "path": "/api/v1/medications/1",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/medications/1/schedules",
+      "method": "POST",
+      "path": "/api/v1/medications/1/schedules",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/patients/2/dose-events?fromDate=2026-12-21&toDate=2026-12-22",
+      "method": "GET",
+      "path": "/api/v1/patients/2/dose-events?fromDate=2026-12-21&toDate=2026-12-22",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/medication-schedules/1/dose-reports",
+      "method": "POST",
+      "path": "/api/v1/medication-schedules/1/dose-reports",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "PATCH /api/v1/medication-schedules/1",
+      "method": "PATCH",
+      "path": "/api/v1/medication-schedules/1",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/lab-bookings/1/specimens",
+      "method": "POST",
+      "path": "/api/v1/lab-bookings/1/specimens",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/lab-bookings/1/results",
+      "method": "POST",
+      "path": "/api/v1/lab-bookings/1/results",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/lab-results/1/validate",
+      "method": "POST",
+      "path": "/api/v1/lab-results/1/validate",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/lab-results/1/publish",
+      "method": "POST",
+      "path": "/api/v1/lab-results/1/publish",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/lab-results/1",
+      "method": "GET",
+      "path": "/api/v1/lab-results/1",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Published lab report download",
+      "method": "GET",
+      "path": "/api/v1/record-versions/3/download",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Published lab result visible in medical records",
+      "method": "GET",
+      "path": "/api/v1/patients/2/records",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Published lab result visible in timeline",
+      "method": "GET",
+      "path": "/api/v1/patients/2/timeline",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/notifications",
+      "method": "GET",
+      "path": "/api/v1/notifications",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "PATCH /api/v1/notifications/11",
+      "method": "PATCH",
+      "path": "/api/v1/notifications/11",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/doctors/me/availability",
+      "method": "POST",
+      "path": "/api/v1/doctors/me/availability",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/doctors/me/availability",
+      "method": "POST",
+      "path": "/api/v1/doctors/me/availability",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/doctors/me/availability",
+      "method": "POST",
+      "path": "/api/v1/doctors/me/availability",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "DELETE /api/v1/availability/4",
+      "method": "DELETE",
+      "path": "/api/v1/availability/4",
+      "expected": [
+        200,
+        204
+      ],
+      "actual": 204,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/appointments",
+      "method": "POST",
+      "path": "/api/v1/appointments",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/appointments/2/reschedule",
+      "method": "POST",
+      "path": "/api/v1/appointments/2/reschedule",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/appointments/2/cancel",
+      "method": "POST",
+      "path": "/api/v1/appointments/2/cancel",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/lab-bookings",
+      "method": "POST",
+      "path": "/api/v1/lab-bookings",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/lab-bookings/2/cancel",
+      "method": "POST",
+      "path": "/api/v1/lab-bookings/2/cancel",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/patient-profiles/2/access-history",
+      "method": "GET",
+      "path": "/api/patient-profiles/2/access-history",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/patient-profiles/2/health-history",
+      "method": "GET",
+      "path": "/api/patient-profiles/2/health-history",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/patient-profiles/2/health-history",
+      "method": "POST",
+      "path": "/api/patient-profiles/2/health-history",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "PATCH /api/health-history/1",
+      "method": "PATCH",
+      "path": "/api/health-history/1",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "POST /api/patient-profiles/2/emergency-contacts",
+      "method": "POST",
+      "path": "/api/patient-profiles/2/emergency-contacts",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "GET /api/patient-profiles/2/emergency-contacts",
+      "method": "GET",
+      "path": "/api/patient-profiles/2/emergency-contacts",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "PATCH /api/emergency-contacts/1",
+      "method": "PATCH",
+      "path": "/api/emergency-contacts/1",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "DELETE /api/emergency-contacts/1",
+      "method": "DELETE",
+      "path": "/api/emergency-contacts/1",
+      "expected": [
+        204
+      ],
+      "actual": 204,
+      "pass": true
+    },
+    {
+      "name": "POST /api/patient-profiles/2/delegations",
+      "method": "POST",
+      "path": "/api/patient-profiles/2/delegations",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "GET /api/patient-profiles/2/delegations",
+      "method": "GET",
+      "path": "/api/patient-profiles/2/delegations",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/delegations/me",
+      "method": "GET",
+      "path": "/api/delegations/me",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/patient-profiles/2",
+      "method": "GET",
+      "path": "/api/patient-profiles/2",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/delegations/1/revoke",
+      "method": "POST",
+      "path": "/api/delegations/1/revoke",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Revoked delegated profile access denied",
+      "method": "GET",
+      "path": "/api/patient-profiles/2",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "name": "GET /api/users",
+      "method": "GET",
+      "path": "/api/users",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/users/4",
+      "method": "GET",
+      "path": "/api/users/4",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/users/4/roles",
+      "method": "GET",
+      "path": "/api/users/4/roles",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Register legacydoctor",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "Verify email",
+      "method": "POST",
+      "path": "/api/auth/verify-email",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/users/8/roles",
+      "method": "POST",
+      "path": "/api/users/8/roles",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Complete MFA",
+      "method": "POST",
+      "path": "/api/auth/mfa/verify",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/doctor-profiles/me",
+      "method": "POST",
+      "path": "/api/doctor-profiles/me",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/verifications",
+      "method": "POST",
+      "path": "/api/v1/verifications",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "PATCH /api/admin/doctors/2/verify",
+      "method": "PATCH",
+      "path": "/api/admin/doctors/2/verify",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/doctor-profiles/2",
+      "method": "GET",
+      "path": "/api/doctor-profiles/2",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/doctors/2",
+      "method": "GET",
+      "path": "/api/v1/doctors/2",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/laboratory-profiles/me",
+      "method": "POST",
+      "path": "/api/laboratory-profiles/me",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/verifications",
+      "method": "POST",
+      "path": "/api/v1/verifications",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/admin/verifications/4/decision",
+      "method": "POST",
+      "path": "/api/v1/admin/verifications/4/decision",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/laboratory-profiles/2",
+      "method": "GET",
+      "path": "/api/laboratory-profiles/2",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Legacy laboratory creation provisions its owner as manager",
+      "method": "GET",
+      "path": "/api/v1/laboratories/2/staff",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/admin/audit-events",
+      "method": "GET",
+      "path": "/api/v1/admin/audit-events",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "PATCH /api/v1/admin/accounts/4",
+      "method": "PATCH",
+      "path": "/api/v1/admin/accounts/4",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Suspended doctor token revoked",
+      "method": "GET",
+      "path": "/api/v1/appointments",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true
+    }
+  ],
+  "independentEmergencyReviewChecks": [
+    {
+      "name": "Verify email",
+      "method": "POST",
+      "path": "/api/auth/verify-email",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Complete MFA",
+      "method": "POST",
+      "path": "/api/auth/mfa/verify",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Register reviewer",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "Verify email",
+      "method": "POST",
+      "path": "/api/auth/verify-email",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Complete MFA",
+      "method": "POST",
+      "path": "/api/auth/mfa/verify",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Register patient",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "Verify email",
+      "method": "POST",
+      "path": "/api/auth/verify-email",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Register doctor",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "Verify email",
+      "method": "POST",
+      "path": "/api/auth/verify-email",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/users/4/roles",
+      "method": "POST",
+      "path": "/api/users/4/roles",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Complete MFA",
+      "method": "POST",
+      "path": "/api/auth/mfa/verify",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/doctors/me",
+      "method": "POST",
+      "path": "/api/v1/doctors/me",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/verifications",
+      "method": "POST",
+      "path": "/api/v1/verifications",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/admin/verifications/1/decision",
+      "method": "POST",
+      "path": "/api/v1/admin/verifications/1/decision",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "PUT /api/v1/patients/2/emergency-profile",
+      "method": "PUT",
+      "path": "/api/v1/patients/2/emergency-profile",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/patients/2/emergency-qr",
+      "method": "POST",
+      "path": "/api/v1/patients/2/emergency-qr",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/emergency-access/requests",
+      "method": "POST",
+      "path": "/api/v1/emergency-access/requests",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/emergency-access/requests/1/authorize",
+      "method": "POST",
+      "path": "/api/v1/emergency-access/requests/1/authorize",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Original approving admin cannot review own grant",
+      "method": "POST",
+      "path": "/api/v1/emergency-access/1/reviews",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "name": "Independent administrator reviewed emergency grant",
+      "method": "POST",
+      "path": "/api/v1/emergency-access/1/reviews",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Duplicate emergency grant review denied",
+      "method": "POST",
+      "path": "/api/v1/emergency-access/1/reviews",
+      "expected": [
+        409
+      ],
+      "actual": 409,
+      "pass": true
+    }
+  ],
+  "initialSmokeChecks": [
+    {
+      "Test": "Public doctor directory",
+      "Expected": 200,
+      "Actual": 200,
+      "Pass": true
+    },
+    {
+      "Test": "Public laboratory directory",
+      "Expected": 200,
+      "Actual": 200,
+      "Pass": true
+    },
+    {
+      "Test": "Protected appointments without token",
+      "Expected": 401,
+      "Actual": 401,
+      "Pass": true
+    },
+    {
+      "Test": "Patient registration",
+      "Expected": 201,
+      "Actual": 201,
+      "Pass": true
+    },
+    {
+      "Test": "Unverified account login denied",
+      "Expected": 401,
+      "Actual": 401,
+      "Pass": true
+    },
+    {
+      "Test": "Verify email",
+      "Expected": 200,
+      "Actual": 200,
+      "Pass": true
+    },
+    {
+      "Test": "Patient login",
+      "Expected": 200,
+      "Actual": 200,
+      "Pass": true
+    },
+    {
+      "Test": "Member 1 patient profile",
+      "Expected": 200,
+      "Actual": 200,
+      "Pass": true
+    },
+    {
+      "Test": "Member 2 patient appointments with shared token",
+      "Expected": 200,
+      "Actual": 200,
+      "Pass": true
+    },
+    {
+      "Test": "Member 2 notifications with shared token",
+      "Expected": 200,
+      "Actual": 200,
+      "Pass": true
+    },
+    {
+      "Test": "Member 3 medical records with shared token",
+      "Expected": 200,
+      "Actual": 200,
+      "Pass": true
+    },
+    {
+      "Test": "Member 3 timeline with shared token",
+      "Expected": 200,
+      "Actual": 200,
+      "Pass": true
+    },
+    {
+      "Test": "Member 3 create emergency profile",
+      "Expected": 200,
+      "Actual": 200,
+      "Pass": true
+    },
+    {
+      "Test": "Member 3 get emergency profile",
+      "Expected": 200,
+      "Actual": 200,
+      "Pass": true
+    },
+    {
+      "Test": "Cross-patient record access denied",
+      "Expected": 403,
+      "Actual": 403,
+      "Pass": true
+    },
+    {
+      "Test": "Patient admin access denied",
+      "Expected": 403,
+      "Actual": 403,
+      "Pass": true
+    },
+    {
+      "Test": "Refresh shared access token",
+      "Expected": 200,
+      "Actual": 200,
+      "Pass": true
+    },
+    {
+      "Test": "Revoked earlier access token denied",
+      "Expected": 401,
+      "Actual": 401,
+      "Pass": true
+    },
+    {
+      "Test": "Refreshed token accepted by Member 3",
+      "Expected": 200,
+      "Actual": 200,
+      "Pass": true
+    },
+    {
+      "Test": "Logout",
+      "Expected": 204,
+      "Actual": 204,
+      "Pass": true
+    },
+    {
+      "Test": "Logged-out session denied",
+      "Expected": 401,
+      "Actual": 401,
+      "Pass": true
+    }
+  ],
+  "unitRegression": {
+    "passed": 125,
+    "failed": 0,
+    "skipped": 0
+  },
+  "database": {
+    "successfulMigrations": 31,
+    "applicationTables": 46,
+    "foreignKeys": 85
+  },
+  "aiGatewayAndPatientProfileChecks": [
+    {
+      "name": "POST /api/v1/patients/2/records",
+      "method": "POST",
+      "path": "/api/v1/patients/2/records",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "GET /api/v1/records/1/versions",
+      "method": "GET",
+      "path": "/api/v1/records/1/versions",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "AI processing requires record consent",
+      "method": "POST",
+      "path": "/api/v1/records/1/ai-processings",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "name": "Unknown AI job",
+      "method": "GET",
+      "path": "/api/v1/ai-jobs/9223372036854775807",
+      "expected": [
+        404
+      ],
+      "actual": 404,
+      "pass": true
+    },
+    {
+      "name": "AI artifacts require record consent",
+      "method": "GET",
+      "path": "/api/v1/records/1/ai-artifacts",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "name": "POST /api/v1/ai-conversations",
+      "method": "POST",
+      "path": "/api/v1/ai-conversations",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "AI message history requires authentication",
+      "method": "GET",
+      "path": "/api/v1/ai-conversations/1/messages",
+      "expected": [
+        401
+      ],
+      "actual": 401,
+      "pass": true
+    },
+    {
+      "name": "AI conversation is private to its creator",
+      "method": "GET",
+      "path": "/api/v1/ai-conversations/1/messages",
+      "expected": [
+        403
+      ],
+      "actual": 403,
+      "pass": true
+    },
+    {
+      "name": "AI messages fail safely without the chatbot",
+      "method": "POST",
+      "path": "/api/v1/ai-conversations/1/messages",
+      "expected": [
+        503
+      ],
+      "actual": 503,
+      "pass": true
+    },
+    {
+      "name": "AI history fails safely without the read adapter",
+      "method": "GET",
+      "path": "/api/v1/ai-conversations/1/messages",
+      "expected": [
+        503
+      ],
+      "actual": 503,
+      "pass": true
+    },
+    {
+      "name": "DELETE /api/v1/ai-conversations/1",
+      "method": "DELETE",
+      "path": "/api/v1/ai-conversations/1",
+      "expected": [
+        204
+      ],
+      "actual": 204,
+      "pass": true
+    },
+    {
+      "name": "Archived AI conversation does not expose history",
+      "method": "GET",
+      "path": "/api/v1/ai-conversations/1/messages",
+      "expected": [
+        409
+      ],
+      "actual": 409,
+      "pass": true
+    },
+    {
+      "name": "Register legacy-patient",
+      "method": "POST",
+      "path": "/api/auth/register",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "Verify email",
+      "method": "POST",
+      "path": "/api/auth/verify-email",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Login",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "Legacy patient has no profile before creation",
+      "method": "GET",
+      "path": "/api/patient-profiles/me",
+      "expected": [
+        404
+      ],
+      "actual": 404,
+      "pass": true
+    },
+    {
+      "name": "Profile creation requires date of birth",
+      "method": "POST",
+      "path": "/api/patient-profiles/me",
+      "expected": [
+        400
+      ],
+      "actual": 400,
+      "pass": true
+    },
+    {
+      "name": "POST /api/patient-profiles/me",
+      "method": "POST",
+      "path": "/api/patient-profiles/me",
+      "expected": [
+        201
+      ],
+      "actual": 201,
+      "pass": true
+    },
+    {
+      "name": "GET /api/patient-profiles/me",
+      "method": "GET",
+      "path": "/api/patient-profiles/me",
+      "expected": [
+        200
+      ],
+      "actual": 200,
+      "pass": true
+    },
+    {
+      "name": "POST /api/patient-profiles/me",
+      "method": "POST",
+      "path": "/api/patient-profiles/me",
+      "expected": [
+        409
+      ],
+      "actual": 409,
+      "pass": true
+    }
+  ],
+  "routeCoverage": {
+    "exercised": 144,
+    "successfulResponse": 139
+  }
+}

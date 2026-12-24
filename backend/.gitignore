@@ -1,0 +1,76 @@
+# Maven build output
+target/
+*.class
+*.war
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# Eclipse
+.classpath
+.project
+.settings/
+.factorypath
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# VS Code
+.vscode/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Local configuration
+application-local.properties
+application-local.yml
+application-local.yaml
+application-secrets.properties
+application-secrets.yml
+application-secrets.yaml
+secrets.properties
+secrets.yml
+
+# Logs
+logs/
+*.log
+*.log.*
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Database backups
+*.dump
+*.backup
+*.bak
+*.sql.gz
+
+# Private medical records and runtime storage
+uploads/
+storage/
+medical-records/
+private-storage/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.swp
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Test and coverage output
+coverage/
+test-output/
+hs_err_pid*
+replay_pid*

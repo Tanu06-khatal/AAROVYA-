@@ -1,0 +1,30 @@
+
+package com.aarovya.security;
+
+public enum PatientAccessPermission {
+
+    APPOINTMENT_READ,
+
+    APPOINTMENT_MANAGE,
+
+    CONSULTATION_READ,
+
+    CONSULTATION_PARTICIPATE,
+
+    PRESCRIPTION_READ,
+
+    LAB_BOOKING_READ,
+
+    LAB_BOOKING_MANAGE,
+
+    LAB_RESULT_READ,
+
+    MEDICATION_READ,
+
+    MEDICATION_MANAGE,
+
+    DOSE_REPORT,
+
+    PAYMENT_INITIATE
+
+}
